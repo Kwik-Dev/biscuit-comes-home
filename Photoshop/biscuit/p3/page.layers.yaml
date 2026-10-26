@@ -1,0 +1,62 @@
+canvas:
+  width: 1920
+  height: 1280
+  scale: 0.25
+provenance: rendered art zimage-turbo -> 1536x1024 -> upscale 1920x1280
+layers:
+- name: bg
+  image: Photoshop/biscuit/p3/art/bg-large.png
+  x: 960
+  y: 640
+  width: 2776
+  height: 1440
+  crop:
+    top: 206
+    bottom: 206
+- name: dad
+  image: Photoshop/biscuit/_sprites/dad.png
+  x: 700
+  y: 700
+  width: 520
+  height: 940
+  fit: contain
+  transparent_color: auto
+  transparent_tolerance: 40
+- name: ellie
+  image: Photoshop/biscuit/_sprites/ellie.png
+  x: 1120
+  y: 800
+  width: 420
+  height: 860
+  fit: contain
+  transparent_color: auto
+  transparent_tolerance: 40
+- name: biscuit
+  image: Photoshop/biscuit/_sprites/biscuit.png
+  x: 1440
+  y: 1000
+  width: 360
+  height: 360
+  fit: contain
+  transparent_color: auto
+  transparent_tolerance: 40
+- name: caption_scrim
+  x: 960
+  y: 1140
+  width: 1920
+  height: 280
+  color: '#140E07'
+  opacity: 0.86
+  gradient: vertical
+- name: caption
+  x: 960
+  y: 1150
+  width: 1600
+  height: 240
+  text: '"I wondered when you two would find each other," Dad said from the porch.'
+  font_size: 48
+  font: /System/Library/Fonts/Supplemental/Georgia.ttf
+  text_color: '#FFF8EC'
+  line_height: 1.28
+  padding_y: 16
+  align: center

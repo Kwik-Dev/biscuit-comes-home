@@ -1,0 +1,95 @@
+WARNING: issue found in /Users/ymmtny/workspace/kwik/biscuit-comes-home/Solar2D/config.lua: 
+WARNING: unrecognized key: settings.content.license.google.key (string)
+Copyright (C) 2009-2026  Corona Labs Inc. and The Solar2D Community
+	Version: 3.0.0
+	Build: 2026.3731
+Loading project from:   ~/workspace/kwik/biscuit-comes-home/Solar2D
+Project sandbox folder: ~/Library/Application Support/Corona Simulator/Solar2D-25A024ACB0E7C931BC3D57FD948681E7
+Platform: Kwik Landscape / unknown / 26.6.2 / Apple M5 Pro / 2.1 Metal - 90.5 / 2026.3731 / en-JP | JP | en_JP | en
+WARNING: Simulator does not support multitouch events
+mouseHover.lua:542	Note: If you're using Corona Simulator on Windows then Corona's 'mouse' events will only work with an Android skin.
+kwik/editor/index.lua:315	Warning GotoLastSelection: File does not exist
+init.lua:25	Pegasus is up on 0.0.0.0:9090
+editor/asset/index.lua:88	read assets.model in 	biscuit	nil
+request.lua:81	Request for: /api/screenshot
+kwik/server/index.lua:303	It's running...
+kwik/server/index.lua:304	GET	/api/screenshot
+request.lua:81	Request for: /biscuit/cover
+kwik/server/index.lua:303	It's running...
+kwik/server/index.lua:304	GET	/biscuit/cover
+doGet.lua:92	doGet	{"value":[{"bg":[]},{"title":[]}]}
+request.lua:81	Request for: /api/screenshot
+kwik/server/index.lua:303	It's running...
+kwik/server/index.lua:304	GET	/api/screenshot
+request.lua:81	Request for: /biscuit/p1
+kwik/server/index.lua:303	It's running...
+kwik/server/index.lua:304	GET	/biscuit/p1
+doGet.lua:92	doGet	{"value":[{"bg":[]},{"title":[]}]}
+request.lua:81	Request for: /api/screenshot
+kwik/server/index.lua:303	It's running...
+kwik/server/index.lua:304	GET	/api/screenshot
+editor/asset/index.lua:88	read assets.model in 	biscuit	nil
+request.lua:81	Request for: /biscuit/p2
+kwik/server/index.lua:303	It's running...
+kwik/server/index.lua:304	GET	/biscuit/p2
+doGet.lua:92	doGet	{"value":[{"bg":[]},{"title":[]}]}
+request.lua:81	Request for: /api/screenshot
+kwik/server/index.lua:303	It's running...
+kwik/server/index.lua:304	GET	/api/screenshot
+editor/asset/index.lua:88	read assets.model in 	biscuit	nil
+request.lua:81	Request for: /biscuit/p3
+kwik/server/index.lua:303	It's running...
+kwik/server/index.lua:304	GET	/biscuit/p3
+doGet.lua:92	doGet	{"value":[{"bg":[]},{"title":[]}]}
+request.lua:81	Request for: /api/screenshot
+kwik/server/index.lua:303	It's running...
+kwik/server/index.lua:304	GET	/api/screenshot
+editor/asset/index.lua:88	read assets.model in 	biscuit	nil
+request.lua:81	Request for: /biscuit/p4
+kwik/server/index.lua:303	It's running...
+kwik/server/index.lua:304	GET	/biscuit/p4
+doGet.lua:92	doGet	{"value":[{"bg":[]},{"title":[]}]}
+request.lua:81	Request for: /api/screenshot
+kwik/server/index.lua:303	It's running...
+kwik/server/index.lua:304	GET	/api/screenshot
+editor/asset/index.lua:88	read assets.model in 	biscuit	nil
+request.lua:81	Request for: /biscuit/p5
+kwik/server/index.lua:303	It's running...
+kwik/server/index.lua:304	GET	/biscuit/p5
+doGet.lua:92	doGet	{"value":[{"bg":[]},{"title":[]}]}
+request.lua:81	Request for: /api/screenshot
+kwik/server/index.lua:303	It's running...
+kwik/server/index.lua:304	GET	/api/screenshot
+editor/asset/index.lua:88	read assets.model in 	biscuit	nil
+request.lua:81	Request for: /biscuit/p6
+kwik/server/index.lua:303	It's running...
+kwik/server/index.lua:304	GET	/biscuit/p6
+doGet.lua:92	doGet	{"value":[{"bg":[]},{"title":[]}]}
+request.lua:81	Request for: /api/screenshot
+kwik/server/index.lua:303	It's running...
+kwik/server/index.lua:304	GET	/api/screenshot
+editor/asset/index.lua:88	read assets.model in 	biscuit	nil
+request.lua:81	Request for: /biscuit/p7
+kwik/server/index.lua:303	It's running...
+kwik/server/index.lua:304	GET	/biscuit/p7
+doGet.lua:92	doGet	{"value":[{"bg":[]},{"title":[]}]}
+request.lua:81	Request for: /api/screenshot
+kwik/server/index.lua:303	It's running...
+kwik/server/index.lua:304	GET	/api/screenshot
+editor/asset/index.lua:88	read assets.model in 	biscuit	nil
+request.lua:81	Request for: /biscuit/p8
+kwik/server/index.lua:303	It's running...
+kwik/server/index.lua:304	GET	/biscuit/p8
+doGet.lua:92	doGet	{"value":[{"bg":[]},{"title":[]}]}
+request.lua:81	Request for: /api/screenshot
+kwik/server/index.lua:303	It's running...
+kwik/server/index.lua:304	GET	/api/screenshot
+editor/asset/index.lua:88	read assets.model in 	biscuit	nil
+request.lua:81	Request for: /biscuit/back
+kwik/server/index.lua:303	It's running...
+kwik/server/index.lua:304	GET	/biscuit/back
+doGet.lua:92	doGet	{"value":[{"bg":[]},{"title":[]}]}
+request.lua:81	Request for: /api/screenshot
+kwik/server/index.lua:303	It's running...
+kwik/server/index.lua:304	GET	/api/screenshot
+editor/asset/index.lua:88	read assets.model in 	biscuit	nil

@@ -1,6 +1,9 @@
 local env = require("env")
-env.book   = "book"
-env.page = "landscape"
+-- V2: the biscuit book is being regenerated from Scripts/book.fountain + pages/*.layers.yaml.
+-- Re-point to "biscuit"/"p1" once the emitter has written Solar2D/App/biscuit/components/p1.
+-- V1 (working, 0 Lua errors, 2x framing defect) is frozen in archive/V1/.
+env.book   = "biscuit"
+env.page = "cover"
 env.lang   = ""
 --
 env.restore = false
@@ -19,7 +22,7 @@ if env.mode == "development" or env.mode == "debug" then
     position = {x = 0, y = 0},
     gotoLastBook = false,
     unitTest = false,
-    httpServer = false,
+    httpServer = true,
     scale      = 1,
     showPageName = true,
     turnOffNativeVideo = true
@@ -33,7 +36,7 @@ elseif env.mode == "production" then
     position = {x = 0, y = 0},
     gotoLastBook = false,
     unitTest = false,
-    httpServer = false,
+    httpServer = true,
     showPageName = false,
     turnOffNativeVideo = false
   }
@@ -118,4 +121,3 @@ if env.setPlugin(env.mode)  then
   kwik.bootstrap(env.props)
   --
 end
-

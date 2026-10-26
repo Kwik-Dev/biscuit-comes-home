@@ -12,3 +12,30 @@ KEY_EVENT_REFACTORING.md
 .kwik/logs/
 UXP/*.ccx
 .kwik/exporter/
+
+datasets/
+!datasets/README.md
+
+# --- V2 pipeline (docs/PAGE-GENERATION-PLAN.md) ---
+.venv/
+# build artifacts: regenerate with Scripts/build_book.sh
+# the bleed's crop basis: derived from art/bg.png by Scripts/upscale_plates.py
+# (~6 MB x 11 pages — regenerate it, do not commit it)
+Photoshop/biscuit/*/art/bg-large.png
+Photoshop/biscuit/*/png/
+Photoshop/biscuit/*/page.psd
+cast/*/png/
+cast/*.psd
+# Solar2D assets are emitted, not authored (the PNGs come from Photoshop/biscuit/*/png/)
+# emitted page assets (build_book.sh copies them from Photoshop/biscuit/*/png)
+Solar2D/App/biscuit/assets/images/
+
+# python bytecode from Scripts/*.py
+__pycache__/
+
+# --- media and documents: keep the repo source-only (2026-10-26) ---
+# journey reports/videos and their PDFs live on disk, not in git
+*.mp4
+*.pdf
+# PSDs (page, cast, icon templates) are derived / large; open the PSD track from build output
+*.psd

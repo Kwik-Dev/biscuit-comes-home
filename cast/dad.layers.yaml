@@ -1,0 +1,75 @@
+canvas:
+  width: 1280
+  height: 1920
+  scale: 0.25
+character: dad
+subject_id: 17
+trigger: dadfarm_v1
+descriptors: a tall lean farmer with a short grey beard, a soft green flat cap, a rust-coloured wool jumper
+  with patched elbows, dark brown corduroy trousers and muddy boots
+caption_template: '{trigger}, {descriptors}, {view}, plain background'
+layers:
+- name: face_forward
+  view: face_forward
+  image: cast/dad/png/face_forward.png
+  x: 640
+  y: 960
+  width: 1280
+  height: 1920
+  fit: contain
+- name: body_front
+  view: body_front
+  image: cast/dad/png/body_front.png
+  x: 640
+  y: 960
+  width: 1280
+  height: 1920
+  fit: contain
+- name: face_threequarter
+  view: face_threequarter
+  image: cast/dad/png/face_threequarter.png
+  x: 640
+  y: 960
+  width: 1280
+  height: 1920
+  fit: contain
+- name: body_threequarter
+  view: body_threequarter
+  image: cast/dad/png/body_threequarter.png
+  x: 640
+  y: 960
+  width: 1280
+  height: 1920
+  fit: contain
+- name: face_profile
+  view: face_profile
+  image: cast/dad/png/face_profile.png
+  x: 640
+  y: 960
+  width: 1280
+  height: 1920
+  fit: contain
+- name: body_side
+  view: body_side
+  image: cast/dad/png/body_side.png
+  x: 640
+  y: 960
+  width: 1280
+  height: 1920
+  fit: contain
+- name: body_back
+  view: body_back
+  image: cast/dad/png/body_back.png
+  x: 640
+  y: 960
+  width: 1280
+  height: 1920
+  fit: contain
+- name: detail_outfit
+  view: detail_outfit
+  image: cast/dad/png/detail_outfit.png
+  x: 640
+  y: 960
+  width: 1280
+  height: 1920
+  fit: contain

@@ -1,0 +1,15 @@
+canvas:
+  width: 1920
+  height: 1280
+  scale: 0.25
+provenance: rendered art zimage-turbo -> 1536x1024 -> upscale 1920x1280
+layers:
+- name: bg
+  image: Photoshop/biscuit/back/art/bg-large.png
+  x: 960
+  y: 640
+  width: 2776
+  height: 1440
+  crop:
+    top: 206
+    bottom: 206

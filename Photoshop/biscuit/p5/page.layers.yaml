@@ -1,0 +1,35 @@
+canvas:
+  width: 1920
+  height: 1280
+  scale: 0.25
+provenance: rendered art zimage-turbo -> 1536x1024 -> upscale 1920x1280
+layers:
+- name: bg
+  image: Photoshop/biscuit/p5/art/bg-large.png
+  x: 960
+  y: 640
+  width: 2776
+  height: 1440
+  crop:
+    top: 206
+    bottom: 206
+- name: caption_scrim
+  x: 960
+  y: 1140
+  width: 1920
+  height: 280
+  color: '#140E07'
+  opacity: 0.86
+  gradient: vertical
+- name: caption
+  x: 960
+  y: 1150
+  width: 1600
+  height: 240
+  text: Dad set down the basket and looked at the muddy little stranger. "He'll need a name," he said.
+  font_size: 48
+  font: /System/Library/Fonts/Supplemental/Georgia.ttf
+  text_color: '#FFF8EC'
+  line_height: 1.28
+  padding_y: 16
+  align: center
