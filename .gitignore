@@ -39,3 +39,6 @@ __pycache__/
 *.pdf
 # PSDs (page, cast, icon templates) are derived / large; open the PSD track from build output
 *.psd
+
+# V1 project frozen copy: superseded, kept on disk only
+archive/V1/
