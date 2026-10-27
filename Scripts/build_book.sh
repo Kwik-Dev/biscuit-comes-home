@@ -67,6 +67,14 @@ if [[ "$MODE" != "--check" ]]; then
   "$PY" Scripts/fountain2pages.py | tail -1
 fi
 
+# A PSD written by psd-tools carries no embedded thumbnail, so the exporter
+# panel's file list falls back to <page>/thumbnail.jpg. Cosmetic, hence skipped in
+# --check: a stale preview is worth nobody's build failure.
+if [[ "$MODE" != "--check" ]]; then
+  echo "== 3c/8 panel thumbnails"
+  "$PY" Scripts/psd_thumbnails.py | tail -1
+fi
+
 echo "== 4/8 YAML -> Solar2D layer Lua"
 run "$PY" Scripts/layers2lua.py --all
 

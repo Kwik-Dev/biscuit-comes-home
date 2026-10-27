@@ -16,9 +16,11 @@ Photoshop/biscuit/<page>/page.audios.yaml            narration + sfx declaration
         │                                the crop basis for the bleed — see below)
         ├── Scripts/create_layered_psd.py ──▶ Photoshop/biscuit/<page>/page.psd + png/<layer>.png
         │                                      (the human/Photoshop track)
-        └── Scripts/layers2lua.py ──────────▶ Solar2D/App/biscuit/components/<page>/layers/*.lua
-                                               + assets/images/<page>/<layer>.png
-                                               + <page>.lua, index.lua   (the build track)
+        ├── Scripts/layers2lua.py ──────────▶ Solar2D/App/biscuit/components/<page>/layers/*.lua
+        │                                      + assets/images/<page>/<layer>.png
+        │                                      + <page>.lua, index.lua   (the build track)
+        └── Scripts/psd_thumbnails.py ──────▶ Photoshop/biscuit/<page>/thumbnail.jpg (384 px,
+                                               the exporter panel's row preview)
         │
         └── Scripts/frame_proof.py ─────────▶ docs/evidence/frame_*.png, final_*.png
 ```
@@ -35,6 +37,23 @@ repo-relative) when you want a scratch tree:
 BISCUIT_PAGES_DIR=/tmp/pages-try Scripts/build_book.sh    # never touches Photoshop/biscuit
 ```
 
+### Flat PSD links in `Photoshop/biscuit/`
+
+Each page's PSD lives at `Photoshop/biscuit/<page>/page.psd`, one directory per
+page, so the root of the tree shows no PSDs. To open any page quickly, link each
+PSD into the `biscuit` root as `<page>.psd`:
+
+```bash
+cd Photoshop/biscuit && for d in back cover p1 p2 p3 p4 p5 p6 p7 p8; do
+  ln -sfn "$d/page.psd" "$d.psd"
+done
+```
+
+The targets are **relative** (`p1.psd -> p1/page.psd`), so the links survive
+moving or cloning the tree, and `ln -sfn` makes the loop safe to re-run. The
+links are convenience only: nothing in the pipeline reads or writes them, and
+they are not build artifacts — `page.psd` stays the single source of truth.
+
 Art inputs are the only non-text step:
 
 | script | output |
@@ -45,6 +64,144 @@ Art inputs are the only non-text step:
 | `Scripts/upscale_plates.py --all` | `Photoshop/biscuit/<page>/art/bg-large.png` — the approved 1920×1280 plate enlarged to 2776×1852, the single source both plates are cropped from |
 | `Scripts/render_audio.py --generate` | `Solar2D/App/biscuit/assets/audios/narration_<page>.wav` through Guaardvark Audio Foundry (Kokoro TTS) |
 | `Scripts/cast_sheets.py --render` | `cast/<character>/png/<view>.png` — the eight §D2 views per character |
+
+## The exporter panel's folders (`kwik.json`)
+
+The Photoshop panel (`kwik5-exporter`) needs three folders before it can export:
+the project root, the Photoshop folder holding the pages, and the Solar2D book.
+Normally it derives them from the project root — but **this project is the case
+where it cannot**: `.kwik/project.json` has no `book` field, and
+`Solar2D/App/` holds two folders (`biscuit` and `book`), so the "exactly one
+folder" fallback declines too. The folders are therefore stated explicitly, in
+the panel's own config file:
+
+```
+macOS    ~/Library/Application Support/Adobe/UXP/PluginsStorage/PHSP/<ver>/<channel>/com.kwiksher.kwik5.exporter/PluginData/kwik.json
+Windows  %APPDATA%\Adobe\UXP\PluginsStorage\PHSP\<ver>\<channel>\com.kwiksher.kwik5.exporter\PluginData\kwik.json
+```
+
+`PHSP` is Photoshop (`PHSPBETA` for beta), `<channel>` is `Developer` for a UDT
+load and `External` for a marketplace install, and `<ver>` is the host major
+version (`27` here). On Windows `%APPDATA%` is
+`C:\Users\<you>\AppData\Roaming`. The path is keyed by host version, so a
+Photoshop upgrade leaves the old folder behind and starts a new one. The panel
+prints the resolved path once in its console on the first start, and
+`kwik exporter run project.status --json` returns it as `data.config` — that is
+the reliable way to find it on a machine you do not control.
+
+The file is **outside the repo** (it is the plugin's storage, not the project's)
+and is not a build artifact. Restore it with:
+
+**macOS**
+
+```bash
+mkdir -p "$HOME/Library/Application Support/Adobe/UXP/PluginsStorage/PHSP/27/Developer/com.kwiksher.kwik5.exporter/PluginData"
+cat > "$HOME/Library/Application Support/Adobe/UXP/PluginsStorage/PHSP/27/Developer/com.kwiksher.kwik5.exporter/PluginData/kwik.json" <<'JSON'
+{
+  "version": 1,
+  "root": "/Users/ymmtny/workspace/kwik/biscuit-comes-home",
+  "psdFolder": "/Users/ymmtny/workspace/kwik/biscuit-comes-home/Photoshop/biscuit",
+  "book": "biscuit",
+  "bookFolder": "/Users/ymmtny/workspace/kwik/biscuit-comes-home/Solar2D/App/biscuit"
+}
+JSON
+```
+
+**Windows** — forward slashes in the JSON, so nothing has to be
+backslash-escaped (UXP takes either, and a single `\` is an invalid JSON escape):
+
+```powershell
+$dir = "$env:APPDATA\Adobe\UXP\PluginsStorage\PHSP\27\Developer\com.kwiksher.kwik5.exporter\PluginData"
+$repo = "C:/Users/<you>/workspace/kwik/biscuit-comes-home"   # <- this checkout
+New-Item -ItemType Directory -Force -Path $dir | Out-Null
+@{
+  version    = 1
+  root       = $repo
+  psdFolder  = "$repo/Photoshop/biscuit"
+  book       = "biscuit"
+  bookFolder = "$repo/Solar2D/App/biscuit"
+} | ConvertTo-Json | Set-Content -Encoding UTF8 "$dir\kwik.json"
+```
+
+The `-Encoding UTF8` is belt-and-braces: PowerShell 5.1 writes a BOM with it
+(7.x does not), and while the panel strips a BOM before parsing — so a
+BOM-prefixed file still loads — an editor or a `jq` on the other side may not.
+
+Only `root` is strictly required — the other three can be omitted and the panel
+derives them — but here they are the point: `Photoshop/book` also exists, and
+nothing in the project marks `biscuit` as the live one. Paths must be absolute
+(a relative path would resolve against Photoshop's working directory). On
+Windows write them with forward slashes (`C:/Users/…`), which JSON takes as-is;
+a backslash would have to be doubled (`"C:\\Users\\…"`) and a single one is an
+invalid escape. A UTF-8 BOM at the start of the file is tolerated.
+`updatedAt` is optional and stamped by the panel; unknown keys are preserved.
+
+How it behaves:
+
+* **Panel → file**: rewritten on every start and after any command that moved
+the session (`project.open`, `psd.scan`, `book.select`), so the file always
+mirrors the live session.
+* **File → panel**: re-read every 2 s. A different `root` re-points the panel;
+the same root with different folders just updates the session. So writing the
+file is enough — no picker, no reload.
+* **Precedence**: `kwik.json`, then the panel's older `localStorage` memories.
+A path that no longer exists falls through to the folder picker.
+* **Not the same file as `kwikconfig.json`**, which lives next to the pages
+(`Photoshop/biscuit/kwikconfig.json`) and holds `{output, ignored}` for one psd
+folder.
+
+If you would rather make the repo self-describing, add `"book": "biscuit"` to
+`.kwik/project.json` — then `project.open` derives both folders itself and the
+config file only has to carry the root. Until then, drive the folders through
+the CLI, which writes the same file for you:
+
+```bash
+kwik exporter project open "$PWD"
+kwik exporter open "$PWD/Photoshop/biscuit"      # = psd.scan
+kwik exporter book select "$PWD/Solar2D/App/biscuit"
+```
+
+Same three lines on Windows (PowerShell), which is the route to prefer there —
+it writes the config without anyone having to know where `%APPDATA%` puts it:
+
+```powershell
+kwik exporter project open "$PWD"
+kwik exporter open "$PWD\Photoshop\biscuit"
+kwik exporter book select "$PWD\Solar2D\App\biscuit"
+```
+
+On Windows this path needs nothing from the JSON: the CLI resolves the paths,
+and the `.exe`/`kwik` shim passes them through unchanged.
+
+## Panel thumbnails
+
+The exporter panel's **Photoshop Files** list draws a preview per row, so a page
+can be recognised by its picture instead of its name. The preview comes from the
+first of these that exists:
+
+1. the thumbnail **embedded in the .psd** — free, and what Photoshop itself writes
+   on save;
+2. `Photoshop/biscuit/<page>/thumbnail.jpg` — written by `Scripts/psd_thumbnails.py`
+   (step 3c of `build_book.sh`);
+3. `Photoshop/biscuit/<page>/art/bg-large.png`, then `art/bg.png` — the plates, as
+   a last resort.
+
+Step 2 exists because **our PSDs have no embedded preview**: `create_layered_psd.py`
+writes them with `psd-tools`, and the only image resource it emits is the ICC
+profile (1057). A Photoshop round-trip would add one, but it would also re-save the
+file, so the panel gets a generated 384 px JPEG instead — ~25 KB per page, which
+keeps ten rows to a few hundred KB of reads rather than 200 MB of PSD.
+
+```bash
+Scripts/psd_thumbnails.py                  # every page
+Scripts/psd_thumbnails.py p1 p3 --width 512
+```
+
+The composite is built layer by layer from `png/<layer>.png` with the same
+arithmetic as `frame_proof.py` (§ "Geometry contract"), not with
+`PSDImage.composite()` — see that file's note about psd-tools dropping per-layer
+alpha. Thumbnails are cosmetic, so `--check` skips them: a stale preview never
+fails a build.
 
 ## Build
 
