@@ -56,6 +56,7 @@ PDFs live on disk only.
   (Japanese: `journey-rebuild_jp.html`).
 - [`docs/journey-report.html`](docs/journey-report.html) — the preceding book build, for context.
 - `docs/evidence/verification.md` — the completion evidence.
+- [`docs/KWIK-CLI-EXAMPLES.md`](docs/KWIK-CLI-EXAMPLES.md) and [`docs/GUAARDVARK-CLI-EXAMPLES.md`](docs/GUAARDVARK-CLI-EXAMPLES.md) — real command/output pairs from the sessions that built this: what to type, and what it actually printed.
 
 ## Three numbers
 
