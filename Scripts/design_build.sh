@@ -234,7 +234,10 @@ build_group_page() {
     kw layer add frame --pages "$page" --force --layer "$SRC/layers/group/frame.lua@group" >/dev/null
   fi
 
-  layer probe "$page" 760 900 180x180 --class pulse
+  # the probe is the only motion on these pages: a small pulsing square well inside the plate.
+  # At 180x180 on design 760,900 the pulse scale (up to 1.35x = 306 px) plus its rotation put a
+  # grey diamond through the bottom edge of the card, past the page frame (issue #5).
+  layer probe "$page" 960 850 40x40 --class pulse
   setp  probe "$page" --class pulse autoPlay=true loop=0 duration=1200
   commands "$page" go_hideframe '[{"command":"layer.showHide","params":{"target":"frame","delay":0,"hide":true,"time":300,"toggle":true}}]'
   btn hideframe "$page" "$CTL_X0" "$CTL_Y" "${CTL_W}x${CTL_H}" go_hideframe "hide frame"

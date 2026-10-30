@@ -7,10 +7,10 @@ local shape = require("components.kwik.layer_shape")
 --
 local layerProps = {
   name     = "probe",
-  x        = 760,
-  y        = 900,
-  width    =  180,
-  height    =  180,
+  x        = 960,
+  y        = 850,
+  width    =  40,
+  height    =  40,
   xScale = 0.25,
   yScale = 0.25,
   anchorX = 0.5,
