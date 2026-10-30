@@ -5,13 +5,13 @@ local M = require("components.kwik.layer_image").new()
 
 local layerProps = {
   blendMode = "normal",
-  height    =  320,
-  width     = 260 ,
+  height    =  280,
+  width     = 220 ,
   kind      = "pixel",
   name      = "a_blink",
   type      = "png",
-  x         = 480,
-  y         = 430,
+  x         = 600,
+  y         = 480,
   alpha     = 1,
   xScale = 1,
   yScale = 1,

@@ -7,8 +7,8 @@ local shape = require("components.kwik.layer_shape")
 --
 local layerProps = {
   name     = "lbl_a_blink",
-  x        = 480,
-  y        = 610,
+  x        = 600,
+  y        = 630,
   width    =  260,
   height    =  60,
   xScale = 0.25,

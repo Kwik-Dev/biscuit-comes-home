@@ -7,8 +7,8 @@ local shape = require("components.kwik.layer_shape")
 --
 local layerProps = {
   name     = "lbl_a_path",
-  x        = 480,
-  y        = 950,
+  x        = 600,
+  y        = 980,
   width    =  260,
   height    =  60,
   xScale = 0.25,

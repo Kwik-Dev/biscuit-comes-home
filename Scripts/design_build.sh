@@ -448,20 +448,76 @@ if want animation; then
   i=0
   for n in "${anim_names[@]}"; do
     c="${anim_class[$i]}"
+    # design-space plate is x 480..1440, y 293..987 (the 480x320 content box maps back through
+    # app.getPosition at content/1920 and content/1280), so cells must sit inside THAT, not inside
+    # 0..1920: three 220x280 cells on centres 600/960/1320 and rows 480/830 leave every image and
+    # label inside the card.
     col=$(( i % 3 )); row=$(( i / 3 ))
-    x=$(( 480 + col * 480 )); y=$(( 430 + row * 340 ))
+    x=$(( 600 + col * 360 )); y=$(( 480 + row * 350 ))
     cp Photoshop/biscuit/cast/ellie/png/body_front.png "$APP/assets/images/animation/$n.png"
     # the animation registry key is <layer>_<class>, so commands must name that, not the layer
     commands animation "go_pause_$n" "[{\"command\":\"animation.pause\",\"params\":{\"target\":\"${n}_${c}\"}}]"
-    layer "$n" animation "$x" "$y" 260x320 --image --class "$c" --action "onTap=go_pause_$n"
+    layer "$n" animation "$x" "$y" 220x280 --image --class "$c" --action "onTap=go_pause_$n"
     # loop 0 = forever: the six defaults are finite loops that all finish inside ~3 s, which makes the
     # bench useless after a few seconds and hides whether pause did anything.
     setp "$n" animation --class "$c" loop=0
-    text "lbl_$n" animation "$x" "$(( y + 180 ))" 260x60 16 "$c"
+    text "lbl_$n" animation "$x" "$(( y + 150 ))" 260x60 16 "$c"
     anim_play+=("{\"command\":\"animation.play\",\"params\":{\"target\":\"${n}_${c}\"}}")
     anim_pause+=("{\"command\":\"animation.pause\",\"params\":{\"target\":\"${n}_${c}\"}}")
     i=$(( i + 1 ))
   done
+
+  # The animation classes carry absolute DESIGN coordinates in sibling tables M.from / M.to
+  # (layer_animation.lua:75/120 -> app.getPosition). The generated defaults are x=0/y=0 (linear) or
+  # y=-100 (bounce), so every object flew to the canvas origin or off the top of the card
+  # (issue #16). `kwik layer set` cannot write those tables -- it only writes M.properties
+  # (lib/layer_ops.lua:1300-1320) -- so they are pinned per cell, around the cell's own centre.
+  python3 - "$APP/components/animation/layers" <<'PY_ANIM'
+import glob, os, re, sys
+d = sys.argv[1]
+# Only the three classes that animate POSITION are pinned; blink/pulse/rotation leave their
+# generated defaults, which already sit on their cell (verified in the runtime dump).
+# Units differ per class: `linear` assigns to.x/to.y straight onto obj.x/obj.y (content px),
+# while `path`/`bounce` route them through app.getPosition. Cell centres in content px keep all of
+# them inside the plate; `linear` additionally slides 60 px, which is the demo.
+moves = {"a_linear": (60, 0), "a_bounce": (0, -999), "a_path": (0, 0)}
+
+def xy(text):
+    x = float(re.search(r"\n\s*x\s*=\s*([-\d.]+)", text).group(1))
+    y = float(re.search(r"\n\s*y\s*=\s*([-\d.]+)", text).group(1))
+    return x, y
+
+def pin(block, x, y):
+    block = re.sub(r"(\n\s*x\s*=\s*)[-\d.]+,", r"\g<1>%g," % x, block, count=1)
+    block = re.sub(r"(\n\s*y\s*=\s*)[-\d.]+,", r"\g<1>%g," % y, block, count=1)
+    block = re.sub(r"(\n\s*alpha\s*=\s*)[-\d.]+,", r"\g<1>1,", block, count=1)
+    return block
+
+# pulse fades from alpha 0, so a still capture catches an invisible cell; keep it opaque and let it
+# pulse its scale instead. Only its `from` block is touched — its positions already sit on the cell.
+pulse = os.path.join(d, "a_pulse_pulse.lua")
+if os.path.exists(pulse):
+    src = open(pulse).read()
+    src = re.sub(r"M\.from = \{.*?\n\}", lambda m: re.sub(r"(\n\s*alpha\s*=\s*)[-\d.]+,", r"\g<1>1,", m.group(0), count=1), src, count=1, flags=re.S)
+    open(pulse, "w").write(src)
+    print("      pulse kept opaque")
+
+for f in sorted(glob.glob(os.path.join(d, "a_*_*.lua"))):
+    layer = os.path.basename(f).rsplit("_", 1)[0]
+    base = os.path.join(d, layer + ".lua")
+    if layer not in moves or not os.path.exists(base):
+        continue
+    bx, by = xy(open(base).read())
+    cx, cy = bx / 2.0, by * 590.0 / 1280.0     # design -> content (app.getPosition)
+    dx, dy = moves[layer]
+    if dy == -999:      # bounce assigns `to.y` as its own travel, not a position: 0 = in place
+        cy, dy = 0, 0
+    src = open(f).read()
+    src = re.sub(r"M\.from = \{.*?\n\}", lambda m: pin(m.group(0), cx, cy), src, count=1, flags=re.S)
+    src = re.sub(r"M\.to = \{.*?\n\}", lambda m: pin(m.group(0), cx + dx, cy + dy), src, count=1, flags=re.S)
+    open(f, "w").write(src)
+    print("      pinned %s from (%g,%g) to (%g,%g)" % (layer, cx, cy, cx + dx, cy + dy))
+PY_ANIM
 
   IFS=,; play_json="[${anim_play[*]}]"; pause_json="[${anim_pause[*]}]"; unset IFS
   commands animation go_anim_play  "$play_json"

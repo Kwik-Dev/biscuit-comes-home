@@ -71,7 +71,7 @@ M.properties = {
 
 M.to = {
   x     = nil,
-  y     = -100,
+  y     = 0,
   --
   alpha = 1,
 

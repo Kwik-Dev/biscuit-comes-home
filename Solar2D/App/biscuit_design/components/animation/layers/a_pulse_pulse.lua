@@ -71,7 +71,7 @@ M.from = {
   x     = nil,
   y     = nil,
   --
-  alpha = 0,
+  alpha = 1,
 
   yScale   = 1,
   xScale   = 1,
