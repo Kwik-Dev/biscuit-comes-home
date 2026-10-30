@@ -2,8 +2,8 @@ local env = require("env")
 -- V2: the biscuit book is being regenerated from Scripts/book.fountain + pages/*.layers.yaml.
 -- Re-point to "biscuit"/"p1" once the emitter has written Solar2D/App/biscuit/components/p1.
 -- V1 (working, 0 Lua errors, 2x framing defect) is frozen in archive/V1/.
-env.book   = "biscuit"
-env.page = "cover"
+env.book   = "biscuit_design"
+env.page = "thumbnailNavigation_grid"
 env.lang   = ""
 --
 env.restore = false
