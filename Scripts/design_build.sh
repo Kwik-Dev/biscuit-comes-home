@@ -265,10 +265,24 @@ build_text_page() {
   text  swatch_txt "$page" 960 520 1340x380 30 "default colour on paper"
 
   if [ "$themed" = "yes" ]; then
-    local role
-    for role in kicker title body; do
-      cp "$SRC/layers/text/${role}_text.lua" "$APP/components/$page/layers/${role}_text.lua"
-    done
+    # The checked-in palette class files carry `contents = ""` on purpose (they are templates), so a
+    # plain `cp` over the generated class erased every caption on this page: title, kicker and body
+    # all rendered blank while their layers were present and correctly placed (issue #7). Carry the
+    # generated `contents` string across into the palette copy.
+    python3 - "$SRC/layers/text" "$APP/components/$page/layers" <<'PY_PAL'
+import os, re, sys
+src, dst = sys.argv[1], sys.argv[2]
+for role in ("kicker", "title", "body"):
+    gen = os.path.join(dst, role + "_text.lua")
+    pal = os.path.join(src, role + "_text.lua")
+    if not (os.path.exists(gen) and os.path.exists(pal)):
+        continue
+    m = re.search(r'contents\s*=\s*"((?:[^"\\]|\\.)*)"', open(gen).read())
+    text = m.group(1) if m else ""
+    out = re.sub(r'contents\s*=\s*"[^"]*"', 'contents = "%s"' % text, open(pal).read(), count=1)
+    open(gen, "w").write(out)
+    print("      palette %s keeps contents %r" % (role, text))
+PY_PAL
   fi
 }
 
