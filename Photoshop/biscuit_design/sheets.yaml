@@ -1,0 +1,31 @@
+# Cast reference sheets -> spritesheet. Authored source of truth for
+# Scripts/design_sheets.py. Edit here, then: --pack
+# padding is 0 so a frame rect equals its source rect (4x320 = 1280); see the script docstring.
+frame:
+  width: 320
+  height: 480
+layout:
+  columns: 4
+  rows: 2
+  padding: 0
+background:
+  mode: key
+  tolerance: 40
+views:
+- face_forward
+- body_front
+- face_threequarter
+- body_threequarter
+- face_profile
+- body_side
+- body_back
+- detail_outfit
+sheets:
+- name: ellie_views
+  character: ellie
+- name: biscuit_views
+  character: biscuit
+- name: dad_views
+  character: dad
+source: Photoshop/biscuit/cast
+out: Solar2D/App/biscuit_design/assets/sprites

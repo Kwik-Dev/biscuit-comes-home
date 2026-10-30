@@ -49,17 +49,24 @@ function M.apply(UI)
     return
   end
 
-  local probe = group["card"] or group["bg"] or pageObject(group)
+  -- Only `card`/`bg` identify the page plate. The fallback to "largest child" was wrong on the
+  -- component page, where the biggest object is the kNavi strip (2156x590 on the earlier build).
+  local probe = group["card"] or group["bg"]
   if probe == nil then
-    -- layers arrive after onInit on some pages; try once more before giving up
-    timer.performWithDelay(200, function()
-      local retry = group["card"] or group["bg"] or pageObject(group)
-      if retry ~= nil then
+    -- layers arrive after onInit: the scene list ends with `bg`, so retry for up to a second
+    local tries = 0
+    local function retry()
+      tries = tries + 1
+      local p = group["card"] or group["bg"]
+      if p ~= nil then
         M.apply(UI)
+      elseif tries < 5 then
+        timer.performWithDelay(200, retry)
       else
-        print("[framing:" .. tostring(UI.page) .. "] no full-page layer found — skipped")
+        print("[framing:" .. tostring(UI.page) .. "] no card/bg layer found — skipped")
       end
-    end)
+    end
+    timer.performWithDelay(200, retry)
     return
   end
   done[UI.page] = true

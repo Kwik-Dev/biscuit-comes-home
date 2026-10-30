@@ -31,9 +31,9 @@ function M.create(UI)
     local kNavi = require("kNavi")
     local props = {
       UI = UI,
-      thumbnailWidth = 220,     -- displayed at /4 => 55
-      thumbnailHeight = 330,    -- displayed at /4 => 82.5
-      direction = "left",       -- vertical strip down the left edge, scrolls
+      thumbnailWidth  = 176,    -- /4 => 44 wide
+      thumbnailHeight = 264,    -- /4 => 66 tall (2:3, the thumbnail aspect)
+      direction = "top",        -- horizontal filmstrip, scrolls left/right
       exclude = { "thumbnailNavigation", "thumbnailNavigation_grid" },
       alpha = 0.9,
       backColor = { 242, 232, 216 },
@@ -41,6 +41,25 @@ function M.create(UI)
     local nav = kNavi.new(props, naviListener)
     UI.sceneGroup:insert(nav.group)
     UI.kNavi = nav
+
+    -- kNavi is a full-screen slide-in drawer: it pins its strip to the left edge of the *safe
+    -- content area* (kNavi.lua:220), which is 0,0..960,590 here — outside this book's 480x320
+    -- page plate at 240..720 x 135..455. That is why the strip rendered down the editor rail.
+    -- Moving and scaling it is project-side and leaves the shipped navigator untouched; the strip
+    -- is a scrollview, so it keeps scrolling inside its new, smaller box.
+    local PAGE_W, PAGE_H = 480, 320
+    local strip = nav.group
+    local page_left   = display.contentCenterX - PAGE_W / 2
+    local page_bottom = display.contentCenterY + PAGE_H / 2
+    -- The scrollview is always `display.safeActualContentWidth` wide (960 here), so at 1:1 the
+    -- strip runs past the page plate and its right-hand thumbnails sit outside the card. Uniform
+    -- 0.5 halves the whole strip to exactly the page width: all 15 thumbnails are visible at
+    -- 22x33, which is small — that is the honest cost of a strip navigator on a 480x320 page and
+    -- the reason O1-B (the baked grid) is the shipping option.
+    local s = 0.5
+    strip.xScale, strip.yScale = s, s
+    strip.x = page_left
+    strip.y = page_bottom - (44 + 2 * 10) * s - 10
     print("[thumbnailNavigation] kNavi created:", #UI.props.scenes, "scenes")
   end)
   if not ok then
