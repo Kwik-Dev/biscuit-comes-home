@@ -5,7 +5,7 @@ local M = {
   name = "body",
   properties = {
     
-    contents =  "the same PNG through the uniform-sized loader",
+    contents =  "the same PNG through the uniform-sized loader · frames drawn as images: display.newSprite does not surface (recorder 1 colour vs 463 on this path)",
     font =  "native.systemFont", -- "HiraMaruProN-W4",
     fontSize =  22,
     alignment =  "center",

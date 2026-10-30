@@ -330,8 +330,29 @@ build_sprite_page() {
 
   furniture "$page"
   page_title "$page" "sprite · $sheetType"
-  page_body  "$page" "the same PNG through the $sheetType loader"
+  page_body  "$page" "the same PNG through the $sheetType loader · frames drawn as images: display.newSprite does not surface (recorder 1 colour vs 463 on this path)"
 
+  # Pre-crop every frame out of the sheet. `display.newSprite` never reaches the surface in this book
+  # (plugin recorder: 1 colour, versus 463 for the same page on the plain-image path), so the benches
+  # draw frame PNGs with display.newImageRect. The sheet itself is still built and its metadata still
+  # read by the class -- that contract is the point of the three pages.
+  mkdir -p "$APP/assets/sprites/ellie_views_frames"
+  .venv/bin/python - "$APP/assets/sprites" <<'PY_FRAMES'
+import os, sys
+from PIL import Image
+out = os.path.join(sys.argv[1], "ellie_views_frames")
+os.makedirs(out, exist_ok=True)
+sheet = Image.open(os.path.join(sys.argv[1], "ellie_views.png")).convert("RGBA")
+cols, rows = 4, 2
+fw, fh = sheet.width // cols, sheet.height // rows
+n = 0
+for r in range(rows):
+    for c in range(cols):
+        n += 1
+        sheet.crop((c * fw, r * fh, (c + 1) * fw, (r + 1) * fh)).save(
+            os.path.join(out, "frame_%02d.png" % n))
+print("      cropped %d frames of %dx%d" % (n, fw, fh))
+PY_FRAMES
   kw layer add stage --pages "$page" --force --layer "$SRC/layers/sprite/stage.lua@sprite" >/dev/null
   setp stage "$page" --class sprite "sheetType=$sheetType"
   setp stage "$page" --class sprite "sheetInfo=$sheetInfo"
