@@ -1,0 +1,16 @@
+local sceneName = ...
+--
+local scene = require('controller.scene').new(sceneName, {
+    components = {
+      layers = { { card={} }, { kicker = { class= { "text" } } }, { title = { class= { "text" } } }, { home = { class= { "button" } } }, { plate={} }, { body = { class= { "text" } } }, { screen = { class= { "video_png" } } }},
+      audios = { },
+      groups = { },
+      timers = { },
+      variables = { },
+      page = { }
+    },
+    commands = { "go_home" },
+    onInit = function(UI) require("App.biscuit_design.components.shared.framing").apply(UI); require("App.biscuit_design.components.shared.capture").apply(UI) end
+})
+--
+return scene

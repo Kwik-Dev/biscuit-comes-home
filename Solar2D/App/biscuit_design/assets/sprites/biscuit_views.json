@@ -1,0 +1,134 @@
+{
+  "frames": [
+    {
+      "filename": "biscuit_views_01_face_forward",
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 480
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 480
+      }
+    },
+    {
+      "filename": "biscuit_views_02_body_front",
+      "frame": {
+        "x": 320,
+        "y": 0,
+        "w": 320,
+        "h": 480
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 480
+      }
+    },
+    {
+      "filename": "biscuit_views_03_face_threequarter",
+      "frame": {
+        "x": 640,
+        "y": 0,
+        "w": 320,
+        "h": 480
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 480
+      }
+    },
+    {
+      "filename": "biscuit_views_04_body_threequarter",
+      "frame": {
+        "x": 960,
+        "y": 0,
+        "w": 320,
+        "h": 480
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 480
+      }
+    },
+    {
+      "filename": "biscuit_views_05_face_profile",
+      "frame": {
+        "x": 0,
+        "y": 480,
+        "w": 320,
+        "h": 480
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 480
+      }
+    },
+    {
+      "filename": "biscuit_views_06_body_side",
+      "frame": {
+        "x": 320,
+        "y": 480,
+        "w": 320,
+        "h": 480
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 480
+      }
+    },
+    {
+      "filename": "biscuit_views_07_body_back",
+      "frame": {
+        "x": 640,
+        "y": 480,
+        "w": 320,
+        "h": 480
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 480
+      }
+    },
+    {
+      "filename": "biscuit_views_08_detail_outfit",
+      "frame": {
+        "x": 960,
+        "y": 480,
+        "w": 320,
+        "h": 480
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 480
+      }
+    }
+  ],
+  "meta": {
+    "app": "Scripts/design_sheets.py",
+    "image": "biscuit_views.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 1280,
+      "h": 960
+    },
+    "scale": "1"
+  }
+}

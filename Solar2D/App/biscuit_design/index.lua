@@ -1,0 +1,20 @@
+local scenes = {
+  "thumbnailNavigation",
+  "thumbnailNavigation_grid",
+  "group",
+  "group_annotated",
+  "text",
+  "text_themed",
+  "image",
+  "sprite",
+  "sprite_texturepacker",
+  "sprite_animate",
+  "audio",
+  "sync",
+  "video",
+  "video_png",
+  "animation",
+  "interaction",
+  "record",
+}
+return scenes

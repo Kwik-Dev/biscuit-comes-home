@@ -1,0 +1,1 @@
+{"actions":[{"command":"sprite.play","params":{"sequence":"pairs","target":"stage"}}],"name":"go_pairs"}

@@ -1,0 +1,1 @@
+{"actions":[{"command":"layer.showHide","params":{"delay":0,"hide":true,"target":"frame","time":300,"toggle":true}}],"name":"go_hideframe"}
