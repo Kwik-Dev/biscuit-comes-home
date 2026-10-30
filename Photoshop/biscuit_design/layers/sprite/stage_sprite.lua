@@ -17,6 +17,7 @@ local parent,root, M = newModule(...)
 local layerProps = require(M.layerMod).layerProps or {}
 
 local json = require("json")
+local app  = require("controller.Application")
 
 local M = {
   name = "stage",
@@ -137,5 +138,39 @@ end
 -- metadata therefore fails loudly here instead of drawing an empty stage.
 M.sheet = graphics.newImageSheet(
   "App/" .. M.book .. "/assets/" .. M.properties.filename, system.ResourceDirectory, options)
+
+-- The sprite object is created by the plugin's layer_spritesheet.create, which copies the target
+-- rect's x/y once. By the time the page is shown the sprite is back at 0,0 — the editor re-applies
+-- the layer's own mX/mY (nil in the generated base file) after create, and that write wins. Both our
+-- sheet and the reference uma.png probe landed at 0,0, so this is the page's construction path, not
+-- the asset. Put the sprite back on its target in didShow, which runs after the editor's pass.
+function M:didShow(UI)
+  -- Deferred on purpose. At create time `app.getPosition` still returns 0,0 (the skin has not
+  -- settled the content size), and the editor re-applies the layer's own mX/mY right after create,
+  -- so both the target rect and the sprite start life at 0,0. 150 ms later the target is where it
+  -- belongs; move the sprite onto it and re-apply the display size.
+  timer.performWithDelay(400, function()
+    local target = UI.sceneGroup and UI.sceneGroup[self.properties.target]
+    local px, py = (layerProps.mX or 0), (layerProps.mY or 0)
+    if target ~= nil then
+      px, py = target.x, target.y
+    end
+    if px == 0 and py == 0 then
+      px, py = app.getPosition(layerProps.x, layerProps.y)
+    end
+    for _, obj in ipairs(self.objs or {}) do
+      obj.x, obj.y = px, py
+      if self.layerProps.imageWidth then
+        obj:scale(self.layerProps.imageWidth / obj.contentWidth,
+                  self.layerProps.imageHeight / obj.contentHeight)
+      end
+      print(string.format("[sprite] %s placed %.1f,%.1f (want %.1f,%.1f) drawn %.0fx%.0f",
+        tostring(obj.name), obj.x, obj.y, px, py, obj.width, obj.height))
+    end
+  end)
+end
+
+function M:didHide(UI)
+end
 
 return require("components.kwik.layer_spritesheet").set(M)

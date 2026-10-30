@@ -38,6 +38,16 @@ end
 --
 function M:create(UI)
   local layerProps = self.layerProps
+  -- The sprite class shares THIS layerProps table (stage_sprite.lua requires it via M.layerMod)
+  -- and layer_spritesheet.lua sizes the sprite from layerProps.imageWidth/Height. Neither mX/mY
+  -- nor imageWidth/Height were set, so the editor re-applied a nil position and the sprite sat at
+  -- 0,0 at its natural sheet size (204x162 for the probe sheet, 320x480 for ours) while the page
+  -- stayed correctly laid out -- with BOTH our sheet and the reference uma sheet. Write both back
+  -- from getPosition so the editor has real numbers to re-apply.
+  local px, py = app.getPosition(layerProps.x, layerProps.y)
+  layerProps.mX, layerProps.mY = px, py
+  layerProps.imageWidth  = layerProps.width  * 0.25
+  layerProps.imageHeight = layerProps.height * 0.25
   local obj = shape.createRectangle(layerProps)
   --
   obj.layerIndex = #UI.layers+1
