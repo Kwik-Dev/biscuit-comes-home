@@ -10,8 +10,13 @@ local layerProps = {
   name     = "sentence",
   x        = 960,
   y        = 540,
-  width    = 1400,
-  height   = 300,
+  -- The sync class lays its words out from this rect's TOP-LEFT and divides by `target.width`
+  -- (layer_sync.lua:182). With the design-px convention (width 1400) `obj.width` reports 1400, so
+  -- the row started at 480-700 = -220, off the left edge of the page (issue #13). 350 x 75 is the
+  -- content-px frame of the plate area, so the words start at 305 and flow right onto the plate.
+  -- The rect itself is hidden by the class (`target.isVisible = false`); only its bounds are used.
+  width    = 350,
+  height   = 75,
   xScale = 1,
   yScale = 1,
   anchorX = 0.5,

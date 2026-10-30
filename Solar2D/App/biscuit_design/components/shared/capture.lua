@@ -46,7 +46,9 @@ function M.apply(UI)
   done[UI.page] = true
 
   -- the group is populated during create; a short delay also lets images finish loading
-  timer.performWithDelay(700, function()
+  -- 1.6 s: the sync page fades its word row in over `fadeDuration` (1000 ms) after a 1 s delay
+  -- (syncSound.lua:417-431), so a 700 ms capture photographed an invisible group.
+  timer.performWithDelay(1600, function()
     local g = UI.sceneGroup
     if g == nil then
       print("[capture:" .. tostring(UI.page) .. "] no scene group")
