@@ -30,6 +30,10 @@ end
 --
 function M:create(UI)
   local obj = shape.createRectangle(self.layerProps)
+  -- the PNG-sequence class draws its frames at layerProps.imageWidth/Height; without them it falls
+  -- back to the design-px width (960) and each frame is drawn four times too large.
+  self.layerProps.imageWidth  = self.layerProps.width  * 0.25
+  self.layerProps.imageHeight = self.layerProps.height * 0.25
   obj.layerIndex = #UI.layers+1
   UI.layers[obj.layerIndex] = obj
   UI.sceneGroup:insert(obj)
