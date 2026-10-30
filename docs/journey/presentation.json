@@ -1,0 +1,165 @@
+{
+  "page": "/tmp/jr/page_trim.png",
+  "html": "docs/journey-design.html",
+  "out": "docs/journey-design.mp4",
+  "content_end": 52436,
+  "lang": "en",
+  "intro": {
+    "title": "Two scale traps, one design book",
+    "sub": [
+      "biscuit_design: 17 bench pages, rebuilt from portrait to a 1920x1280 canvas.",
+      "10/10 tasks, three gates green - and every page still laid out wrong.",
+      "Eighteen review issues and one alpha = 0 later, the pages are visible."
+    ],
+    "rule": true,
+    "meta": [
+      "2026-10-28 17:49 - 2026-10-30 11:22 JST",
+      "10/10 tasks - goal never marked complete"
+    ],
+    "tag": "goal mvryge9n-6t1i0a - biscuit-comes-home - sources: goal ledger, session transcript, runtime dumps"
+  },
+  "outro": {
+    "heading": "What this run actually settled",
+    "rows": [
+      [
+        "LANDED",
+        "17 pages, 16 of 18 review issues closed, every page measured."
+      ],
+      [
+        "FOUND",
+        "Background painted last, 55 opaque hit targets, and one alpha = 0."
+      ],
+      [
+        "FIXED",
+        "Sprite and video benches rebuilt on constructions that surface here."
+      ],
+      [
+        "OPEN",
+        "video needs a human eye; interaction draws a red bounds outline."
+      ]
+    ],
+    "tag": "docs/DESIGN-BOOK-PROCESS.md carries the reusable procedure for the next design book"
+  },
+  "beats": [
+    {
+      "index": 0,
+      "caption": "It started as a catalogue: one page per Kwik mechanism, not a story."
+    },
+    {
+      "index": 6,
+      "caption": "Three design questions became six pages, so the pick could be made by eye."
+    },
+    {
+      "index": 9,
+      "caption": "Ten tasks, each with a contract the auditor could check later."
+    },
+    {
+      "index": 10,
+      "caption": "The landscape grid landed in thirty minutes: 1920x1280, design box 480x320."
+    },
+    {
+      "index": 12,
+      "caption": "This evidence string already recorded three different sizes on one page."
+    },
+    {
+      "index": 14,
+      "caption": "The sprite benches reported clean, and shipped a pure-black capture."
+    },
+    {
+      "index": 20,
+      "caption": "The auditor said no: ten of seventeen fresh captures came back black."
+    },
+    {
+      "index": 21,
+      "caption": "The real cause was page add --force wiping the other sixteen scenes."
+    },
+    {
+      "index": 22,
+      "caption": "The two vision models were one model under two tags."
+    },
+    {
+      "index": 23,
+      "caption": "A 64x64 solid sheet still rendered black, which closed the diagnosis."
+    },
+    {
+      "index": 24,
+      "caption": "It blocked itself rather than claim an objective it had not met."
+    },
+    {
+      "index": 26,
+      "caption": "The owner asked for option 2 instead: draw the frames a different way."
+    },
+    {
+      "index": 28,
+      "caption": "Option 2 failed too, for a second renderer reason. Reverted and recorded."
+    },
+    {
+      "index": 32,
+      "caption": "Then a bigger claim arrived: every page layout is wrong."
+    },
+    {
+      "index": 34,
+      "caption": "Against the reference, the sample fit its box and ours overflowed."
+    },
+    {
+      "index": 35,
+      "caption": "The framing fix was the defect: it averaged a centre with a corner."
+    },
+    {
+      "index": 36,
+      "caption": "204 of 249 layers were shapes, and shapes ignored the 0.25 scale."
+    },
+    {
+      "index": 38,
+      "caption": "kwik screenshot returned identical bytes across a restart, so no pixel proof yet."
+    },
+    {
+      "index": 39,
+      "caption": "The reusable procedure is now separate from the record: for the next project."
+    },
+    {
+      "index": 40,
+      "caption": "Seventeen pages, nine mechanisms - and a capture set that shows guides, not pages."
+    },
+    {
+      "index": 41,
+      "caption": "Seventeen pages, one mechanism each - and what each one is there to prove."
+    },
+    {
+      "index": 42,
+      "caption": "Captured from the renderer at last: the pages draw, and two still overflow."
+    },
+    {
+      "index": 43,
+      "caption": "Eighteen issues, one per page, so somebody else could finally check."
+    },
+    {
+      "index": 45,
+      "caption": "The blank navigation page was three defects stacked, all book-side."
+    },
+    {
+      "index": 46,
+      "caption": "The strip fits inside the plate at 22x33 - unreadable, so the grid ships instead."
+    },
+    {
+      "index": 47,
+      "caption": "sync never lost its words: it drew them at x = -220, off the page."
+    },
+    {
+      "index": 50,
+      "caption": "Six of the eighteen issues needed no code: only a re-capture and somebody looking."
+    },
+    {
+      "index": 53,
+      "caption": "A control page from the reference book settled two days of argument."
+    },
+    {
+      "index": 56,
+      "caption": "One line: hiding the base layer blacked out the entire surface."
+    },
+    {
+      "index": 57,
+      "caption": "The asset catalogue became a CLI command, and found a probe bug."
+    }
+  ]
+}
