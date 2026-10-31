@@ -761,6 +761,19 @@ PY_LBL
 done
 echo "   $labels caption(s) made non-hit-testable"
 
+# Control captions default to the plugin's cyan (0,1,1,1), which sits on the paper and is barely
+# legible there (operator: "buttons of video control are not visible good on background"). Give every
+# <name>_lbl caption a dark ink instead; body text on the dark plate keeps its cream/cyan.
+ink=0
+for f in "$APP"/components/*/layers/*_lbl_text.lua; do
+  [ -f "$f" ] || continue
+  if grep -q 'color    = { 0, 1, 1, 1 }' "$f"; then
+    sed -i '' 's/color    = { 0, 1, 1, 1 }/color    = { 0.16, 0.13, 0.10, 1 }/' "$f"
+    ink=$(( ink + 1 ))
+  fi
+done
+echo "   $ink caption(s) recoloured to dark ink"
+
 # ---------------------------------------------------------------------------
 # 14. asset registry
 # ---------------------------------------------------------------------------
