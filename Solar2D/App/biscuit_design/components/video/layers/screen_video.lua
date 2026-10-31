@@ -31,7 +31,14 @@ local originalDidShow = baseVideo.didShow
 function baseVideo:didShow(UI)
   if originalDidShow then originalDidShow(UI) end
   if UI.videos ~= nil then
-    UI.videos[self.properties.target] = UI.videos[self.properties.target .. "_video"] or UI.videos[self.properties.target]
+    local player = UI.videos[self.properties.target .. "_video"] or UI.videos[self.properties.target]
+    UI.videos[self.properties.target] = player
+    -- native video on macOS has play/pause/seek but no resume/unmute; the generated go_vresume
+    -- command calls obj:resume() and crashed the page ("attempt to call method 'resume'").
+    if player ~= nil then
+      player.resume = player.resume or function(self) self:play() end
+      player.unmute = player.unmute or function(self) self.isMuted = false end
+    end
   end
 end
 return baseVideo
