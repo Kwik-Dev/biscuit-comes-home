@@ -17,7 +17,7 @@ local layerProps = {
   anchorY = 0.5,
   rotation = 0,
   
-  color    = { 0.5019607843137255, 0.5019607843137255, 0.5019607843137255, 1 },
+  color    = { 0, 0, 0, 1 },
   
   shapedWith = "new_rectangle",
   imageFile = "",

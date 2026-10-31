@@ -797,6 +797,34 @@ echo "   $ink caption(s) recoloured to dark ink"
 # 14. asset registry
 # ---------------------------------------------------------------------------
 
+# ---------------------------------------------------------------------------
+# 13c. text colour: black on paper, cream on the dark plates
+# ---------------------------------------------------------------------------
+# Operator: "change all the color of the text to black if they are not on black background".
+# The plugin default is cyan (0,1,1,1), which is what most of the book inherited. Everything on the
+# beige paper becomes black; the text that sits on an opaque dark layer keeps a light ink, otherwise
+# it would vanish: `body` is drawn on the `plate` (#17130F) and the three R1/R2/R3 captions on the
+# `p_r*` annotation panels (#241F18).
+#
+# `text_themed` is excluded on purpose: that page IS the palette option (O3-B) -- repainting it black
+# would make it identical to `text` and the comparison would prove nothing.
+BLACK='{ 0, 0, 0, 1 }'
+CREAM='{ 0.95, 0.92, 0.86, 1 }'
+painted=0
+for f in "$APP"/components/*/layers/*_text.lua; do
+  [ -f "$f" ] || continue
+  page=$(basename "$(dirname "$(dirname "$f")")")
+  layer=$(basename "$f" _text.lua)
+  [ "$page" = "text_themed" ] && continue
+  ink="$BLACK"
+  case "$layer" in
+    body|r1_txt|r2_txt|r3_txt) ink="$CREAM" ;;
+  esac
+  sed -i '' -E "s/^( *color += +)\{[^}]*\},/\1$ink,/" "$f"
+  painted=$(( painted + 1 ))
+done
+echo "   $painted text layer(s) recoloured (black on paper, cream on the dark plates)"
+
 say "asset registry"
 for p in "${SELECTED[@]}"; do
   case "$p" in

@@ -10,7 +10,7 @@ local M = {
     fontSize =  18,
     alignment =  "center",
     
-    color    = { 0, 1, 1, 1 },
+    color    = { 0.95, 0.92, 0.86, 1 },
     
     orientation = "horizontal",
     scaleX = nil,
