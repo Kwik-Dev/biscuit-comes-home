@@ -470,6 +470,21 @@ function baseVideo:didShow(UI)
     if player ~= nil then
       player.resume = player.resume or function(self) self:play() end
       player.unmute = player.unmute or function(self) self.isMuted = false end
+      -- "play" on a finished video should rewind first: native play() resumes from where it stopped,
+      -- so tapping play after the slate ends looked like nothing happened (operator report).
+      if player.rewindAware ~= true then
+        local rawPlay = player.play
+        player.play = function(self, ...)
+          -- native video exposes totalTime/currentTime (duration is nil on this build)
+          local total = (self.totalTime or self.duration) or 0
+          local pos   = self.currentTime or 0
+          if total > 0 and pos >= total - 0.3 then
+            self:seek(0)          -- play after the end restarts from the top
+          end
+          return rawPlay(self, ...)
+        end
+        player.rewindAware = true
+      end
     end
   end
 end
@@ -480,6 +495,10 @@ PY_VID
   commands video go_vplay   '[{"command":"video.play","params":{"target":"screen"}}]'
   commands video go_vpause  '[{"command":"video.pause","params":{"target":"screen"}}]'
   commands video go_vresume '[{"command":"video.resume","params":{"target":"screen"}}]'
+  # `AC.Video` has no `resume` method (commands/kwik/videoAction.lua defines play, pause, mute,
+  # unmute, muteUnmute -- no resume), so go_vresume called a nil function and the resume button never
+  # worked. On a paused native video resume IS play, so point the generated command at play.
+  sed -i '' 's/AC\.Video:resume(obj)/AC.Video:play(obj)/' "$APP/commands/video/go_vresume.lua"
   commands video go_vmute   '[{"command":"video.muteUnmute","params":{}}]'
   btn play   video "$CTL_X0" "$CTL_Y" "${CTL_W}x${CTL_H}" go_vplay   "play"
   btn pause  video "$CTL_X1" "$CTL_Y" "${CTL_W}x${CTL_H}" go_vpause  "pause"

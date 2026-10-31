@@ -72,7 +72,7 @@ function ActionCommand:new()
       
       -- Video: resume
       obj = UI.videos["screen"]
-      AC.Video:resume(obj)
+      AC.Video:play(obj)
       
 
       

@@ -38,6 +38,21 @@ function baseVideo:didShow(UI)
     if player ~= nil then
       player.resume = player.resume or function(self) self:play() end
       player.unmute = player.unmute or function(self) self.isMuted = false end
+      -- "play" on a finished video should rewind first: native play() resumes from where it stopped,
+      -- so tapping play after the slate ends looked like nothing happened (operator report).
+      if player.rewindAware ~= true then
+        local rawPlay = player.play
+        player.play = function(self, ...)
+          -- native video exposes totalTime/currentTime (duration is nil on this build)
+          local total = (self.totalTime or self.duration) or 0
+          local pos   = self.currentTime or 0
+          if total > 0 and pos >= total - 0.3 then
+            self:seek(0)          -- play after the end restarts from the top
+          end
+          return rawPlay(self, ...)
+        end
+        player.rewindAware = true
+      end
     end
   end
 end
