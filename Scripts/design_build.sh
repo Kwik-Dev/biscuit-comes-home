@@ -707,6 +707,19 @@ for dir in "$APP"/components/*/layers; do
       sed -i '' 's/color    = { 0\.5019607843137255, 0\.5019607843137255, 0\.5019607843137255, 1 }/color    = { 0, 0, 0, 0 }/' "$f"
       hits=$(( hits + 1 ))
     fi
+    # A fully transparent fill is not enough on this build: a freshly created display rect reports
+    # isHitTestable = false, and the scene receives the touch with target = nil, so no button ever
+    # fires. Ask for hit testing explicitly on the hit target.
+    python3 - "$f" <<'PY_HIT'
+import sys
+p = sys.argv[1]
+s = open(p).read()
+if "isHitTestable" in s:
+    sys.exit(0)
+s = s.replace("  UI.sceneGroup[obj.name] = obj", """  UI.sceneGroup[obj.name] = obj
+  obj.isHitTestable = true      -- transparent fill alone does not hit-test on this build""")
+open(p, "w").write(s)
+PY_HIT
   done
 done
 echo "   $hits hit target(s) made transparent"

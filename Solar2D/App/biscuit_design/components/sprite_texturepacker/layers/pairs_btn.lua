@@ -42,6 +42,7 @@ function M:create(UI)
   UI.layers[obj.layerIndex] = obj
   UI.sceneGroup:insert(obj)
   UI.sceneGroup[obj.name] = obj
+  obj.isHitTestable = true      -- transparent fill alone does not hit-test on this build
 
 end
 --
