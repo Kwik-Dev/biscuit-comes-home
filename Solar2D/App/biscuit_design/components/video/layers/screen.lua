@@ -19,7 +19,7 @@ local layerProps = {
   
   color    = { 0.5019607843137255, 0.5019607843137255, 0.5019607843137255, 1 },
   
-  shapedWith = "new_rectangle",
+  shapedWith = nil,
   imageFile = "",
   imageFolder = ""
 }

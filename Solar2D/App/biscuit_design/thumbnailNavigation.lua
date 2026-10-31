@@ -2,7 +2,7 @@ local sceneName = ...
 --
 local scene = require('controller.scene').new(sceneName, {
     components = {
-      layers = {  { title = { class= { "text" } } }, { subtitle = { class= { "text" } } }, { bg={} }},
+      layers = {  { title = { class= { "text" } } }, { subtitle = { class= { "text" } } }},
       audios = { },
       groups = { },
       timers = { },

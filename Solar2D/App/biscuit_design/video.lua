@@ -10,7 +10,7 @@ local scene = require('controller.scene').new(sceneName, {
       page = { }
     },
     commands = { "go_home", "go_vplay", "go_vpause", "go_vresume", "go_vmute" },
-    onInit = function(UI) require("App.biscuit_design.components.shared.framing").apply(UI); require("App.biscuit_design.components.shared.capture").apply(UI) end
+    onInit = function(UI)  require("App.biscuit_design.components.shared.framing").apply(UI); require("App.biscuit_design.components.shared.capture").apply(UI) end
 })
 --
 return scene

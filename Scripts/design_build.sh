@@ -445,6 +445,12 @@ if want video; then
   setp screen video --class video loop=true
   setp screen video --class video isLocal=true
   setp screen video --class video keepImage=true
+  # layer_video sizes the native object from layerProps: with `shapedWith` set it takes
+  # width/height verbatim (960x540 DESIGN px = a video covering the whole content at 4x), and only
+  # the else-branch divides by 4. Clearing shapedWith in the generated base layer is what makes the
+  # video 240x135, exactly the `screen` rect on the plate.
+  # NOTE: "" is truthy in Lua -- layer_video tests `if layerProps.shapedWith then`, so it must be nil
+  sed -i '' 's/  shapedWith = "new_rectangle",/  shapedWith = nil,/' "$APP/components/video/layers/screen.lua"
   # The generated go_play/go_pause/go_resume/go_mute commands resolve `UI.videos["screen"]`, but
   # layer_video registers only `UI.videos[<target>.."_video"]` ("screen_video"). Every video command
   # therefore received nil and did nothing, whatever the button did. Publish both keys.
