@@ -21,4 +21,13 @@ local M = {
   layerProps = layerProps
 }
 --
-return require("components.kwik.layer_text").set(M)
+local baseText = require("components.kwik.layer_text").set(M)
+local originalShow = baseText.didShow
+function baseText:didShow(UI)
+  if originalShow then originalShow(UI) end
+  local obj = UI.sceneGroup and (UI.sceneGroup[self.name] or UI.sceneGroup[self.properties and self.properties.target])
+  if obj ~= nil then
+    obj.isHitTestable = false     -- a caption must not swallow the tap of the button under it
+  end
+end
+return baseText

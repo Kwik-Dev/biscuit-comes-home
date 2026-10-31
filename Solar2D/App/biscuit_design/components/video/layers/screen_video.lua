@@ -26,4 +26,12 @@ M.singleNames = {"PagePrevM", "PageNextM"}
 M.x = layerProps.x
 M.y = layerProps.y
 --
-return require("components.kwik.layer_video").set(M)
+local baseVideo = require("components.kwik.layer_video").set(M)
+local originalDidShow = baseVideo.didShow
+function baseVideo:didShow(UI)
+  if originalDidShow then originalDidShow(UI) end
+  if UI.videos ~= nil then
+    UI.videos[self.properties.target] = UI.videos[self.properties.target .. "_video"] or UI.videos[self.properties.target]
+  end
+end
+return baseVideo

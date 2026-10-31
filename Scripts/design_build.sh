@@ -445,6 +445,24 @@ if want video; then
   setp screen video --class video loop=true
   setp screen video --class video isLocal=true
   setp screen video --class video keepImage=true
+  # The generated go_play/go_pause/go_resume/go_mute commands resolve `UI.videos["screen"]`, but
+  # layer_video registers only `UI.videos[<target>.."_video"]` ("screen_video"). Every video command
+  # therefore received nil and did nothing, whatever the button did. Publish both keys.
+  python3 - "$APP/components/video/layers/screen_video.lua" <<'PY_VID'
+import sys
+p = sys.argv[1]
+s = open(p).read()
+s = s.replace("return require(\"components.kwik.layer_video\").set(M)", """local baseVideo = require("components.kwik.layer_video").set(M)
+local originalDidShow = baseVideo.didShow
+function baseVideo:didShow(UI)
+  if originalDidShow then originalDidShow(UI) end
+  if UI.videos ~= nil then
+    UI.videos[self.properties.target] = UI.videos[self.properties.target .. "_video"] or UI.videos[self.properties.target]
+  end
+end
+return baseVideo""")
+open(p, "w").write(s)
+PY_VID
 
   commands video go_vplay   '[{"command":"video.play","params":{"target":"screen"}}]'
   commands video go_vpause  '[{"command":"video.pause","params":{"target":"screen"}}]'
@@ -686,6 +704,36 @@ for dir in "$APP"/components/*/layers; do
   done
 done
 echo "   $hits hit target(s) made transparent"
+
+# Button captions are created AFTER their button, so they sit on top of it. Solar2D hit-tests the
+# topmost object and propagates to its PARENT, not to siblings below it -- so a text label with no
+# listener still swallows the tap and the button underneath never fires (operator: "the play btn
+# does not work, my print in go_vplay.lua never runs"). Make every `<name>_lbl` caption
+# non-hit-testable; the button underneath keeps the geometry.
+labels=0
+for f in "$APP"/components/*/layers/*_lbl_text.lua; do
+  [ -f "$f" ] || continue
+  python3 - "$f" <<'PY_LBL'
+import sys
+p = sys.argv[1]
+s = open(p).read()
+if "isHitTestable" in s:
+    sys.exit(0)
+s = s.replace('return require("components.kwik.layer_text").set(M)', """local baseText = require("components.kwik.layer_text").set(M)
+local originalShow = baseText.didShow
+function baseText:didShow(UI)
+  if originalShow then originalShow(UI) end
+  local obj = UI.sceneGroup and (UI.sceneGroup[self.name] or UI.sceneGroup[self.properties and self.properties.target])
+  if obj ~= nil then
+    obj.isHitTestable = false     -- a caption must not swallow the tap of the button under it
+  end
+end
+return baseText""")
+open(p, "w").write(s)
+PY_LBL
+  labels=$(( labels + 1 ))
+done
+echo "   $labels caption(s) made non-hit-testable"
 
 # ---------------------------------------------------------------------------
 # 14. asset registry

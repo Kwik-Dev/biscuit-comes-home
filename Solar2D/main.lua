@@ -3,7 +3,7 @@ local env = require("env")
 -- Re-point to "biscuit"/"p1" once the emitter has written Solar2D/App/biscuit/components/p1.
 -- V1 (working, 0 Lua errors, 2x framing defect) is frozen in archive/V1/.
 env.book   = "biscuit_design"
-env.page = "thumbnailNavigation_grid"
+env.page = "video"
 env.lang   = ""
 --
 env.restore = false
@@ -25,7 +25,7 @@ if env.mode == "development" or env.mode == "debug" then
     httpServer = true,
     scale      = 1,
     showPageName = true,
-    turnOffNativeVideo = true
+    turnOffNativeVideo = false
   }
 elseif env.mode == "production" then
   env.props = {

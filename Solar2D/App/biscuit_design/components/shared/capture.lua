@@ -18,26 +18,26 @@ local done = {}
 
 
 -- diagnostic: list every object in the page group with its content-space position and size
-local function dump(obj, depth, n, page)
-  if obj == nil or depth > 2 or n[1] > 70 then return end
-  local name = obj.name or "?"
-  local x, y = 0, 0
-  local ok = pcall(function() x, y = obj:localToContent(0, 0) end)
-  if ok and obj.x ~= nil then
-    n[1] = n[1] + 1
-    print(string.format("[dump:%s]%s %s  x=%.0f y=%.0f w=%.0f h=%.0f a=%.2f type=%s cw=%.0f ch=%.0f xs=%.2f ys=%.2f path=%s",
-      tostring(page), string.rep(" ", depth), tostring(name), x, y,
-      obj.width or -1, obj.height or -1, obj.alpha or -1, tostring(obj.type),
-      obj.contentWidth or -1, obj.contentHeight or -1,
-      obj.xScale or -1, obj.yScale or -1,
-      (obj.parent and obj.parent.name or "-") .. "/" .. tostring(obj.imagePath)))
-  end
-  if obj.numChildren ~= nil then
-    for i = 1, obj.numChildren do
-      dump(obj[i], depth + 1, n, page)
-    end
-  end
-end
+-- local function dump(obj, depth, n, page)
+--   if obj == nil or depth > 2 or n[1] > 70 then return end
+--   local name = obj.name or "?"
+--   local x, y = 0, 0
+--   local ok = pcall(function() x, y = obj:localToContent(0, 0) end)
+--   if ok and obj.x ~= nil then
+--     n[1] = n[1] + 1
+--     print(string.format("[dump:%s]%s %s  x=%.0f y=%.0f w=%.0f h=%.0f a=%.2f type=%s cw=%.0f ch=%.0f xs=%.2f ys=%.2f path=%s",
+--       tostring(page), string.rep(" ", depth), tostring(name), x, y,
+--       obj.width or -1, obj.height or -1, obj.alpha or -1, tostring(obj.type),
+--       obj.contentWidth or -1, obj.contentHeight or -1,
+--       obj.xScale or -1, obj.yScale or -1,
+--       (obj.parent and obj.parent.name or "-") .. "/" .. tostring(obj.imagePath)))
+--   end
+--   if obj.numChildren ~= nil then
+--     for i = 1, obj.numChildren do
+--       dump(obj[i], depth + 1, n, page)
+--     end
+--   end
+-- end
 
 function M.apply(UI)
   if UI == nil or done[UI.page] then
@@ -70,7 +70,7 @@ function M.apply(UI)
       })
     end
 
-    dump(g, 0, { 0 }, UI.page)
+    -- dump(g, 0, { 0 }, UI.page)   -- operator: too noisy in the log; uncomment when diagnosing
     local plate = g["card"] or g["bg"]
     local cb = g.contentBounds
     local px, py, pw, ph = 0, 0, 0, 0
