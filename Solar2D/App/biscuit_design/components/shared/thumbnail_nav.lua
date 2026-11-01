@@ -56,7 +56,10 @@ function M.create(UI)
     -- 0.5 halves the whole strip to exactly the page width: all 15 thumbnails are visible at
     -- 22x33, which is small — that is the honest cost of a strip navigator on a 480x320 page and
     -- the reason O1-B (the baked grid) is the shipping option.
-    local s = 0.5
+    -- 0.5 fitted all 15 cells by shrinking them to 22x33, where the page names burned into each
+    -- thumbnail are unreadable (auditor). At 1:1 the cells are 44x66 and the strip scrolls, which is
+    -- what a strip navigator is for; the baked grid (O1-B) remains the one that shows all 15 at once.
+    local s = 1.0
     strip.xScale, strip.yScale = s, s
     strip.x = page_left
     strip.y = page_bottom - (44 + 2 * 10) * s - 10

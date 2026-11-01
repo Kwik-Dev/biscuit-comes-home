@@ -1,0 +1,205 @@
+# book.video.yaml — the authored video direction for "Biscuit Comes Home".
+#
+# Like `book.fountain` this is a *source*; everything else is derived from it by
+# `Scripts/video_stories.py`. The Fountain owns story, caption and cast; this file
+# owns only what a *moving* frame needs: the beat, what moves, where the camera
+# goes, and how long it lasts. Nothing here repeats a character description.
+#
+# Ten stories = the ten pages (cover, p1..p8, back). Each is one clip.
+
+format:
+  # Delivery master. 16:9 because every installed video model declares 16:9 and
+  # Guaardvark reshapes a request to the nearest declared ratio (6% tolerance) —
+  # a 3:2 request would silently come back 16:9 with the sides cropped.
+  width: 1920
+  height: 1080
+  fps: 48            # 24 native x interpolation_multiplier below
+  # Render canvas: 1280x720 is the largest 16:9 size under wan22-5b's
+  # 1,000,000 px cap, and it upscales to the master by exactly 1.5x.
+  render_width: 1280
+  render_height: 720
+  render_fps: 24
+  interpolation_multiplier: 2
+  model: wan22-5b
+  steps: 30
+  upscale_to_master: lanczos   # the GPU upscaler is CPU-only on this box (HANDOFF §2.5)
+
+# ---------------------------------------------------------------------------
+# Chroma contract. Guaardvark encodes H.264/H.265 yuv420p only — there is no
+# alpha channel in any video it writes (docs/VIDEO-PRODUCTION.md §1). Where a
+# character has to be composited over a separately-moving plate, the clip is
+# rendered on a flat chroma field and keyed by Scripts/chroma_key.py.
+#
+# Green, not the pure white the still sprites use: video codecs smear a large
+# white field into the cream shirt and the highlights. #00B140 sits far from
+# every colour in the cast palette (sage pinafore, terracotta puppy, rust jumper).
+# ---------------------------------------------------------------------------
+chroma:
+  color: "#00B140"
+  similarity: 0.14
+  blend: 0.06
+  despill: mixed
+  despill_mix: 0.55
+  min_key_purity: 0.90    # Scripts/chroma_key.py probe must clear this per clip
+  margin_px: 8            # border band sampled by the probe
+
+# How a Cast tag is spoken in a *video* prompt (prose read by a motion model),
+# not in the stills. `@farmhouse` is the cottage, not its display name
+# "Farmhouse Meadow"; without this a prompt says "Ellie stands before Farmhouse
+# Meadow", which describes a hillside rather than a building.
+tag_aliases:
+  farmhouse: "the farmhouse"
+
+negative_prompt: >-
+  text, lettering, subtitles, watermark, signature, logo, frame border, blur,
+  low resolution, jpeg artifacts, extra limbs, extra fingers, duplicate character,
+  second puppy, style drift, photorealistic, 3D render, glossy mascot look,
+  face morphing, melting features, flicker, camera shake, colour shift
+
+# ---------------------------------------------------------------------------
+# The ten stories. `motion` is the animation brief; `camera` is the move; both
+# are written for image-to-video from the approved page frame, so the clip opens
+# on the book's own illustration and animates out of it — the sketch-to-
+# production step without re-inventing the approved art.
+# ---------------------------------------------------------------------------
+stories:
+  - id: cover
+    label: "Cover — together at last"
+    duration_s: 5.0
+    camera: "very slow push in from the wide, ending on the two faces"
+    motion: >-
+      a warm afternoon breeze lifts Ellie's curls and the mustard ribbon and moves
+      the wildflowers behind her; she laughs and tightens her arms around Biscuit;
+      Biscuit's ears and feathery tail flick, his bandana lifts, and one paw
+      stretches toward the camera. Light stays soft and constant, no clouds move.
+    keying: none
+
+  - id: p1
+    label: "p1 — Ellie gathers wildflowers"
+    duration_s: 5.0
+    camera: "gentle lateral track right, keeping Ellie centred"
+    motion: >-
+      Ellie walks a few steps through the meadow below the farmhouse, bends to pick
+      one flower and adds it to the small bunch already in her hand; grass parts
+      around her boots, a bee crosses the foreground, her pinafore swings. The path
+      and the gate stay still.
+    keying: none
+
+  - id: p2
+    label: "p2 — the puppy bounds out of the grass"
+    duration_s: 4.0
+    camera: "locked off, a hair of handheld settle, no pan"
+    motion: >-
+      the grass rustles and parts, then Biscuit bounds out of it straight toward
+      Ellie — three or four bounding strides, ears flying, tail wagging hard; Ellie
+      lifts her head and her smile widens. Motion is fast and joyful, the camera
+      stays still so the speed reads.
+    keying: none
+
+  - id: p3
+    label: "p3 — Dad appears in the doorway"
+    duration_s: 5.0
+    camera: "slow push in toward the doorway, half the speed of the action"
+    motion: >-
+      the sage-green door swings open and Dad steps into the frame, one hand on the
+      door frame, surprised and pleased; Ellie and Biscuit turn their heads toward
+      him mid-play and keep playing. Dust drifts in the light behind him.
+    keying: none
+
+  - id: p4
+    label: "p4 — the chase along the chalk path"
+    duration_s: 5.0
+    camera: "lateral track with Ellie, foreground grass blurring past"
+    motion: >-
+      Ellie runs along the chalk path toward the cottage and looks back over her
+      shoulder, laughing; Biscuit races after her low to the ground, paws kicking up
+      chalk dust that hangs in the light. The leaning gate and the farmhouse grow
+      slightly as they approach.
+    keying: none
+
+  - id: p5
+    label: "p5 — the muddy stranger is examined"
+    duration_s: 5.0
+    camera: "slow tilt down from faces to the muddy paws, then hold"
+    motion: >-
+      Dad kneels and lifts one of Biscuit's paws, turning it to look; Biscuit sits
+      very still and very small, only his eyes and tail-tip moving; Ellie crouches
+      closer, hopeful, hands on her knees. The basket of wildflowers stays at
+      Dad's knee.
+    keying: none
+
+  - id: p6
+    label: "p6 — the bath"
+    duration_s: 5.0
+    camera: "handheld, comedic, close — water is the subject"
+    motion: >-
+      Biscuit, half-soaked and scandalised, shakes hard once; a sheet of suds and
+      water flies across the frame, splashing Ellie's nose and the stone floor;
+      Ellie laughs until she has to hold her sides; Dad's hands hold a towel just
+      inside the frame edge. Fast, messy, single continuous action.
+    keying: none
+
+  - id: p7
+    label: "p7 — bread and honey, a tired puppy"
+    duration_s: 6.0
+    camera: "very slow dolly back, ending wide on the warm room"
+    motion: >-
+      steam curls off the bread; the stove glow breathes gently; Dad lifts his cup
+      and Ellie reaches for the honey; under the table Biscuit's flank rises and
+      falls in sleep, one ear twitching. Everyone's movement is small and slow.
+    keying: none
+
+  - id: p8
+    label: "p8 — asleep at the foot of the bed"
+    duration_s: 6.0
+    camera: "locked off, no move at all"
+    motion: >-
+      moonlight through the ajar window moves the curtain a little; the wildflowers
+      on the windowsill nod; Biscuit curled at the foot of the bed twitches one ear
+      and breathes; Ellie's quilt rises and falls. Almost still — the whole clip is
+      one held breath.
+    keying: none
+
+  - id: back
+    label: "back — the empty path at dusk"
+    duration_s: 4.0
+    camera: "slow crane up and back, revealing the meadow"
+    motion: >-
+      the leaning gate sways once and settles; long shadows lengthen across the
+      chalk path as the light goes amber to violet; a few midges catch the last
+      light; the trail of small paw prints leads away and stays untouched. No
+      characters ever enter the frame.
+    keying: none
+
+# ---------------------------------------------------------------------------
+# Optional chroma variant. Where a character must move independently of the
+# plate (parallax, a cut-out over a moving background, a Solar2D sprite sheet),
+# render that character alone on the chroma field and key it.
+# `Scripts/video_stories.py --chroma` emits these as extra requests; they are
+# not part of the default ten-clip sequence.
+# ---------------------------------------------------------------------------
+chroma_shots:
+  - id: chroma_biscuit_bound
+    for_story: p2
+    subject: biscuit
+    duration_s: 4.0
+    camera: "locked off, full body head to toe, no cropping"
+    motion: >-
+      the puppy bounds toward the camera in three joyful strides, ears flying, tail
+      wagging, and skids to a stop sitting, looking up.
+  - id: chroma_biscuit_shake
+    for_story: p6
+    subject: biscuit
+    duration_s: 4.0
+    camera: "locked off, full body head to toe, no cropping"
+    motion: >-
+      the wet puppy shakes hard once from nose to tail, water and suds flying off,
+      then sits and looks up, scandalised.
+  - id: chroma_ellie_run
+    for_story: p4
+    subject: ellie
+    duration_s: 4.0
+    camera: "locked off, full body head to toe in frame, running in place"
+    motion: >-
+      the girl runs in place at a full sprint, laughing, looking back over her
+      shoulder, pinafore and curls swinging, boots lifting high.

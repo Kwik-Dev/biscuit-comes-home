@@ -628,6 +628,28 @@ Defects the closing sweeps exposed and that were fixed afterwards, each re-captu
   the shipped `out/biscuit_design.mp4` is 15 fps / 90 frames (§8b.8: 30 fps drops frames). The body text
   now says 15 fps.
 
+* `animation` controls — they had been moved to the top row to escape the crowded bottom band, which
+  put them across the card's printed rule (design y 208 for a 100-tall box at 250): a visible
+  strikethrough (auditor). They are back at the bottom (y 1035) with the label row at +170, so the rule
+  is clear, the labels sit at 940 and the controls at 1035 — nothing overlaps.
+* `out/biscuit_design.mp4` — re-recorded after the page's fps text was corrected: 15 fps, **90 frames,
+  6.000 s**, so the review clip no longer carries the disproved "30 fps" line. Note the recorder
+  captures the page at half scale on this rig (480x294 frame, page occupying its left half), which is
+  why the footer line is small in the clip; the full-size text is `evidence/record.png`.
+* `evidence/page-sweep.log` is produced by `Scripts/page_sweep.sh` (checked in), not hand-kept: the
+  script switches `env.page`, relaunches, waits for the capture hook, copies the 480x320 page area and
+  appends page / colours / framing / errors / time. `Scripts/page_sweep.sh` with no arguments rebuilds
+  the whole log; with page names it appends only those.
+
+### Navigation door
+
+`thumbnailNavigation_grid`'s cells used to show `design_media.py`'s generated tiles ("biscuit_design" +
+a label), i.e. fifteen near-identical blank cards. The build now derives `assets/thumbnails/*.png` from
+the real page captures in `evidence/` (480x320 page area → 600x400, 3:2), so each cell shows its page.
+`thumbnailNavigation` (the O1-A component strip) was scaled to 0.5 to fit all fifteen cells, leaving
+22x33 thumbnails whose burned-in page names were unreadable; it now runs at 1:1 (44x66) and scrolls,
+which is what a strip navigator is for — the grid remains the one that shows all fifteen at once.
+
 Known and recorded: `blink` is a collapsed line in a still capture (its animation squashes the image at
 that instant — visible in motion); `video`'s native surface is in no capture (`video-counter.log` is the
 evidence instead); G4 is a waiver (§7).

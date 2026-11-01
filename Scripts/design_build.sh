@@ -181,6 +181,24 @@ if want thumbnailNavigation_grid; then
   grid_pages=(group group_annotated text text_themed image sprite sprite_texturepacker
               sprite_animate audio sync video video_png animation interaction record)
   mkdir -p "$APP/assets/images/thumbnailNavigation_grid"
+  # Thumbnails used to come from design_media.py's generated tiles ("biscuit_design" + a label), so
+  # the grid showed fifteen near-identical blank cards (auditor). Build them from the real page
+  # captures in evidence/ instead: 480x320 page area -> 600x400 (3:2, the cell aspect).
+  if [ -f "$SRC/evidence/group.png" ]; then
+    .venv/bin/python - "$SRC/evidence" "$APP/assets/thumbnails" <<'PY_THUMBS'
+import os, sys
+from PIL import Image
+src, dst = sys.argv[1], sys.argv[2]
+n = 0
+for f in sorted(os.listdir(src)):
+    if not f.endswith(".png") or f in ("contact_sheet.png", "reference_comparison.png"):
+        continue
+    im = Image.open(os.path.join(src, f)).convert("RGB")
+    im.resize((600, 400), Image.LANCZOS).save(os.path.join(dst, f))
+    n += 1
+print("      %d thumbnails rebuilt from evidence captures" % n)
+PY_THUMBS
+  fi
   i=0
   # 15 cells, 5 columns x 3 rows on the 1920x1280 canvas: 256x171 thumbnails (3:2, the asset
   # aspect) with a 30 px gutter, so the block spans x 260..1660 and is centred vertically
@@ -546,8 +564,8 @@ if want animation; then
 
   # labels were at +150 design and the control row at CTL_Y=1010, which put both on the same line:
   # "path"/"pulse" collided with "play all"/"pause all" (auditor finding). Labels up, controls down.
-  ANIM_LBL_DY=180
-  ANIM_CTL_Y=250
+  ANIM_LBL_DY=170
+  ANIM_CTL_Y=1035
   mkdir -p "$APP/assets/images/animation"
   anim_names=(a_blink a_bounce a_linear a_path a_pulse a_rotation)
   anim_class=(blink  bounce  linear  path  pulse  rotation)
