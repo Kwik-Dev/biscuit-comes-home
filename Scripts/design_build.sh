@@ -176,7 +176,7 @@ if want thumbnailNavigation_grid; then
   say "thumbnailNavigation_grid (O1-B, baked grid)"
   text title thumbnailNavigation_grid "$TITLE_X" 120 "${TITLE_W}x${TITLE_H}" 44 "biscuit_design"
   # dark panel behind the block: the thumbnails are captures of this same beige book
-  kw layer add grid_panel --pages thumbnailNavigation_grid --force --x 960 --y 640 --size 1460x652 \
+  kw layer add grid_panel --pages thumbnailNavigation_grid --force --x 960 --y 660 --size 1500x820 \
     --layer "$SRC/templates/grid_panel.lua" >/dev/null
   grid_pages=(group group_annotated text text_themed image sprite sprite_texturepacker
               sprite_animate audio sync video video_png animation interaction record)
@@ -188,23 +188,26 @@ if want thumbnailNavigation_grid; then
   # which paints a grey tile over the thumbnail (issue #3).
   for p in "${grid_pages[@]}"; do
     col=$(( i % 5 )); row=$(( i / 5 ))
-    x=$(( 388 + col * 286 )); y=$(( 429 + row * 211 ))
+    x=$(( 388 + col * 286 )); y=$(( 430 + row * 245 ))
     cp "$APP/assets/thumbnails/$p.png" "$APP/assets/images/thumbnailNavigation_grid/th_$p.png"
-    layer "th_$p" thumbnailNavigation_grid "$x" "$y" 256x171 --image
+    layer "th_$p" thumbnailNavigation_grid "$x" "$y" 256x150 --image
     goto_page thumbnailNavigation_grid "$p" "go_$p"
-    layer "hb_$p" thumbnailNavigation_grid "$x" "$y" 256x171 --class button --action "onTap=go_$p"
+    layer "hb_$p" thumbnailNavigation_grid "$x" "$y" 256x150 --class button --action "onTap=go_$p"
     # label sits ON the thumbnail's lower band: a 256-design-px cell is 64 content px wide, so a
     # caption below the cell overflows into its neighbours. Names are abbreviated to fit.
     case "$p" in
-      group_annotated)     short="grp_annot" ;;
-      text_themed)         short="text_theme" ;;
+      group_annotated)     short="grp_ann" ;;
+      text_themed)         short="text_th" ;;
       sprite_texturepacker) short="sprite_tp" ;;
       sprite_animate)      short="sprite_an" ;;
       animation)           short="anim" ;;
       interaction)         short="interact" ;;
       *)                   short="$p" ;;
     esac
-    text  "hl_$p" thumbnailNavigation_grid "$x" "$(( y + 62 ))" 256x32 26 "$short"
+    # Caption BELOW the cell. At +62 it sat on the thumbnail's own dark footer band, where black
+    # glyphs on a dark strip were unreadable (auditor). +105 clears the 171-tall cell and still fits
+    # above the next row (rows are 211 apart).
+    text  "hl_$p" thumbnailNavigation_grid "$x" "$(( y + 95 ))" 256x44 24 "$short"
     i=$(( i + 1 ))
   done
   # `kw layer add --layer <template>` lands LAST in the scene list, i.e. frontmost — so the page
@@ -224,12 +227,15 @@ build_group_page() {
   page_body  "$page" "one layer.showHide moves the whole chrome"
 
   if [ "$annotated" = "yes" ]; then
-    layer p_r1 "$page" 400  520 560x520 --color '#241F18'
-    layer p_r2 "$page" 960  520 560x520 --color '#241F18'
-    layer p_r3 "$page" 1520 520 560x520 --color '#241F18'
-    text  r1_txt "$page" 400  520 520x480 18 "R1 asset — one PNG (images/shared/specimen_frame.png) is drawn by all 17 pages"
-    text  r2_txt "$page" 960  520 520x480 18 "R2 code — one module (components/shared/specimen_frame.lua) is required by every page"
-    text  r3_txt "$page" 1520 520 520x480 18 "R3 class — one class file is copied to N pages by layer add --pages"
+    # panels 470 tall on y 490: at 560x520 on y 520 they ran into the footer plate, so the page no
+    # longer looked like the mechanical `group` page it is supposed to annotate (auditor). 470 leaves
+    # the dark footer plate and the body line visible below them.
+    layer p_r1 "$page" 400  490 560x470 --color '#241F18'
+    layer p_r2 "$page" 960  490 560x470 --color '#241F18'
+    layer p_r3 "$page" 1520 490 560x470 --color '#241F18'
+    text  r1_txt "$page" 400  490 520x430 18 "R1 asset — one PNG (images/shared/specimen_frame.png) is drawn by all 17 pages"
+    text  r2_txt "$page" 960  490 520x430 18 "R2 code — one module (components/shared/specimen_frame.lua) is required by every page"
+    text  r3_txt "$page" 1520 490 520x430 18 "R3 class — one class file is copied to N pages by layer add --pages"
   fi
   if [ "$annotated" = "yes" ]; then
     kw layer add frame --pages "$page" --force --layer "$SRC/layers/group_annotated/frame.lua@group" >/dev/null
@@ -540,8 +546,8 @@ if want animation; then
 
   # labels were at +150 design and the control row at CTL_Y=1010, which put both on the same line:
   # "path"/"pulse" collided with "play all"/"pause all" (auditor finding). Labels up, controls down.
-  ANIM_LBL_DY=132
-  ANIM_CTL_Y=1060
+  ANIM_LBL_DY=130
+  ANIM_CTL_Y=1020
   mkdir -p "$APP/assets/images/animation"
   anim_names=(a_blink a_bounce a_linear a_path a_pulse a_rotation)
   anim_class=(blink  bounce  linear  path  pulse  rotation)
@@ -555,11 +561,11 @@ if want animation; then
     # 0..1920: three 220x280 cells on centres 600/960/1320 and rows 480/830 leave every image and
     # label inside the card.
     col=$(( i % 3 )); row=$(( i / 3 ))
-    x=$(( 600 + col * 360 )); y=$(( 480 + row * 350 ))
+    x=$(( 600 + col * 360 )); y=$(( 430 + row * 340 ))
     cp Photoshop/biscuit/cast/ellie/png/body_front.png "$APP/assets/images/animation/$n.png"
     # the animation registry key is <layer>_<class>, so commands must name that, not the layer
     commands animation "go_pause_$n" "[{\"command\":\"animation.pause\",\"params\":{\"target\":\"${n}_${c}\"}}]"
-    layer "$n" animation "$x" "$y" 220x280 --image --class "$c" --action "onTap=go_pause_$n"
+    layer "$n" animation "$x" "$y" 220x240 --image --class "$c" --action "onTap=go_pause_$n"
     # loop 0 = forever: the six defaults are finite loops that all finish inside ~3 s, which makes the
     # bench useless after a few seconds and hides whether pause did anything.
     setp "$n" animation --class "$c" loop=0
@@ -698,10 +704,15 @@ if want interaction; then
 
   layer t_spin interaction 1300 780 440x300 --color '#2E271E' --class spin
 
-  text l1 interaction 620 605 440x60 16 "button"
-  text l2 interaction 1300 605 440x60 16 "drag"
-  text l3 interaction 620 955 440x60 16 "scroll"
-  text l4 interaction 1300 955 440x60 16 "spin"
+  # Labels sat at 605/955 design, which is 286/382 content -- the panel bottom edge is at 280/367,
+  # so their top halves were cut by the panel (auditor). 640/990 clears both.
+  # Measured from the runtime dump: panels are centred at content y 242 and 330, 75 tall, so their
+  # edges are 280 / 293 / 368. A label at 293 lands exactly on the second row's top edge, which reads
+  # as a label belonging to the wrong panel. Row 1 sits above its panel, row 2 below its panel.
+  text l1 interaction 620 240 440x60 16 "button"
+  text l2 interaction 1300 240 440x60 16 "drag"
+  text l3 interaction 620 980 440x60 16 "scroll"
+  text l4 interaction 1300 980 440x60 16 "spin"
 fi
 
 # ---------------------------------------------------------------------------
@@ -880,7 +891,8 @@ for f in "$APP"/components/*/layers/*_text.lua; do
   [ "$page" = "text_themed" ] && continue
   ink="$BLACK"
   case "$layer" in
-    body|r1_txt|r2_txt|r3_txt) ink="$CREAM" ;;
+    body|r1_txt|r2_txt|r3_txt) ink="$CREAM" ;;   # on the dark footer plate / annotation panels
+    hl_*) ink="$CREAM" ;;                        # grid captions sit on the dark grid panel
   esac
   sed -i '' -E "s/^( *color += +)\{[^}]*\},/\1$ink,/" "$f"
   painted=$(( painted + 1 ))

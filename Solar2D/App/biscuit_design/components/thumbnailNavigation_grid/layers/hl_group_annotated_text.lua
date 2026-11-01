@@ -5,12 +5,12 @@ local M = {
   name = "hl_group_annotated",
   properties = {
     
-    contents =  "grp_annot",
+    contents =  "grp_ann",
     font =  "native.systemFont", -- "HiraMaruProN-W4",
-    fontSize =  26,
+    fontSize =  24,
     alignment =  "center",
     
-    color    = { 0, 0, 0, 1 },
+    color    = { 0.95, 0.92, 0.86, 1 },
     
     orientation = "horizontal",
     scaleX = nil,

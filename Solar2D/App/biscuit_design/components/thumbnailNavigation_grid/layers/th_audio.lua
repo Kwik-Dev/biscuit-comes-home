@@ -5,13 +5,13 @@ local M = require("components.kwik.layer_image").new()
 
 local layerProps = {
   blendMode = "normal",
-  height    =  171,
+  height    =  150,
   width     = 256 ,
   kind      = "pixel",
   name      = "th_audio",
   type      = "png",
   x         = 1246,
-  y         = 640,
+  y         = 675,
   alpha     = 1,
   xScale = 1,
   yScale = 1,

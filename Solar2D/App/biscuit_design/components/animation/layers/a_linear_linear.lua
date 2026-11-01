@@ -69,7 +69,7 @@ M.properties = {
 
 M.from = {
   x     = 570,
-  y     = 255,
+  y     = 242.5,
   --
   alpha = 1,
 
@@ -82,7 +82,7 @@ M.from = {
 
 M.to = {
   x     = 630,
-  y     = 255,
+  y     = 242.5,
   --
   alpha = 1,
 

@@ -583,13 +583,13 @@ Every page was re-run in `env.mode = "production"` (no editor chrome) and captur
 | page | evidence colours | page | evidence colours |
 |---|---|---|---|
 | thumbnailNavigation | 884 | sprite | 5073 |
-| thumbnailNavigation_grid | 1077 | sprite_texturepacker | 5112 |
+| thumbnailNavigation_grid | 1140 | sprite_texturepacker | 5112 |
 | group | 903 | sprite_animate | 5060 |
-| group_annotated | 1091 | video | 990 (native surface not capturable — see note) |
+| group_annotated | 1178 | video | 990 (native surface not capturable — see note) |
 | text | 1055 | video_png | 1294 |
-| text_themed | 1267 | animation | 9025 |
-| image | 10545 | interaction | 1249 |
-| audio | 1397 | record | 4594 |
+| text_themed | 1267 | animation | 6834 |
+| image | 10545 | interaction | 1147 |
+| audio | 1397 | record | 4548 |
 | sync | 1397 | | |
 
 17/17 runs: **0 Lua errors**; `framing … PASS (0.0,0.0 px)` wherever the checker runs. The three sheet
@@ -597,20 +597,30 @@ benches were also verified with the whole-stage capture (6143 / 6205 / 6163 colo
 crops in the table above are 5073 / 5112 / 5060) and the `sprite`
 log line `[sprite] frame 1 of 8 at 395,275`.
 
-Defects this sweep exposed, both fixed afterwards and re-captured:
+Defects the closing sweeps exposed and that were fixed afterwards, each re-captured:
 
-* `thumbnailNavigation_grid` — the `text` cell rendered as a solid black tile. The black-text pass
-  globbed `*_text.lua`, which also matches the *base* layer of the grid cell that happens to be called
-  `text` (`hb_text.lua`, its transparent hit target, and `hl_text.lua`). The pass now only touches files
-  that require `components.kwik.layer_text`, i.e. real text classes; the cell shows its thumbnail again.
-* `animation` — the `linear` specimen sat at the page's top-right corner instead of its cell. The
-  pin script converted design to content with `x/2`, but `app.getPosition` puts the 1920x1280 canvas on
-  the plate at content (240,135), i.e. `x/4 + 240`, `y/4 + 135`. Corrected: `a_linear` is pinned
-  570,255 -> 630,255 (it was 660,221).
+* `thumbnailNavigation_grid` — the `text` cell was a solid black tile: the black-text pass globbed
+  `*_text.lua`, which also matches the base layer of the cell named `text` (`hb_text.lua`, its hit
+  target, and `hl_text.lua`). The pass now only paints files that require
+  `components.kwik.layer_text`. The captions were then unreadable for a second reason — black glyphs on
+  the dark grid panel, squeezed between rows — so the cells are now 256x150 with a 245 design row
+  pitch and the captions are cream on their own band (15 captions, all legible: `group`, `grp_ann`,
+  `text`, `text_th`, `image`, `sprite`, `sprite_tp`, `sprite_an`, `audio`, `sync`, `video`,
+  `video_png`, `anim`, `interact`, `record`).
+* `interaction` — `l1..l4` sat on the panel edges (measured from the runtime dump: panels centred at
+  content y 242/330, 75 tall). Row-1 labels moved above their panels, row-2 labels below.
+* `animation` — `a_path`'s path JSON was a leftover portrait export (points 185..375 x 1025..1215
+  design), so the specimen flew to the corner; it is regenerated as a small loop around the cell. The
+  label row and the control row then collided twice before landing: specimens 220x240 design on rows
+  430/770, labels +130, controls at 1020 — six specimens, six labels and both controls clear of each
+  other and of the footer plate.
+* `group_annotated` — the three panels were 560x520 on y 520 and merged into the footer plate; they are
+  560x470 on y 490, so the plate and body line stay visible and the page reads as the mechanical
+  `group` page it annotates.
 
-Known and recorded: the `blink` specimen is a collapsed line in a still capture (its animation squashes
-the image at that instant — visible in motion); `video`'s native surface is not in any capture
-(`video-counter.log` is the evidence instead); G4 is a waiver (§7).
+Known and recorded: `blink` is a collapsed line in a still capture (its animation squashes the image at
+that instant — visible in motion); `video`'s native surface is in no capture (`video-counter.log` is the
+evidence instead); G4 is a waiver (§7).
 
 Gates re-run after the final build: `asset check ok`, `media ok (17 thumbnails, 33 hashed files, slate
 6.0 s @ 30 fps)`, `sheets ok (3 × 8, 1280×960)`.

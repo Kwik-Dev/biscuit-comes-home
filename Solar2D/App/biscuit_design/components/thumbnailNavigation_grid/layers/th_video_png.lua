@@ -5,13 +5,13 @@ local M = require("components.kwik.layer_image").new()
 
 local layerProps = {
   blendMode = "normal",
-  height    =  171,
+  height    =  150,
   width     = 256 ,
   kind      = "pixel",
   name      = "th_video_png",
   type      = "png",
   x         = 674,
-  y         = 851,
+  y         = 920,
   alpha     = 1,
   xScale = 1,
   yScale = 1,

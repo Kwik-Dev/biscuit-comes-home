@@ -5,13 +5,13 @@ local M = require("components.kwik.layer_image").new()
 
 local layerProps = {
   blendMode = "normal",
-  height    =  280,
+  height    =  240,
   width     = 220 ,
   kind      = "pixel",
   name      = "a_rotation",
   type      = "png",
   x         = 1320,
-  y         = 830,
+  y         = 770,
   alpha     = 1,
   xScale = 1,
   yScale = 1,
