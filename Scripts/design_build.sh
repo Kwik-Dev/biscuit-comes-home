@@ -207,7 +207,7 @@ if want thumbnailNavigation_grid; then
     # Caption BELOW the cell. At +62 it sat on the thumbnail's own dark footer band, where black
     # glyphs on a dark strip were unreadable (auditor). +105 clears the 171-tall cell and still fits
     # above the next row (rows are 211 apart).
-    text  "hl_$p" thumbnailNavigation_grid "$x" "$(( y + 100 ))" 256x60 22 "$short"
+    text  "hl_$p" thumbnailNavigation_grid "$x" "$(( y + 106 ))" 256x60 22 "$short"
     i=$(( i + 1 ))
   done
   # `kw layer add --layer <template>` lands LAST in the scene list, i.e. frontmost — so the page
@@ -546,8 +546,8 @@ if want animation; then
 
   # labels were at +150 design and the control row at CTL_Y=1010, which put both on the same line:
   # "path"/"pulse" collided with "play all"/"pause all" (auditor finding). Labels up, controls down.
-  ANIM_LBL_DY=150
-  ANIM_CTL_Y=1020
+  ANIM_LBL_DY=180
+  ANIM_CTL_Y=250
   mkdir -p "$APP/assets/images/animation"
   anim_names=(a_blink a_bounce a_linear a_path a_pulse a_rotation)
   anim_class=(blink  bounce  linear  path  pulse  rotation)
@@ -565,7 +565,7 @@ if want animation; then
     cp Photoshop/biscuit/cast/ellie/png/body_front.png "$APP/assets/images/animation/$n.png"
     # the animation registry key is <layer>_<class>, so commands must name that, not the layer
     commands animation "go_pause_$n" "[{\"command\":\"animation.pause\",\"params\":{\"target\":\"${n}_${c}\"}}]"
-    layer "$n" animation "$x" "$y" 220x240 --image --class "$c" --action "onTap=go_pause_$n"
+    layer "$n" animation "$x" "$y" 200x200 --image --class "$c" --action "onTap=go_pause_$n"
     # loop 0 = forever: the six defaults are finite loops that all finish inside ~3 s, which makes the
     # bench useless after a few seconds and hides whether pause did anything.
     setp "$n" animation --class "$c" loop=0
@@ -641,7 +641,7 @@ import json, sys
 # a_path is grid index 3: col 0, row 1 -> design centre (600, 430 + 340) = (600, 770). The loop
 # must sit inside that cell; at y 830 (the previous row layout) the rotated 220x240 specimen swept
 # down through the lbl row at 900 and into the control row at 1020 (auditor).
-cx, cy, half_w, half_h = 600, 770, 60, 50
+cx, cy, half_w, half_h = 600, 770, 40, 40
 pts = [[cx - half_w, cy - half_h], [cx + half_w, cy - half_h],
        [cx + half_w, cy + half_h], [cx - half_w, cy + half_h]]
 # the exporter writes each point three times (control point, anchor, anchor)
@@ -726,7 +726,8 @@ if want record; then
   say "record"
   furniture record
   page_title record "record"
-  page_body  record "6 s at 30 fps must show exactly two badge turns"
+  # the recorder writes 15 fps / 90 frames (design_media.py --make); 30 fps drops frames (§8b.8)
+  page_body  record "6 s at 15 fps must show exactly two badge turns"
   mkdir -p "$APP/assets/images/record"
   cp Photoshop/biscuit/cast/biscuit/png/body_front.png "$APP/assets/images/record/badge.png"
   layer badge record 960 560 300x450 --image --class rotation

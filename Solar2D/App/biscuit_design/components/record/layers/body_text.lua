@@ -5,7 +5,7 @@ local M = {
   name = "body",
   properties = {
     
-    contents =  "6 s at 30 fps must show exactly two badge turns",
+    contents =  "6 s at 15 fps must show exactly two badge turns",
     font =  "native.systemFont", -- "HiraMaruProN-W4",
     fontSize =  22,
     alignment =  "center",

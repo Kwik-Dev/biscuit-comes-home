@@ -5,8 +5,8 @@ local M = require("components.kwik.layer_image").new()
 
 local layerProps = {
   blendMode = "normal",
-  height    =  240,
-  width     = 220 ,
+  height    =  200,
+  width     = 200 ,
   kind      = "pixel",
   name      = "a_bounce",
   type      = "png",
