@@ -610,7 +610,11 @@ for f in sorted(glob.glob(os.path.join(d, "a_*_*.lua"))):
     if layer not in moves or not os.path.exists(base):
         continue
     bx, by = xy(open(base).read())
-    cx, cy = bx / 2.0, by * 590.0 / 1280.0     # design -> content (app.getPosition)
+    # design -> content is the PLATE mapping, not a plain half: app.getPosition puts the 1920x1280
+    # canvas on the 480x320 plate at content (240,135), i.e. x/4 + 240, y/4 + 135. Using bx/2 put the
+    # `linear` specimen at content 660,221 -- the page's top-right corner instead of its cell
+    # (auditor finding 2).
+    cx, cy = bx / 4.0 + 240.0, by / 4.0 + 135.0
     dx, dy = moves[layer]
     if dy == -999:      # bounce assigns `to.y` as its own travel, not a position: 0 = in place
         cy, dy = 0, 0
@@ -866,6 +870,11 @@ CREAM='{ 0.95, 0.92, 0.86, 1 }'
 painted=0
 for f in "$APP"/components/*/layers/*_text.lua; do
   [ -f "$f" ] || continue
+  # Only genuine TEXT classes. The glob `*_text.lua` also matches the base layer of the grid cell
+  # that happens to be called `text` -- hb_text.lua (its transparent hit target) and hl_text.lua (its
+  # caption base). Painting those black produced a solid black tile where the `text` thumbnail
+  # should be (auditor finding 1). A text class is the one that requires layer_text.
+  grep -q 'components.kwik.layer_text' "$f" || continue
   page=$(basename "$(dirname "$(dirname "$f")")")
   layer=$(basename "$f" _text.lua)
   [ "$page" = "text_themed" ] && continue

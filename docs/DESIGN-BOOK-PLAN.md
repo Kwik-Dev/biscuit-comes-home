@@ -583,7 +583,7 @@ Every page was re-run in `env.mode = "production"` (no editor chrome) and captur
 | page | evidence colours | page | evidence colours |
 |---|---|---|---|
 | thumbnailNavigation | 884 | sprite | 5073 |
-| thumbnailNavigation_grid | 1062 | sprite_texturepacker | 5112 |
+| thumbnailNavigation_grid | 1077 | sprite_texturepacker | 5112 |
 | group | 903 | sprite_animate | 5060 |
 | group_annotated | 1091 | video | 990 (native surface not capturable — see note) |
 | text | 1055 | video_png | 1294 |
@@ -595,6 +595,21 @@ Every page was re-run in `env.mode = "production"` (no editor chrome) and captur
 17/17 runs: **0 Lua errors**; `framing … PASS (0.0,0.0 px)` wherever the checker runs. The three sheet
 benches were also verified with the whole-stage capture (6143 / 6205 / 6163 colours) and the `sprite`
 log line `[sprite] frame 1 of 8 at 395,275`.
+
+Defects this sweep exposed, both fixed afterwards and re-captured:
+
+* `thumbnailNavigation_grid` — the `text` cell rendered as a solid black tile. The black-text pass
+  globbed `*_text.lua`, which also matches the *base* layer of the grid cell that happens to be called
+  `text` (`hb_text.lua`, its transparent hit target, and `hl_text.lua`). The pass now only touches files
+  that require `components.kwik.layer_text`, i.e. real text classes; the cell shows its thumbnail again.
+* `animation` — the `linear` specimen sat at the page's top-right corner instead of its cell. The
+  pin script converted design to content with `x/2`, but `app.getPosition` puts the 1920x1280 canvas on
+  the plate at content (240,135), i.e. `x/4 + 240`, `y/4 + 135`. Corrected: `a_linear` is pinned
+  570,255 -> 630,255 (it was 660,221).
+
+Known and recorded: the `blink` specimen is a collapsed line in a still capture (its animation squashes
+the image at that instant — visible in motion); `video`'s native surface is not in any capture
+(`video-counter.log` is the evidence instead); G4 is a waiver (§7).
 
 Gates re-run after the final build: `asset check ok`, `media ok (17 thumbnails, 33 hashed files, slate
 6.0 s @ 30 fps)`, `sheets ok (3 × 8, 1280×960)`.
