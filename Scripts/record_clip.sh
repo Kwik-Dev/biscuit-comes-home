@@ -14,11 +14,10 @@ cd "$(dirname "$0")/.."
 K="${KWIK:-$HOME/workspace/kwik/kwik-visual-code-CLI/kwik5-CLI/kwik}"
 SANDBOX="$HOME/Library/Application Support/Corona Simulator/Solar2D-25A024ACB0E7C931BC3D57FD948681E7"
 OUT=out/biscuit_design.mp4
-TMP=.kwik/record-frames
+TMP=$(mktemp -d "${TMPDIR:-/tmp}/biscuit-record-XXXXXX")   # outside the repo: no untracked artefacts
 
 touch Solar2D/RECORD_FRAMES
-mkdir -p "$TMP"
-rm -f "$TMP"/rec_*.png "$SANDBOX/Documents"/rec_*.png "$SANDBOX/Documents/rec_geom.txt"
+rm -f "$SANDBOX/Documents"/rec_*.png "$SANDBOX/Documents/rec_geom.txt"
 
 python3 - <<'PY'
 import re
@@ -57,6 +56,8 @@ PY
 
 mkdir -p out
 ffmpeg -v error -y -framerate 15 -i "$TMP/rec_%03d.png" -c:v libx264 -pix_fmt yuv420p -r 15 "$OUT"
+
+rm -rf "$TMP"
 
 echo "--- $OUT"
 ffprobe -v error -show_entries stream=width,height,r_frame_rate,nb_frames \
