@@ -714,5 +714,6 @@
     }
   ],
   "footer": "Sources: <code>.pi/goals/active_goal_2026102819120121_mvryge9n-6t1i0a.md</code> · <code>.pi/goals/goal_events.jsonl</code> · session <code>2026-10-28T08-37-20-518Z_01a181a8…</code> · <code>docs/DESIGN-BOOK-PLAN.md</code> · <code>Photoshop/biscuit_design/evidence/</code> · <code>out/*.mp4</code> · <code>.kwik/logs/simulator.log</code> · <code>Photoshop/biscuit_design/evidence/reference_comparison.png</code> · <code>~/GitHub/kwik5-sample-books/Solar2D</code> · <code>docs/DESIGN-BOOK-PROCESS.md</code> · <code>docs/DESIGN-BOOK-PLAN.md</code> §8b.20–21 · issues #1-#18 in Kwik-Dev/biscuit-comes-home · docs/journey/{pages,app}",
-  "kpi": null
+  "kpi": null,
+  "_superseded": "Historical snapshot (2026-10-30). The campaign finished 2026-11-01: all 18 review issues are closed, every page renders (see docs/DESIGN-BOOK-PLAN.md §7 G4/G9, Photoshop/biscuit_design/evidence/)."
 }

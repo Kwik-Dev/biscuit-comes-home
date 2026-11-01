@@ -194,15 +194,14 @@ function M:create(UI)
 end
 
 function M:didShow(UI)
-  timer.performWithDelay(400, function()
-    local target = UI.sceneGroup and UI.sceneGroup[self.properties.target]
-    if target ~= nil and self.group ~= nil then
-      self.group.x, self.group.y = target.x, target.y
-    end
-    print(string.format("[sprite] drawn frame %d of %d at %.0f,%.0f",
-      self.index or 0, #(self.frames or {}),
-      self.group and self.group.x or -1, self.group and self.group.y or -1))
-  end)
+  -- No repositioning here. `setFrame` places the group from the layer's own design coordinates
+  -- (app.getPosition), which is correct at every moment. An earlier version re-applied
+  -- target.x/target.y 400 ms after show, and at that point the editor has not positioned the target
+  -- yet, so it overwrote the good position with 0,0 -- the frame then drew in the corner of the
+  -- content, outside the page (auditor finding).
+  print(string.format("[sprite] frame %d of %d at %.0f,%.0f",
+    self.index or 0, #(self.frames or {}),
+    self.group and self.group.x or -1, self.group and self.group.y or -1))
   self:play("views")
 end
 

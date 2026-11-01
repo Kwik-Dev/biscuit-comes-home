@@ -4,7 +4,7 @@ Per-page specification for book `biscuit_design` (`Solar2D/App/biscuit_design`).
 Read `docs/DESIGN-BOOK-PLAN.md` first: it holds the constraints, the decisions, the artwork
 pipeline and the gates. This document is the drawing.
 
-Status: **plan for review — nothing built yet.**
+Status: **built and reviewed** — all 17 pages implemented and captured (`Photoshop/biscuit_design/evidence/`); review issues #2–#18 closed.
 
 ---
 

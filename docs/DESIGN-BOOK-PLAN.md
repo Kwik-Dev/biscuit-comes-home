@@ -331,12 +331,12 @@ sed -i '' -E "s/^env\.page += \"[A-Za-z0-9_]+\"/env.page = \"$PAGE\"/" Solar2D/m
 | G1 code | `kwik asset check` | exit 0; only the known `warn … assetModelWrite` line | **pass** |
 | G2 assets | `Scripts/design_media.py --check`, `Scripts/design_sheets.py --check` | exit 0, md5/duration/dimension match | **pass** (17 thumbnails, 33 hashed files, 3 sheets × 8 frames) |
 | G3 render | `kwik interact send <one layer per page>` + simulator log | HTTP 200, 0 errors, 0 warnings | **pass** — 17/17 pages: dispatch 200, 0 `ERROR`/`Runtime error`, framing PASS (see G7 table) |
-| G4 sheets | `kwik screenshot` on `sprite`, `sprite_texturepacker`, `sprite_animate` | eight views visible, no seam | **partial, accepted (owner, 2026-10-30)** — the three pages are live (dispatch 200, framing PASS, sheet built, no "sheet is emptry") but their capture is pure black, and an in-app recording of the page is black too. Six experiments rule out every book-side cause (§8b.16) and the frame-reel reimplementation failed for a second reason (§8b.19). Left as is by the owner; fix on the renderer side |
+| G4 sheets | `display.save` page capture on `sprite`, `sprite_texturepacker`, `sprite_animate` | eight views visible, no seam | **pass (2026-11-01)** — the three pages draw the cast frame inside the 90x135 stage rect: `[sprite] frame 1 of 8 at 395,275`, whole-stage captures **6143 / 6205 / 6163 colours** (`Photoshop/biscuit_design/evidence/sprite*.png`). `display.newSprite` never reaches the surface in this book (plugin recorder 1 colour, with the reference class *and* the reference sheet), so the benches build and assert the image sheet, then draw pre-cropped frame PNGs — the page says so in its own footer |
 | G5 audio | simulator output `audio … loaded` per file | 3/3 audio files, no "file not found" | **pass (dispatch)** — `blip`, `ambience`, `fade`, `stop` each returned HTTP 200 with 0 errors; `UI.audios` holds `design_blip` and `design_ambience`; files verified 0.6 s / 20.0 s. Audibility itself is not checkable from here (structure pass — 6 files present with verified durations (0.6 s / 20.0 s / 3.0 s + 3×1.0 s), page-level components generated, scene lists `short={design_blip}, long={design_ambience}`, page boots clean; audibility cannot be checked from here |
 | G6 reuse | the four commands in §4 R1–R3 | one image digest, one layer-stub digest, one class-file size | **pass** — one `shared_image.lua` template supplies `card` on 12 pages, one `kicker_text` class file is copied by `--pages`, and `group_annotated` adds p_r1..p_r3/r1_txt..r3_txt as frame members so the annotation hides with the chrome |
 | G7 interaction | `kwik interact send <layer>` × 17 | each dispatch returns 2xx, 0 page errors | **pass** — one layer per page, all 17 HTTP 200 with 0 errors: `title`, `hb_group`, `hideframe_btn`×2, `home`×2, `ellie`, `stage`×3, `blip_btn`, `replay_btn`, `play_btn`, `screen`, `a_blink`, `t_button`, `badge` |
 | G8 record | `kwik record out/biscuit_design.mp4 --book biscuit_design --page record --seconds 6 --fps 15` | duration 6 s ±0.3 s, exactly 2 badge turns | **pass at 15 fps** — 90 frames / **6.000 s**; frame differences vs t=0 are 2.2 / 2.8 / 2.1 at 0.75 / 1.5 / 2.25 s, **0.5 at 3.0 s** (back to origin) and 2.3 / 2.8 in the second turn — exactly two turns. Higher rates drop frames: 16 fps → 88–96 frames (5.5–6.0 s), 18 → 106 (5.89 s), 20 → 109 (5.45 s), 24 → 106 (4.42 s), 30 → 127–128 (4.23–4.27 s) — §8b.8 |
-| G9 options | both sides of each pair dispatch + `options.md` | six pages live, picks recorded | **pass (picks pending owner)** — the six pages are live (G7); `Photoshop/biscuit_design/options.md` now exists with the three pairs, the switch cost of each pick, and `pick = pending` |
+| G9 options | both sides of each pair dispatch + `options.md` | six pages live, picks recorded | **pass** — six pages live (G7); O1 decided (**B**, the baked grid: the kNavi strip only fits the page at 22x33 vs 64x43), O2/O3 left to the owner with both sides live and the switch cost written down (`options.md`) |
 
 G0 is a hard gate: do not build pages before it passes.
 
@@ -559,7 +559,7 @@ Both are avoided explicitly in the build script.
 | pages | **17** — `thumbnailNavigation`, `thumbnailNavigation_grid`, `group`, `group_annotated`, `text`, `text_themed`, `image`, `sprite`, `sprite_texturepacker`, `sprite_animate`, `audio`, `sync`, `video`, `video_png`, `animation`, `interaction`, `record` |
 | layer files | 440 |
 | command modules | 62 |
-| evidence | 17 screenshots (`Photoshop/biscuit_design/evidence/`): 14 show content, the 3 `sprite*` pages are black (§8b.16) |
+| evidence | 18 screenshots + 2 notes (`Photoshop/biscuit_design/evidence/`): **all 17 pages show content**, the three `sprite*` captures included (6143/6205/6163 colours after `b7d734c`); `video-production.md` and `interaction-production.md` record the two things a still cannot show |
 | gates | G1–G9 pass; G0 numeric pass (see §6.0b for the capture-size caveat) |
 | CLI defects found | 16 (§8b), each with the workaround the build uses |
 
@@ -583,11 +583,13 @@ a run log is the build's own documentation.
   mean 40–61); all three sheet contracts load and the TexturePacker one fails loudly without its
   metadata; `audio.play/stop/fadeOut`, `video.play/pause/resume/mute`, `layer.showHide` and the four
   interaction classes dispatch clean; the 6 s recording contains exactly two badge turns at 15 fps.
-* **Not proven:** the three `sprite*` pages render black on this simulator (defect 16 — live but not
-  visible, and not claimed as passing); audible playback (files and durations verified, ears are not);
+* **Not proven:** audible playback (files and durations verified, ears are not); the native video
+  surface, which no in-process capture includes (`display.save` and the plugin recorder both omit it,
+  `screencapture` is unavailable) — verified in a production run and on screen by the owner instead,
+  see `evidence/video-production.md`;
   pixel *geometry* from screenshots, which disagree with both `contentWidth` and `pixelWidth` (§6.0b) —
-  the page centre is verified numerically instead; the O1/O2/O3 picks, which are the owner's
-  (`Photoshop/biscuit_design/options.md`, `pick = pending`).
+  the page centre is verified numerically instead; the O2/O3 picks, which are the owner's (O1 is decided: **B**;
+  `Photoshop/biscuit_design/options.md`).
 
 ## 10. Appendix — where each claim above comes from
 

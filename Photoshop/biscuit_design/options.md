@@ -6,8 +6,8 @@ Both sides are implemented and build clean; the pick is the owner's, by eye.
 | item | A | B | pick | why |
 |---|---|---|---|---|
 | O1 navigation | `thumbnailNavigation` (kNavi component) | `thumbnailNavigation_grid` (baked image + button grid) | **B** (see below) | grid shows all 15 at 64x43 with readable captions; the kNavi strip only fits the page at 22x33 |
-| O2 frame scope | `group` (mechanical) | `group_annotated` (R1/R2/R3 panels as frame members) | **pending** | both live; panels hide with the chrome on B |
-| O3 text colour | `text` (plugin defaults) | `text_themed` (checked-in palette) | **pending** | both live; default renders cyan on paper |
+| O2 frame scope | `group` (mechanical) | `group_annotated` (R1/R2/R3 panels as frame members) | **owner-deferred** | both live; panels hide with the chrome on B; not a gate blocker |
+| O3 text colour | `text` (plugin defaults) | `text_themed` (checked-in palette) | **owner-deferred** | both live; `text` renders black on paper, `text_themed` in the palette; not a gate blocker |
 
 Fill the `pick` column with `A` or `B`. Whichever wins:
 

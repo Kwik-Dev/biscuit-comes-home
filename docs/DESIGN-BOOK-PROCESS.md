@@ -453,7 +453,7 @@ project inherits the list and starts from the workarounds, not from the discover
 | | |
 | goal duration | 1 h 48 m active, 4.4 M tokens, 10/10 tasks |
 | after the goal | ~40 min for the two layout defects (§9 rows 20–21); ~3 h for the review campaign that followed |
-| review campaign | 18 issues, 16 closed, 2 open (`video` needs a human eye, `interaction` has an unexplained red bounds outline) |
+| review campaign | **18 issues, 18 closed** — every page reviewed with measured before/after; `video` verified on screen in a production run (`evidence/video-production.md`), the `interaction` red outline shown to be editor chrome only (`evidence/interaction-production.md`) |
 | pages | 17 across 8 component classes + 3 option pairs |
 | layers | 249 (45 image, 204 shape) |
 | the expensive part | not the pages — the evidence pipeline, the two scale traps, and one `alpha = 0` |
