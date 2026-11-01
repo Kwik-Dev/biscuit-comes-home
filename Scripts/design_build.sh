@@ -148,7 +148,10 @@ else
   fi
 fi
 
-for p in "${PAGES[@]}"; do
+# Only the pages being rebuilt: this loop used to walk every page, so a partial build (e.g.
+# `design_build.sh interaction`) deleted the background layer from all 17 pages and only the rebuilt
+# one got it back. That is how the book ended up with zero bg.lua files.
+for p in "${SELECTED[@]}"; do
   kw layer remove bg --pages "$p" --images >/dev/null 2>&1 || true
   rm -f "$APP/components/$p/layers/bg.lua"
 done

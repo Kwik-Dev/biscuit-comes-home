@@ -60,7 +60,7 @@ function M.apply(UI)
       local p = group["card"] or group["bg"]
       if p ~= nil then
         M.apply(UI)
-      elseif tries < 5 then
+      elseif tries < 12 then
         timer.performWithDelay(200, retry)
       else
         print("[framing:" .. tostring(UI.page) .. "] no card/bg layer found — skipped")
