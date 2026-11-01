@@ -559,7 +559,7 @@ Both are avoided explicitly in the build script.
 | pages | **17** — `thumbnailNavigation`, `thumbnailNavigation_grid`, `group`, `group_annotated`, `text`, `text_themed`, `image`, `sprite`, `sprite_texturepacker`, `sprite_animate`, `audio`, `sync`, `video`, `video_png`, `animation`, `interaction`, `record` |
 | layer files | 440 |
 | command modules | 62 |
-| evidence | 17 production captures + 3 notes (`Photoshop/biscuit_design/evidence/`): every page captured in `env.mode = "production"` (no editor chrome), cropped to the page area, **480x320, 884–10545 colours, 0 Lua errors** — none blank; `video-production.md` + `video-counter.log` record the native-video playback that no still can include, `interaction-production.md` records the red outline as editor-only |
+| evidence | 17 production captures + a contact sheet + 3 notes (`Photoshop/biscuit_design/evidence/`): every page captured in `env.mode = "production"` (no editor chrome), cropped to the page area, **480x320, 884–10545 colours, 0 Lua errors** — none blank; `video-production.md` + `video-counter.log` record the native-video playback that no still can include, `interaction-production.md` records the red outline as editor-only |
 | gates | G1–G9 pass; G0 numeric pass (see §6.0b for the capture-size caveat) |
 | CLI defects found | 16 (§8b), each with the workaround the build uses |
 
@@ -587,13 +587,14 @@ Every page was re-run in `env.mode = "production"` (no editor chrome) and captur
 | group | 903 | sprite_animate | 5060 |
 | group_annotated | 1091 | video | 990 (native surface not capturable — see note) |
 | text | 1055 | video_png | 1294 |
-| text_themed | 1267 | animation | 9059 |
+| text_themed | 1267 | animation | 9025 |
 | image | 10545 | interaction | 1249 |
 | audio | 1397 | record | 4594 |
 | sync | 1397 | | |
 
 17/17 runs: **0 Lua errors**; `framing … PASS (0.0,0.0 px)` wherever the checker runs. The three sheet
-benches were also verified with the whole-stage capture (6143 / 6205 / 6163 colours) and the `sprite`
+benches were also verified with the whole-stage capture (6143 / 6205 / 6163 colours; the page-area
+crops in the table above are 5073 / 5112 / 5060) and the `sprite`
 log line `[sprite] frame 1 of 8 at 395,275`.
 
 Defects this sweep exposed, both fixed afterwards and re-captured:
