@@ -7,7 +7,7 @@ local M = {
     
     contents =  "record",
     font =  "native.systemFont", -- "HiraMaruProN-W4",
-    fontSize =  24,
+    fontSize =  22,
     alignment =  "center",
     
     color    = { 0.95, 0.92, 0.86, 1 },

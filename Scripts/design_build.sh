@@ -207,7 +207,7 @@ if want thumbnailNavigation_grid; then
     # Caption BELOW the cell. At +62 it sat on the thumbnail's own dark footer band, where black
     # glyphs on a dark strip were unreadable (auditor). +105 clears the 171-tall cell and still fits
     # above the next row (rows are 211 apart).
-    text  "hl_$p" thumbnailNavigation_grid "$x" "$(( y + 95 ))" 256x44 24 "$short"
+    text  "hl_$p" thumbnailNavigation_grid "$x" "$(( y + 100 ))" 256x60 22 "$short"
     i=$(( i + 1 ))
   done
   # `kw layer add --layer <template>` lands LAST in the scene list, i.e. frontmost — so the page
@@ -546,7 +546,7 @@ if want animation; then
 
   # labels were at +150 design and the control row at CTL_Y=1010, which put both on the same line:
   # "path"/"pulse" collided with "play all"/"pause all" (auditor finding). Labels up, controls down.
-  ANIM_LBL_DY=130
+  ANIM_LBL_DY=150
   ANIM_CTL_Y=1020
   mkdir -p "$APP/assets/images/animation"
   anim_names=(a_blink a_bounce a_linear a_path a_pulse a_rotation)
@@ -638,7 +638,10 @@ PY_ANIM
   # a path animation, inside the card.
   .venv/bin/python - "$APP/assets/images/animation/a_path_Path_open.json" <<'PY_PATH'
 import json, sys
-cx, cy, half_w, half_h = 600, 830, 80, 70
+# a_path is grid index 3: col 0, row 1 -> design centre (600, 430 + 340) = (600, 770). The loop
+# must sit inside that cell; at y 830 (the previous row layout) the rotated 220x240 specimen swept
+# down through the lbl row at 900 and into the control row at 1020 (auditor).
+cx, cy, half_w, half_h = 600, 770, 60, 50
 pts = [[cx - half_w, cy - half_h], [cx + half_w, cy - half_h],
        [cx + half_w, cy + half_h], [cx - half_w, cy + half_h]]
 # the exporter writes each point three times (control point, anchor, anchor)

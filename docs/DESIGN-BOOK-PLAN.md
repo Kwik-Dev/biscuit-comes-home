@@ -583,11 +583,11 @@ Every page was re-run in `env.mode = "production"` (no editor chrome) and captur
 | page | evidence colours | page | evidence colours |
 |---|---|---|---|
 | thumbnailNavigation | 884 | sprite | 5073 |
-| thumbnailNavigation_grid | 1140 | sprite_texturepacker | 5112 |
+| thumbnailNavigation_grid | 1193 | sprite_texturepacker | 5112 |
 | group | 903 | sprite_animate | 5060 |
 | group_annotated | 1178 | video | 990 (native surface not capturable — see note) |
 | text | 1055 | video_png | 1294 |
-| text_themed | 1267 | animation | 6834 |
+| text_themed | 1267 | animation | 6934 |
 | image | 10545 | interaction | 1147 |
 | audio | 1397 | record | 4548 |
 | sync | 1397 | | |
@@ -610,10 +610,12 @@ Defects the closing sweeps exposed and that were fixed afterwards, each re-captu
 * `interaction` — `l1..l4` sat on the panel edges (measured from the runtime dump: panels centred at
   content y 242/330, 75 tall). Row-1 labels moved above their panels, row-2 labels below.
 * `animation` — `a_path`'s path JSON was a leftover portrait export (points 185..375 x 1025..1215
-  design), so the specimen flew to the corner; it is regenerated as a small loop around the cell. The
-  label row and the control row then collided twice before landing: specimens 220x240 design on rows
-  430/770, labels +130, controls at 1020 — six specimens, six labels and both controls clear of each
-  other and of the footer plate.
+  design), so the specimen flew to the corner; the build regenerates it as a loop centred on the cell
+  that actually exists (design 600,770 — row 1 of `430 + row*340`), half-extent 60x50, and the rotated
+  220x240 specimen now stays inside its cell instead of sweeping through the label row at 900 and the
+  control row. The label row and the control row collided twice before landing: specimens 220x240
+  design on rows 430/770, labels +150, controls at 1020 — six specimens, six labels and both controls
+  clear of each other and of the footer plate.
 * `group_annotated` — the three panels were 560x520 on y 520 and merged into the footer plate; they are
   560x470 on y 490, so the plate and body line stay visible and the page reads as the mechanical
   `group` page it annotates.

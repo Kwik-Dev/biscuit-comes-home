@@ -8,7 +8,7 @@ env.lang   = ""
 --
 env.restore = false
 --
-env.mode = "development"
+env.mode = "production"
 -- env.mode = "production"
 -- env.mode = "debug" -- need kwik5-plugin src from kwiksher's repo
 
