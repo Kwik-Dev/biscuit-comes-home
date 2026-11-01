@@ -580,21 +580,24 @@ a run log is the build's own documentation.
 Every page was re-run in `env.mode = "production"` (no editor chrome) and captured with
 `capture.lua`; the capture is cropped to the page area for `Photoshop/biscuit_design/evidence/`.
 
-| page | evidence colours | page | evidence colours |
-|---|---|---|---|
-| thumbnailNavigation | 884 | sprite | 5073 |
-| thumbnailNavigation_grid | 1137 | sprite_texturepacker | 5112 |
-| group | 903 | sprite_animate | 5060 |
-| group_annotated | 1178 | video | 990 (native surface not capturable — see note) |
-| text | 1055 | video_png | 1294 |
-| text_themed | 1267 | animation | 5757 |
-| image | 10545 | interaction | 1147 |
-| audio | 1397 | record | 4574 |
-| sync | 1397 | | |
+| page | framing | errors | page | framing | errors |
+|---|---|---|---|---|---|
+| thumbnailNavigation | PASS | 0 | sprite | PASS | 0 |
+| thumbnailNavigation_grid | PASS | 0 | sprite_texturepacker | PASS | 0 |
+| group | PASS | 0 | sprite_animate | PASS | 0 |
+| group_annotated | PASS | 0 | video | PASS | 0 |
+| text | PASS | 0 | video_png | PASS | 0 |
+| text_themed | PASS | 0 | animation | PASS | 0 |
+| image | PASS | 0 | interaction | PASS | 0 |
+| audio | PASS | 0 | record | PASS | 0 |
+| sync | PASS | 0 | | | |
 
-17/17 runs: **0 Lua errors**, and `framing … PASS (0.0,0.0 px)` on **all 17** pages. The per-page
-result of that sweep is checked in as `evidence/page-sweep.log` (page, capture colours, framing verdict,
-error count, timestamp), so the claim is re-derivable without trusting prose. The three sheet
+Per-page capture colour counts (884–10545) and the exact sweep timestamps live in
+`Photoshop/biscuit_design/evidence/page-sweep.log`, produced by `Scripts/page_sweep.sh`; the plan does
+not restate numbers that the artefact already records, so the two cannot drift apart.
+
+17/17 runs: **0 Lua errors**, and `framing … PASS (0.0,0.0 px)` on **all 17** pages — re-runnable with
+`Scripts/page_sweep.sh`, which writes the log quoted above. The three sheet
 benches were also verified with the whole-stage capture (6143 / 6205 / 6163 colours; the page-area
 crops in the table above are 5073 / 5112 / 5060) and the `sprite`
 log line `[sprite] frame 1 of 8 at 395,275`.
