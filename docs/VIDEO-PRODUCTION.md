@@ -162,6 +162,38 @@ python3 Scripts/video_stories.py --check    # exit 1 if stale (step 9/9 of build
 
 ---
 
+## 4b. Measured on this box — MPS does not work for Wan 2.2 (2026-11-01)
+
+Two real runs, both submitted through `requests/p2.json`'s body:
+
+| run | canvas | frames | steps | sampling time | wall | result |
+|---|---|---|---|---|---|---|
+| `VideoBatch_…_045026_001` | 1280×720 | 97 (+RIFE → 193) | 30 | 79 m 38 s (159 s/step) | **83 m 25 s** | **black** (mean luminance 0.2/255) |
+| `VideoBatch_…_061424_002` | 512×288 | 25 | 20 | 26 s (1.3 s/step) | 1 m 00 s | **corrupted** (horizontal smear, not a puppy) |
+
+Verdict: **Wan 2.2 TI2V-5B is not usable on this machine's MPS backend.** At
+1280×720 it produces NaN → black; at 512×288 it produces streaked garbage. Neither
+is a request-shaping problem, so no amount of prompt, step or canvas tuning fixes
+it — the numbers are recorded here so nobody repeats the 83-minute experiment.
+
+Two lessons that outlive the box:
+
+- **Cost is brutally superlinear.** 24× fewer tokens ran 115× faster (159 s/step →
+  1.3 s/step). At 1280×720×97 frames the working set exceeded what MPS could hold
+  once VAE weights were resident, which is where the NaNs come from.
+- **Guaardvark's blank-output validator is necessary but not sufficient.** Run 1
+  was caught (`error_kind: blank_output`); run 2 "passed" with a mean of 163/255
+  while being pure corruption. Always look at a frame.
+
+Still works on MPS here: the **image** path (ZImage stills, ~72 s per 9-step
+1920×1280 render — that is how every page plate was made).
+
+**Consequence for the ten clips:** locally this is ~14 h of GPU for ten blank
+videos. Render them on CUDA instead — the ten `requests/*.json` bodies are
+unchanged, only `master.model` (`wan22-5b` is the everyday default on a 16 GB
+NVIDIA card) and the canvas need revisiting there (a 4090-class card will take the
+real 1280×720 / 97 frames directly, so `--scale-to` on the frames is not needed).
+
 ## 5. Runbook
 
 ```bash

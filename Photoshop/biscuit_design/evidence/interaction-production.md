@@ -10,7 +10,7 @@ Measured:
 
 | mode | outline |
 |---|---|
-| `env.mode = "production"` (`editor = false`) | **absent** — `app_interaction.png`, 1267 colours |
+| `env.mode = "production"` (`editor = false`) | **absent** — `app_interaction.png`, 1147 colours |
 | `env.mode = "development"` (`editor = true`) | present — editor chrome over the canvas |
 
 So the review note "unexplained red bounds outline" resolves to editor chrome, not to the page. The

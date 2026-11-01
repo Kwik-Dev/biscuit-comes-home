@@ -1,1 +1,1 @@
-{"actions":[{"command":"page.gotoPage","params":{"delay":0,"duration":0,"effect":"fade","pageName":"thumbnailNavigation"}}],"name":"go_home"}
+{"actions":[{"command":"page.gotoPage","params":{"delay":0,"duration":0,"effect":"fade","pageName":"thumbnailNavigation_grid"}}],"name":"go_home"}

@@ -51,7 +51,7 @@ function ActionCommand:new()
       
       
       
-      AC.Page:gotoPage("thumbnailNavigation", "fade", 0, 0);
+      AC.Page:gotoPage("thumbnailNavigation_grid", "fade", 0, 0);
       
       
     
@@ -81,7 +81,7 @@ function ActionCommand:new()
 end
 --
 ActionCommand.model = [[
-{"actions":[{"command":"page.gotoPage","params":{"delay":0,"duration":0,"effect":"fade","pageName":"thumbnailNavigation"}}],"name":"go_home"}
+{"actions":[{"command":"page.gotoPage","params":{"delay":0,"duration":0,"effect":"fade","pageName":"thumbnailNavigation_grid"}}],"name":"go_home"}
 ]]
 --
 return ActionCommand

@@ -103,7 +103,8 @@ furniture() {
   kw layer add card --pages "$page" --force --layer "$SRC/templates/shared_image.lua" >/dev/null
   text kicker "$page" "$KICKER_X" "$KICKER_Y" "${KICKER_W}x${KICKER_H}" "$KICKER_FS" ""
   text title  "$page" "$TITLE_X"  "$TITLE_Y"  "${TITLE_W}x${TITLE_H}"   "$TITLE_FS"  ""
-  goto_page "$page" thumbnailNavigation go_home
+  # O1 = B (options.md): home is the baked grid, not the kNavi strip
+  goto_page "$page" thumbnailNavigation_grid go_home
   layer home "$page" "$HOME_X" "$HOME_Y" "${HOME_W}x${HOME_H}" --class button --action onTap=go_home
   layer plate "$page" "$CARD_X" "$PLATE_Y" "${CARD_W}x${PLATE_H}" --color '#17130F'
   text body "$page" "$BODY_X" "$BODY_Y" "${BODY_W}x${BODY_H}" "$BODY_FS" ""
@@ -283,7 +284,7 @@ build_text_page() {
   kw layer add card --pages "$page" --force --layer "$SRC/templates/shared_image.lua" >/dev/null
   text kicker "$page" "$KICKER_X" "$KICKER_Y" "${KICKER_W}x${KICKER_H}" 18 "O3 text colour"
   text title  "$page" "$TITLE_X"  "$TITLE_Y"  "${TITLE_W}x${TITLE_H}"  "$TITLE_FS" "$( [ "$themed" = yes ] && echo themed || echo default )"
-  goto_page   "$page" thumbnailNavigation go_home
+  goto_page   "$page" thumbnailNavigation_grid go_home   # O1 = B
   layer home  "$page" "$HOME_X" "$HOME_Y" "${HOME_W}x${HOME_H}" --class button --action onTap=go_home
   layer plate "$page" "$CARD_X" "$PLATE_Y" "${CARD_W}x${PLATE_H}" --color '#17130F'
   text body   "$page" "$BODY_X" "$BODY_Y" "${BODY_W}x${BODY_H}" "$BODY_FS" "kicker 18 · title 48 · body 22 — no colour props vs checked-in palette"

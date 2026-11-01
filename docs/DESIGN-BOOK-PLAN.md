@@ -559,8 +559,8 @@ Both are avoided explicitly in the build script.
 | pages | **17** — `thumbnailNavigation`, `thumbnailNavigation_grid`, `group`, `group_annotated`, `text`, `text_themed`, `image`, `sprite`, `sprite_texturepacker`, `sprite_animate`, `audio`, `sync`, `video`, `video_png`, `animation`, `interaction`, `record` |
 | layer files | 440 |
 | command modules | 62 |
-| evidence | 17 production captures + a contact sheet + 3 notes (`Photoshop/biscuit_design/evidence/`): every page captured in `env.mode = "production"` (no editor chrome), cropped to the page area, **480x320, 884–10545 colours, 0 Lua errors** — none blank; `video-production.md` + `video-counter.log` record the native-video playback that no still can include, `interaction-production.md` records the red outline as editor-only |
-| gates | G1–G9 pass; G0 numeric pass (see §6.0b for the capture-size caveat) |
+| evidence | 17 production captures + a contact sheet + 3 notes (`Photoshop/biscuit_design/evidence/`): every page captured in `env.mode = "production"` (no editor chrome), cropped to the page area, **480x320, 903–10545 colours, 0 Lua errors** — none blank; `video-production.md` + `video-counter.log` record the native-video playback that no still can include, `interaction-production.md` records the red outline as editor-only |
+| gates | G1–G3 and G5–G9 pass, G4 is an owner waiver (§7); G0 numeric pass (see §6.0b for the capture-size caveat) |
 | CLI defects found | 16 (§8b), each with the workaround the build uses |
 
 ### Rebuild from scratch
@@ -592,7 +592,7 @@ Every page was re-run in `env.mode = "production"` (no editor chrome) and captur
 | audio | PASS | 0 | record | PASS | 0 |
 | sync | PASS | 0 | | | |
 
-Per-page capture colour counts (884–10545) and the exact sweep timestamps live in
+Per-page capture colour counts (903–10545) and the exact sweep timestamps live in
 `Photoshop/biscuit_design/evidence/page-sweep.log`, produced by `Scripts/page_sweep.sh`; the plan does
 not restate numbers that the artefact already records, so the two cannot drift apart.
 
@@ -653,7 +653,7 @@ Defects the closing sweeps exposed and that were fixed afterwards, each re-captu
 a label), i.e. fifteen near-identical blank cards. The build now derives `assets/thumbnails/*.png` from
 the real page captures in `evidence/` (480x320 page area → 600x400, 3:2), so each cell shows its page.
 `thumbnailNavigation` (the O1-A component strip) was scaled to 0.5 to fit all fifteen cells, leaving
-22x33 thumbnails whose burned-in page names were unreadable; it now runs at 1:1 (44x66) and scrolls,
+22x33 thumbnails whose burned-in page names were unreadable; it runs at 1:1 with 88x58 cells (3:2, correct aspect) and scrolls; the strip is the content's full width, so it is not confined to the plate, and the page names burned into an 88-wide cell are ~3 px tall — the strip identifies pages by layout, the grid by caption,
 which is what a strip navigator is for — the grid remains the one that shows all fifteen at once.
 
 Known and recorded: `blink` is a collapsed line in a still capture (its animation squashes the image at
