@@ -6,16 +6,22 @@ local M = {
   --
   properties = {
     
-    target = "t_scroll_txt",
+    target = "t_scroll",
     contents  = "content",
     type  = "group",
     isActive = "true",
-    area = "layer",
+    area = "manual",
     hideBackGround = true,
     horizontalScrollDisabled = true,
     verticalScrollDisabled = false,
     positionX = nil,
     positionY = nil,
+    top = 292.5,
+    left = 340,
+    width = 110,
+    height = 75,
+    scrollWidth = 110,
+    scrollHeight = 225,
     
     
     

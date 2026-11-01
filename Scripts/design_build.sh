@@ -631,11 +631,36 @@ if want interaction; then
   layer t_drag interaction 1300 430 440x300 --color '#2E271E' --class drag
   setp  t_drag interaction --class drag backToOrigin=true
 
-  text  t_scroll_txt interaction 620 780 420x280 16 "scroll me — this text is the contents the scroll class clips"
+  # Operator: "scroll needs more text". One line was not enough to scroll; this is a real paragraph,
+  # several times taller than the panel.
+  #
+  # Wiring, and why the order matters: the `group` class takes the layers created ABOVE it as its
+  # members, so the text is added first and `content` right after it -- content then owns the text.
+  # The scroll must be pointed at the PANEL (target) with that group as contents and type=group, so
+  # layer_scroll does `contents = UI.groups["content"]` and inserts the group into its scrollview;
+  # that insertion is what clips and scrolls. Previously target was the text itself, so the long
+  # paragraph was never inside the viewport and simply drew over the panel and the page edge.
+  text  t_scroll_txt interaction 620 780 420x900 18 \
+    "scroll me — this is the contents the scroll class clips. Drag inside the panel and the column moves under the frame while the panel itself stays put. The text is one long string: the layer is 420 px wide, so it wraps into the column you see, and it is deliberately several times taller than the panel so there is somewhere to scroll to. Keep dragging past the bottom and the list stops at the last line; drag back to the top and it stops there too. Touch scrolling, momentum and clipping all come from the plugin's scroll class — the page only supplies this text and the panel around it."
   kw layer add content --pages interaction --force --layer "$SRC/layers/interaction/content.lua@group" >/dev/null
   layer t_scroll interaction 620 780 440x300 --class scroll
-  setp  t_scroll interaction --class scroll target=t_scroll_txt
+  setp  t_scroll interaction --class scroll target=t_scroll
   setp  t_scroll interaction --class scroll contents=content
+  setp  t_scroll interaction --class scroll type=group
+  # area=manual: the class sizes the scrollview from the target object's x/y, and at didShow time the
+  # panel is still at 0,0 (the editor applies layer positions after create), so the viewport landed at
+  # the far left of the page. Manual geometry in scene-local coordinates is deterministic: the panel
+  # is 440x300 design = 110x75 content, centred on the page grid at (395,330); the text column is
+  # 900 design = 225 content tall.
+  setp  t_scroll interaction --class scroll area=manual
+  setp  t_scroll interaction --class scroll top=292.5
+  setp  t_scroll interaction --class scroll left=340
+  setp  t_scroll interaction --class scroll width=110
+  setp  t_scroll interaction --class scroll height=75
+  setp  t_scroll interaction --class scroll scrollWidth=110
+  setp  t_scroll interaction --class scroll scrollHeight=225
+  setp  t_scroll interaction --class scroll verticalScrollDisabled=false
+  setp  t_scroll interaction --class scroll horizontalScrollDisabled=true
   setp  t_scroll interaction --class scroll verticalScrollDisabled=false
   setp  t_scroll interaction --class scroll horizontalScrollDisabled=true
 
