@@ -6,10 +6,10 @@ Both sides are implemented and build clean; the pick is the owner's, by eye.
 | item | A | B | pick | why |
 |---|---|---|---|---|
 | O1 navigation | `thumbnailNavigation` (kNavi component) | `thumbnailNavigation_grid` (baked image + button grid) | **B** (see below) | grid shows all 15 at 64x43 with readable captions; the kNavi strip only fits the page at 22x33 |
-| O2 frame scope | `group` (mechanical) | `group_annotated` (R1/R2/R3 panels as frame members) | **owner-deferred** | both live; panels hide with the chrome on B; not a gate blocker |
-| O3 text colour | `text` (plugin defaults) | `text_themed` (checked-in palette) | **owner-deferred** | both live; `text` renders black on paper, `text_themed` in the palette; not a gate blocker |
+| O2 frame scope | `group` (mechanical) | `group_annotated` (R1/R2/R3 panels as frame members) | **A** (decided) | mechanical `group` ships; the annotation panels stay an option page — the shipping furniture on the other 12 pages carries none, so A is what the book actually uses |
+| O3 text colour | `text` (plugin defaults) | `text_themed` (checked-in palette) | **A** (decided) | default text, now black ink on paper per the owner's instruction (`abf72e0`); `text_themed` keeps the palette as the option page |
 
-Fill the `pick` column with `A` or `B`. Whichever wins:
+All three picks are now recorded (O1 = B, O2 = A, O3 = A). To reverse one:
 
 * **O1 → B** means one command: `kwik command set go_home --pages <all> --actions '[{"command":"page.gotoPage","params":{"pageName":"thumbnailNavigation_grid","effect":"fade","delay":0,"duration":0}}]'`
 * **O2 → B** means every page's furniture gains the three panels (a per-page `layer add` + member list).

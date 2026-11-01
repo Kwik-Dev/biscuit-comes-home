@@ -43,11 +43,18 @@ function baseVideo:didShow(UI)
       if player.rewindAware ~= true then
         local rawPlay = player.play
         player.play = function(self, ...)
-          -- native video exposes totalTime/currentTime (duration is nil on this build)
+          -- native video exposes totalTime/currentTime (duration is nil on this build). A finished
+          -- video ignores play(): measured currentTime stuck at 6/6 after go_vplay. Pause, rewind and
+          -- seek again after play so the counter really restarts.
           local total = (self.totalTime or self.duration) or 0
           local pos   = self.currentTime or 0
           if total > 0 and pos >= total - 0.3 then
-            self:seek(0)          -- play after the end restarts from the top
+            -- A finished native video ignores a bare play(); measured. pause -> seek(0) -> play is
+            -- what actually restarts it: probe went 6/6 -> 0 -> 0.61 s after 600 ms. A trailing
+            -- seek(0) (tried first) stops it again, which is why the earlier wrapper looked broken.
+            self:pause()
+            self:seek(0)
+            return rawPlay(self, ...)
           end
           return rawPlay(self, ...)
         end

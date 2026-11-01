@@ -478,11 +478,18 @@ function baseVideo:didShow(UI)
       if player.rewindAware ~= true then
         local rawPlay = player.play
         player.play = function(self, ...)
-          -- native video exposes totalTime/currentTime (duration is nil on this build)
+          -- native video exposes totalTime/currentTime (duration is nil on this build). A finished
+          -- video ignores play(): measured currentTime stuck at 6/6 after go_vplay. Pause, rewind and
+          -- seek again after play so the counter really restarts.
           local total = (self.totalTime or self.duration) or 0
           local pos   = self.currentTime or 0
           if total > 0 and pos >= total - 0.3 then
-            self:seek(0)          -- play after the end restarts from the top
+            -- A finished native video ignores a bare play(); measured. pause -> seek(0) -> play is
+            -- what actually restarts it: probe went 6/6 -> 0 -> 0.61 s after 600 ms. A trailing
+            -- seek(0) (tried first) stops it again, which is why the earlier wrapper looked broken.
+            self:pause()
+            self:seek(0)
+            return rawPlay(self, ...)
           end
           return rawPlay(self, ...)
         end
@@ -531,6 +538,10 @@ if want animation; then
   page_title animation "animation"
   page_body  animation "six classes, one source image · play all or pause all"
 
+  # labels were at +150 design and the control row at CTL_Y=1010, which put both on the same line:
+  # "path"/"pulse" collided with "play all"/"pause all" (auditor finding). Labels up, controls down.
+  ANIM_LBL_DY=132
+  ANIM_CTL_Y=1060
   mkdir -p "$APP/assets/images/animation"
   anim_names=(a_blink a_bounce a_linear a_path a_pulse a_rotation)
   anim_class=(blink  bounce  linear  path  pulse  rotation)
@@ -552,7 +563,7 @@ if want animation; then
     # loop 0 = forever: the six defaults are finite loops that all finish inside ~3 s, which makes the
     # bench useless after a few seconds and hides whether pause did anything.
     setp "$n" animation --class "$c" loop=0
-    text "lbl_$n" animation "$x" "$(( y + 150 ))" 260x60 16 "$c"
+    text "lbl_$n" animation "$x" "$(( y + ANIM_LBL_DY ))" 260x60 16 "$c"
     anim_play+=("{\"command\":\"animation.play\",\"params\":{\"target\":\"${n}_${c}\"}}")
     anim_pause+=("{\"command\":\"animation.pause\",\"params\":{\"target\":\"${n}_${c}\"}}")
     i=$(( i + 1 ))
@@ -610,11 +621,25 @@ for f in sorted(glob.glob(os.path.join(d, "a_*_*.lua"))):
     print("      pinned %s from (%g,%g) to (%g,%g)" % (layer, cx, cy, cx + dx, cy + dy))
 PY_ANIM
 
+  # The path bench follows assets/images/animation/a_path_Path_open.json. That file was a leftover
+  # from a portrait export: its points (185..375, 1025..1215 in design px) are outside the plate, so
+  # the image flew to the bottom-left corner and over the footer (auditor finding). Regenerate it as a
+  # small closed loop around the a_path cell centre (600,830 design) so the class still demonstrates
+  # a path animation, inside the card.
+  .venv/bin/python - "$APP/assets/images/animation/a_path_Path_open.json" <<'PY_PATH'
+import json, sys
+cx, cy, half_w, half_h = 600, 830, 80, 70
+pts = [[cx - half_w, cy - half_h], [cx + half_w, cy - half_h],
+       [cx + half_w, cy + half_h], [cx - half_w, cy + half_h]]
+# the exporter writes each point three times (control point, anchor, anchor)
+json.dump([[p[0], p[1], p[0], p[1], p[0], p[1]] for p in pts], open(sys.argv[1], "w"))
+print("      path loop rewritten inside the a_path cell")
+PY_PATH
   IFS=,; play_json="[${anim_play[*]}]"; pause_json="[${anim_pause[*]}]"; unset IFS
   commands animation go_anim_play  "$play_json"
   commands animation go_anim_pause "$pause_json"
-  btn play  animation "$CTL_X0" "$CTL_Y" "${CTL_W}x${CTL_H}" go_anim_play  "play all"
-  btn pause animation "$CTL_X1" "$CTL_Y" "${CTL_W}x${CTL_H}" go_anim_pause "pause all"
+  btn play  animation "$CTL_X0" "$ANIM_CTL_Y" "${CTL_W}x${CTL_H}" go_anim_play  "play all"
+  btn pause animation "$CTL_X1" "$ANIM_CTL_Y" "${CTL_W}x${CTL_H}" go_anim_pause "pause all"
 fi
 
 # ---------------------------------------------------------------------------

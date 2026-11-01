@@ -32,8 +32,26 @@ go_vplay ok=true   go_vpause ok=true   go_vresume ok=true   go_vmute ok=true
 * the object is sized to the `screen` rect (240x135 at 480,270 — it was 960x540 before `fe8688b`),
 * `play` flips `isVisible` to true (`keepImage` poster mode),
 * `resume` now routes to `AC.Video:play` because `videoAction` has no `resume` method (`316650c`),
-* `play` after the end seeks to 0 using `totalTime`/`currentTime` (`316650c`),
+* `play` after the end restarts the clip: `pause() -> seek(0) -> play()`. Measured, because a bare
+  `play()` and even `seek(0)+play()` left the counter at 6/6 on this build; the working sequence is in
+  the build's injected `didShow` and the transcript is `video-counter.log`.
 * the asset itself is a valid 6.0 s h264 file: `design_media.py --check` → `slate 6.0 s @ 30 fps`.
 
 The operator confirmed playback on screen in a production run on 2026-11-01 (issue #14), which is the
 only verification available for a native surface.
+
+## Counter transcript (`video-counter.log`)
+
+The native player exposes `currentTime`/`totalTime` (no `duration`, no `isPlaying`), so playback,
+pause, resume and restart were measured from the counter itself rather than from pixels:
+
+```
+[vcounter] created   t=0/6              vis=false      <- poster mode, video object created
+[vcounter] playing   t=1.200098334/6    vis=true       <- go_vplay: playing and revealed
+[vcounter] paused    t=1.200838584/6    vis=true       <- go_vpause: frozen for 900 ms
+[vcounter] resumed   t=2.403062917/6    vis=true       <- go_vresume: playing again
+[vcounter] ended     t=0.341576125/6    vis=true       <- 6.5 s later: at the end, restarted from 0
+[vcounter] restarted t=1.57953275/6     vis=true       <- still playing 1.2 s after the restart
+```
+
+`go_vmute` was dispatched between resume and end (no error). 0 Lua errors across the run.
