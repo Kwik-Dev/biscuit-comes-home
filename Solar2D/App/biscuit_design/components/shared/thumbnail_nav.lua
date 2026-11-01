@@ -31,8 +31,8 @@ function M.create(UI)
     local kNavi = require("kNavi")
     local props = {
       UI = UI,
-      thumbnailWidth  = 176,    -- /4 => 44 wide
-      thumbnailHeight = 264,    -- /4 => 66 tall (2:3, the thumbnail aspect)
+      thumbnailWidth  = 352,    -- /4 => 88 wide (3:2, matches the page captures)
+      thumbnailHeight = 232,    -- /4 => 58 tall: kNavi uses (thumbW, thumbH) for landscape images
       direction = "top",        -- horizontal filmstrip, scrolls left/right
       exclude = { "thumbnailNavigation", "thumbnailNavigation_grid" },
       alpha = 0.9,

@@ -335,7 +335,7 @@ sed -i '' -E "s/^env\.page += \"[A-Za-z0-9_]+\"/env.page = \"$PAGE\"/" Solar2D/m
 | G5 audio | simulator output `audio … loaded` per file | 3/3 audio files, no "file not found" | **pass (dispatch)** — `blip`, `ambience`, `fade`, `stop` each returned HTTP 200 with 0 errors; `UI.audios` holds `design_blip` and `design_ambience`; files verified 0.6 s / 20.0 s. Audibility itself is not checkable from here (structure pass — 6 files present with verified durations (0.6 s / 20.0 s / 3.0 s + 3×1.0 s), page-level components generated, scene lists `short={design_blip}, long={design_ambience}`, page boots clean; audibility cannot be checked from here |
 | G6 reuse | the four commands in §4 R1–R3 | one image digest, one layer-stub digest, one class-file size | **pass** — one `shared_image.lua` template supplies `card` on 12 pages, one `kicker_text` class file is copied by `--pages`, and `group_annotated` adds p_r1..p_r3/r1_txt..r3_txt as frame members so the annotation hides with the chrome |
 | G7 interaction | `kwik interact send <layer>` × 17 | each dispatch returns 2xx, 0 page errors | **pass** — one layer per page, all 17 HTTP 200 with 0 errors: `title`, `hb_group`, `hideframe_btn`×2, `home`×2, `ellie`, `stage`×3, `blip_btn`, `replay_btn`, `play_btn`, `screen`, `a_blink`, `t_button`, `badge` |
-| G8 record | `kwik record out/biscuit_design.mp4 --book biscuit_design --page record --seconds 6 --fps 15` | duration 6 s ±0.3 s, exactly 2 badge turns | **pass at 15 fps** — 90 frames / **6.000 s**; frame differences vs t=0 are 2.2 / 2.8 / 2.1 at 0.75 / 1.5 / 2.25 s, **0.5 at 3.0 s** (back to origin) and 2.3 / 2.8 in the second turn — exactly two turns. Higher rates drop frames: 16 fps → 88–96 frames (5.5–6.0 s), 18 → 106 (5.89 s), 20 → 109 (5.45 s), 24 → 106 (4.42 s), 30 → 127–128 (4.23–4.27 s) — §8b.8 |
+| G8 record | `Scripts/record_clip.sh` (the `record` page saves 90 of its own frames at 15 fps while `RECORD_FRAMES` exists; the script crops them to the 480x320 page area and encodes the mp4) | duration 6 s ±0.3 s, exactly 2 badge turns | **pass** — `out/biscuit_design.mp4` is 480x320, 15 fps, **90 frames, 6.000 s**; mean frame differences against t=0.1 s are 2.04 / 2.72 / 1.98 at 0.75 / 1.5 / 2.25 s, **0.74 at 3.0 s** (back to origin), 2.03 / 2.76 / 2.01 in the second turn and **0.79 at 5.9 s** — exactly two turns. `kwik record` was abandoned for this artefact: it photographs the editor viewport and returned a 480x294 quarter-page crop on this rig (§8b.8 records the fps limits) |
 | G9 options | both sides of each pair dispatch + `options.md` | six pages live, picks recorded | **pass** — six pages live (G7). Picks recorded in `options.md`: **O1 = B** (baked grid; the kNavi strip only fits at 22x33 vs 64x43), **O2 = A** (mechanical `group`; the annotation panels stay an option page — the shipping furniture on the other 12 pages has none), **O3 = A** (default text, now black ink on paper per the owner's instruction; `text_themed` keeps the palette as the option page) |
 
 G0 is a hard gate: do not build pages before it passes.
@@ -597,7 +597,8 @@ Per-page capture colour counts (884–10545) and the exact sweep timestamps live
 not restate numbers that the artefact already records, so the two cannot drift apart.
 
 17/17 runs: **0 Lua errors**, and `framing … PASS (0.0,0.0 px)` on **all 17** pages — re-runnable with
-`Scripts/page_sweep.sh`, which writes the log quoted above. The three sheet
+`Scripts/page_sweep.sh`, which switches `env.mode` to production for the sweep (the editor paints its own
+green guide into the stage capture), writes the log quoted above and restores development mode. The three sheet
 benches were also verified with the whole-stage capture (6143 / 6205 / 6163 colours; the page-area
 crops in the table above are 5073 / 5112 / 5060) and the `sprite`
 log line `[sprite] frame 1 of 8 at 395,275`.
@@ -635,10 +636,12 @@ Defects the closing sweeps exposed and that were fixed afterwards, each re-captu
   put them across the card's printed rule (design y 208 for a 100-tall box at 250): a visible
   strikethrough (auditor). They are back at the bottom (y 1035) with the label row at +170, so the rule
   is clear, the labels sit at 940 and the controls at 1035 — nothing overlaps.
-* `out/biscuit_design.mp4` — re-recorded after the page's fps text was corrected: 15 fps, **90 frames,
-  6.000 s**, so the review clip no longer carries the disproved "30 fps" line. Note the recorder
-  captures the page at half scale on this rig (480x294 frame, page occupying its left half), which is
-  why the footer line is small in the clip; the full-size text is `evidence/record.png`.
+* `out/biscuit_design.mp4` — re-recorded after the page's fps text was corrected, and this time by the
+  page itself: `Scripts/record_clip.sh` has the `record` page save 90 consecutive frames of its own page
+  group at 15 fps (gated on a `RECORD_FRAMES` marker file), crops them to the 480x320 page area and
+  encodes the clip. 15 fps, **90 frames, 6.000 s**, title / badge / "6 s = 2 turns" / footer all in
+  frame, so the review clip carries the corrected "15 fps" line and two visible turns. `kwik record`
+  was the previous path and photographed the editor viewport — a 480x294 quarter-page crop.
 * `evidence/page-sweep.log` is produced by `Scripts/page_sweep.sh` (checked in), not hand-kept: the
   script switches `env.page`, relaunches, waits for the capture hook, copies the 480x320 page area and
   appends page / colours / framing / errors / time. `Scripts/page_sweep.sh` with no arguments rebuilds

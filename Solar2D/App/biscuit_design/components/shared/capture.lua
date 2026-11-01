@@ -16,6 +16,13 @@ local M = {}
 
 local done = {}
 
+-- Review-clip recorder. When `RECORD_FRAMES` is present in the resource directory (the marker file
+-- a build step creates and removes), the `record` page saves 90 consecutive frames of its own page
+-- group at 15 fps into Documents. `Scripts/record_clip.sh` crops them to the page area and encodes
+-- out/biscuit_design.mp4. That is a real recording of the page — the plugin recorder photographs the
+-- editor viewport and came out as a quarter-page crop (auditor).
+local RECORD_FRAMES = system.pathForFile("RECORD_FRAMES", system.ResourceDirectory) ~= nil
+
 
 -- diagnostic: list every object in the page group with its content-space position and size
 -- local function dump(obj, depth, n, page)
@@ -82,6 +89,33 @@ function M.apply(UI)
     print(string.format("[capture:%s] GEOM %.1f %.1f %.1f %.1f IMG %.1f %.1f %s",
       tostring(UI.page), px - pw / 2, py - ph / 2, pw, ph,
       cb and cb.xMin or 0, cb and cb.yMin or 0, ok and "saved" or "FAIL"))
+    if RECORD_FRAMES and UI.page == "record" and M.recording ~= true then
+      M.recording = true
+      timer.performWithDelay(600, function()
+        local i = 0
+        local t
+        t = timer.performWithDelay(1000 / 15, function()
+          i = i + 1
+          pcall(display.save, g, {
+            filename = string.format("rec_%03d.png", i),
+            baseDir = system.DocumentsDirectory,
+            captureOffscreenArea = true,
+          })
+          if i == 1 then
+            local ok2, fh = pcall(io.open, system.pathForFile("rec_geom.txt", system.DocumentsDirectory), "w")
+            if ok2 and fh then
+              fh:write(string.format("%.1f %.1f %.1f %.1f %.1f %.1f\n",
+                px - pw / 2, py - ph / 2, pw, ph, cb and cb.xMin or 0, cb and cb.yMin or 0))
+              fh:close()
+            end
+          end
+          if i >= 90 then
+            timer.cancel(t)
+            print("[record] 90 frames saved")
+          end
+        end, 0)
+      end)
+    end
   end)
 end
 

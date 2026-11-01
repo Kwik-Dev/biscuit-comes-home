@@ -18,6 +18,15 @@ PAGES=(thumbnailNavigation thumbnailNavigation_grid group group_annotated text t
 SELECTED=("$@")
 [ ${#SELECTED[@]} -eq 0 ] && SELECTED=("${PAGES[@]}")
 
+# Every capture in this sweep is taken in production mode: the editor paints its own chrome (the green
+# page guide) into the stage capture, and the record of "no editor chrome" has to be true of the run.
+python3 - <<'PY_MODE'
+import re
+p = "Solar2D/main.lua"; s = open(p).read()
+s = re.sub(r'^env\.mode = "[^"]*"', 'env.mode = "production"', s, count=1, flags=re.M)
+open(p, "w").write(s)
+PY_MODE
+
 LOG=Photoshop/biscuit_design/evidence/page-sweep.log
 [ ${#SELECTED[@]} -eq ${#PAGES[@]} ] && printf 'page\tcolours\tframing\terrors\ttime\n' > "$LOG"
 
@@ -54,5 +63,12 @@ with open(log, "a") as fh:
 print(f"{pg:26s} {len(set(im.getdata())):>6} colours  framing={framing:8s} errors={errors}")
 PY
 done
+
+python3 - <<'PY_MODE'
+import re
+p = "Solar2D/main.lua"; s = open(p).read()
+s = re.sub(r'^env\.mode = "[^"]*"', 'env.mode = "development"', s, count=1, flags=re.M)
+open(p, "w").write(s)
+PY_MODE
 
 echo "log: $LOG"
