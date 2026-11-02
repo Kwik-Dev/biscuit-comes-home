@@ -76,6 +76,34 @@ container for exactly this reason; browsers and Solar2D read VP9 alpha correctly
 
 Never re-encode a keyed asset through `yuv420p`; that flattens alpha to black.
 
+#### Run 8, the chroma path end to end
+
+Reference frame = the approved keyed sprites (`Photoshop/biscuit/_sprites/*.png`)
+composited onto flat `#00B140` at authored fractional positions, then i2v. Identity
+is free — the plate already *is* the character the book ships.
+
+```
+frames/chroma_cover_pair.png   green plate from the sprites
+  → i2v, 4 steps, 35 s          out/chroma_cover_green.mp4      (border purity 1.00)
+  → probe                       9/9 samples ≥ 0.90 → ok
+  → key                          out/chroma_cover_alpha.webm    VP9+alpha, 85.9% transparent
+                                 out/chroma_cover_alpha.mov     ProRes 4444, 12-bit alpha
+  → verify                      alpha_range [0,255] on both
+```
+
+**ffmpeg cannot do this to an already-rendered clip.** `chromakey`/`colorkey`
+remove a flat colour that is already in the frame; the plate version of the cover
+has a painted meadow, and removing it is rotoscoping, not a filter. A flat field
+has to be there at render time — which is why the plate is built before the render,
+not after it.
+
+**Plate caveat.** A composite needs a character-free background, and only the
+layered pages have one (`p1`–`p3`; `page.model.md` → `Mode: layered`). The cover,
+`p4`–`p8` and `back` are single renders with the cast baked in, so
+`out/chroma_cover_composite_demo.mp4` shows the alpha working *and* a double image:
+proof of the key, not a shot. For a real composite, either render those pages
+layered first, or composite only over `p1`–`p3` plates / a new backdrop.
+
 ### Route B — don't key at all: animate the approved frame
 
 For a picture book there is almost never a reason to cut a character out of a
@@ -162,37 +190,76 @@ python3 Scripts/video_stories.py --check    # exit 1 if stale (step 9/9 of build
 
 ---
 
-## 4b. Measured on this box — MPS does not work for Wan 2.2 (2026-11-01)
+## 4b. Measured on this box — 5B is broken on MPS, 14B works (2026-11-01)
 
-Two real runs, both submitted through `requests/p2.json`'s body:
+Everything below was run for real through Guaardvark on an M5 Pro (16-core GPU,
+51 GB unified memory), ComfyUI 0.32.0, PyTorch 2.14.1, `pix_fmt yuv420p`.
 
-| run | canvas | frames | steps | sampling time | wall | result |
-|---|---|---|---|---|---|---|
-| `VideoBatch_…_045026_001` | 1280×720 | 97 (+RIFE → 193) | 30 | 79 m 38 s (159 s/step) | **83 m 25 s** | **black** (mean luminance 0.2/255) |
-| `VideoBatch_…_061424_002` | 512×288 | 25 | 20 | 26 s (1.3 s/step) | 1 m 00 s | **corrupted** (horizontal smear, not a puppy) |
+| # | model | canvas | frames | steps | sampling | wall | verdict |
+|---|---|---|---|---|---|---|---|
+| 1 | `wan22-5b` | 1280×720 | 97 (→193 RIFE) | 30 | 79 m 38 s (159 s/step) | **83 m 25 s** | **black**, mean 0.2/255 — `error_kind: blank_output` |
+| 2 | `wan22-5b` | 512×288 | 25 | 20 | 26 s (1.3 s/step) | 70 s | **noise** (horizontal smear) |
+| 3 | `wan22-5b` | 512×288 | 25 | 20 | 70 s | 70 s | **noise** — same graph, `VAEDecodeTiled` instead |
+| 4 | `wan22-5b` | 512×288 | 25 | 20 | 70 s | 70 s | **noise** — text-to-video, no image input |
+| 5 | `wan22-14b-i2v` | 512×288 | 25 | 10 | 5 m 29 s (33 s/step) | 11 m 22 s | **real frame** ✓ |
+| 6 | `wan22-14b-i2v` + Lightning | 512×288 | 25 | 4 (2+2) | **35 s** | **101 s** | real, but the burned-in title was re-synthesised ✗ |
+| 7 | `wan22-14b-i2v` + Lightning | 512×288 | 25 | 4 (2+2) | **35 s** | **98 s** | **real, clean** ✓ — `out/cover_512x288_25f_lightning.mp4` |
+| 8 | `wan22-14b-i2v` + Lightning, **chroma plate** | 512×288 | 25 | 4 (2+2) | **35 s** | **104 s** | **real, flat `#00B140`** ✓ — key purity **1.00**, 85.9% of the frame keys out (`out/chroma_cover_green.mp4` → `chroma_cover_alpha.{webm,mov}`) |
 
-Verdict: **Wan 2.2 TI2V-5B is not usable on this machine's MPS backend.** At
-1280×720 it produces NaN → black; at 512×288 it produces streaked garbage. Neither
-is a request-shaping problem, so no amount of prompt, step or canvas tuning fixes
-it — the numbers are recorded here so nobody repeats the 83-minute experiment.
+Evidence: `docs/evidence/mps_wan22_14b_probe.png` (the good one, shot 2 of clip 5)
+and `docs/evidence/mps_wan22_5b_broken.png` (what 5B produces).
 
-Two lessons that outlive the box:
+**Verdict: `wan22-5b` cannot be used on this machine.** Not black-only — noise,
+in every configuration tried: plain decode, tiled decode, i2v, and t2v with no
+image conditioning at all. Conditioning and sampler are both fine at that point,
+so it is the 5B fp16 UNET itself under MPS. No prompt, step or canvas tuning fixes
+it; the 83-minute run is recorded here so nobody repeats it.
 
-- **Cost is brutally superlinear.** 24× fewer tokens ran 115× faster (159 s/step →
-  1.3 s/step). At 1280×720×97 frames the working set exceeded what MPS could hold
-  once VAE weights were resident, which is where the NaNs come from.
-- **Guaardvark's blank-output validator is necessary but not sufficient.** Run 1
-  was caught (`error_kind: blank_output`); run 2 "passed" with a mean of 163/255
-  while being pure corruption. Always look at a frame.
+**`wan22-14b-i2v` does work**, and produces a frame that keeps the composition,
+the cast and the gouache look. That is the only local path — and with the 14B
+**Lightning** LoRAs installed (`wan22-i2v-lightx2v-high/-low`, 1.14 GB each from
+the registry, ~37 MB/s) it is 9.4× cheaper: 4 steps at CFG 1 instead of 10 at CFG 5
+and its doubled batch.
 
-Still works on MPS here: the **image** path (ZImage stills, ~72 s per 9-step
-1920×1280 render — that is how every page plate was made).
+Run 6 caught a real defect in the reference-frame builder: the cover's `title`
+layer was composited into the frame, so the model faithfully *re-synthesised*
+"Biscuit Comes Home" as lettering inside the art — exactly what a picture-book
+plate must not carry. `video_stories.py` now skips **any** layer with a `text:`
+key, not just `caption`/`caption_scrim`. Text belongs to a subtitle track that can
+be re-timed or translated; it must never enter a render.
 
-**Consequence for the ten clips:** locally this is ~14 h of GPU for ten blank
-videos. Render them on CUDA instead — the ten `requests/*.json` bodies are
-unchanged, only `master.model` (`wan22-5b` is the everyday default on a 16 GB
-NVIDIA card) and the canvas need revisiting there (a 4090-class card will take the
-real 1280×720 / 97 frames directly, so `--scale-to` on the frames is not needed).
+### What it costs (extrapolated, one measured anchor)
+
+A power-law fit over runs 1–2 gives **time ∝ tokens^1.51** (24.2× fewer tokens ran
+115× faster). Anchored on run 5, 14B at 10 steps:
+
+| canvas | frames | steps | s/step | min/clip | 10 clips |
+|---|---|---|---|---|---|
+| 512×288 | 25 | 4 | 8.8 | **1.6** | **16 min** ← measured (98–101 s wall) |
+| 512×288 | 81 | 4 | 48 | 3.2 | 32 min |
+| 512×288 | 81 | 10 | 194 | 32 | 5.4 h |
+| 832×480 | 81 | 4 | 233 | 15.5 | 2.6 h |
+| 832×480 | 81 | 10 | 869 | 145 | 24 h |
+| 960×544 | 81 | 10 | 1302 | 217 | 36 h |
+| 1280×704 | 81 | 10 | 2964 | 494 | 82 h |
+
+Add ~6 min per clip of model reload — ComfyUI runs with `--disable-smart-memory
+--cache-none`, so the 21 GB 14B UNET is re-read for every prompt.
+
+The fit reproduces run 5 exactly (5.5 min predicted, 5:29 measured), but the three
+larger rows are **extrapolations, not measurements**.
+
+**With Lightning, local is workable — at preview resolution.** 288p × 25 frames is
+**98 s** per clip (≈16 min for all ten), and 288p × 81 frames (5.06 s, the full
+beat length) is ~3.2 min/clip (~32 min). At 480p it is still 15.5 min/clip
+(2.6 h), and at delivery resolution it is a day or more. So: local renders the
+animatic, CUDA renders the master.
+
+The 8.8 s/step anchor is measured; the rows above it are the same power-law
+extrapolation and are not.
+
+For reference, the image path on MPS is healthy: ZImage renders a 1920×1280 page
+plate in ~72 s. It is video specifically that does not scale here.
 
 ## 5. Runbook
 
@@ -221,6 +288,140 @@ box unchanged (RunPod), and only `master.model` needs revisiting.
 GPU is exclusive: video evicts the chat model while it renders.
 
 ---
+
+## 5b. Playing it in Solar2D: `plugin.movie` + Ogg Theora
+
+The plugin the book's app should use for video-as-a-display-object is
+[`ANSH3LL/plugin_movie`](https://github.com/ANSH3LL/plugin_movie). It decodes
+Ogg Theora into a `CoronaExternalTexture`, so a clip can fill an `ImageRect` /
+`Shape` and be moved, masked, tinted and layered like any other object — instead
+of the native full-screen player. macOS/iOS builds are credited to @kwiksher;
+the repo ships `win32/` (VS2022) and `android/` only, so macOS has to be built.
+
+### What the decoder dictates (not a style choice)
+
+| constraint | source |
+|---|---|
+| Theora in Ogg, **`yuv420p` only** | theoraplay maps only `TH_PF_420` — README caveat |
+| **no alpha channel** | Theora has no alpha plane |
+| **≤ 2 audio channels** | the plugin mixes into one Solar2D audio channel |
+| video fps well below `config.lua`'s `fps` | playback advances one frame per `enterFrame` |
+| even dimensions | 4:2:0 chroma; odd sizes fail or mis-decode |
+
+`Scripts/to_ogv.py` encodes with the plugin author's own recipe and then *checks
+the file against every row above* before it will call the encode good:
+
+```bash
+python3 Scripts/to_ogv.py encode out/chroma_cover_green.mp4 -o out/chroma_cover_green.ogv
+python3 Scripts/to_ogv.py verify out/chroma_cover_green.ogv
+python3 Scripts/to_ogv.py encode clip.mp4 --install     # + Solar2D/App/biscuit/assets/videos/
+python3 Scripts/to_ogv.py all                           # every out/*.mp4
+```
+
+**ffmpeg gotcha, measured here.** The stock Homebrew `ffmpeg` 9.0.2 has the
+Theora *decoder* and **no Theora encoder** (`-h encoder=theora` → "no encoders for
+it are available"); `libtheora` isn't even installed. `ffmpeg-full` in
+`/opt/homebrew/Cellar/ffmpeg-full/*/bin/` has `libtheora` + `libvorbis` and is what
+the script auto-selects (`$FFMPEG_THEORA` overrides). Encoding with the stock
+binary is the reason "my .ogv won't load" happens.
+
+Recipe, from the plugin's README and unchanged:
+
+```
+ffmpeg -i in.mp4 -c:v libtheora -q:v 7 -c:a libvorbis -q:a 5 -pix_fmt yuv420p out.ogv
+```
+
+**Verified result** — `out/chroma_cover_green.ogv`: theora / yuv420p / 512×288 /
+16 fps / 1.56 s / no audio, frame decoded with std 74.3 (not blank).
+
+**Theora keeps the key flat.** Measured with `Scripts/chroma_key.py probe` on the
+`.ogv` — 9/9 samples at **key purity 1.00**, tolerance 61.9. So the chroma clip
+survives the 4:2:0 round trip intact and can be keyed at runtime.
+
+### Transparency in the engine, not in the file
+
+Since Theora has no alpha, a "transparent video" is: **green clip → runtime key**.
+
+1. `Scripts/video_stories.py --frames` builds `frames/chroma_<shot>.png` on `#00B140`
+2. render it (run 8 above), encode the **green** clip to `.ogv`
+3. in Solar2D key it on the `ImageRect` holding the MovieTexture — the runtime
+   ships `kernel_filter_chromaKey_gl` (effect id `filter.chromaKey`; Kwiksher's
+   filter reference lists it as `filter.chroma-key`), so no custom shader is
+   needed to start
+
+Do **not** key to `.webm` for Solar2D — VP9+alpha plays in a browser, not in this
+plugin. `chroma_key.py` also writes `.mov`/`.webm`; those are for Premiere/Nuke/web,
+not for the app.
+
+### The video book — `Solar2D/App/biscuit-video/` (a Kwik book)
+
+Not a standalone Solar2D app: no `config.lua`, no `main.lua`, no `build.settings`
+of its own. Those belong to the enclosing project at `Solar2D/`. This is a **Kwik
+book**, in the same shape as `App/biscuit` and `App/biscuit_design`:
+
+```
+Solar2D/App/biscuit-video/
+  index.lua                              scene order (cover, p1…p8, back)
+  cover.lua … back.lua                   one scene model per page turn
+  components/<page>/layers/<page>_video.lua       base layer: geometry, z-order
+  components/<page>/layers/<page>_video_ogv.lua   class instance: what to play
+  assets/images/<page>/<page>_video.png           poster / fallback
+  assets/videos/<page>.ogv                        the clip
+  assets/audios/narration_<page>.wav              narration
+```
+
+Run it by pointing the project at the book (in `env.lua`, next to
+`env.book = "biscuit_design"`), then launch `Solar2D`. All of it is generated:
+
+```
+Scripts/video_stories.py --app
+```
+
+`--check` compares **every** generated `.lua` byte-for-byte (step 9/9 of
+`build_book.sh`), so the book cannot drift from the video plan.
+
+### The class: `Solar2D/custom/components/ogv.lua`
+
+A Kwik custom component, attached to a layer exactly like `text` or `button`:
+
+```lua
+layers = { { cover_video = { class = { "ogv" } } } },
+```
+
+and the per-layer instance file supplies the properties:
+
+```lua
+M.class = "ogv"
+M.properties = {
+  name = "cover_video", video = "assets/videos/cover.ogv",
+  still = "assets/images/cover/cover_video.png",
+  autoplay = true, loop = false, channel = 3, volume = 1,
+  narration = "assets/audios/narration_cover.wav",
+}
+return require("custom.components.ogv").set(M)
+```
+
+What it does, and why each part exists:
+
+| | |
+|---|---|
+| texture swap, not layout | it reads the display object the **base layer** already built (`UI.sceneGroup[name]`) and puts the MovieRect at the same x/y/w/h — layout stays owned by the PSD pipeline, never duplicated in Lua |
+| `plugin.movie` optional | `pcall(require, "plugin.movie")` at load; no plugin → the layer keeps its still and prints why, once |
+| buffering | `play()` deferred 500 ms (the plugin README asks for ~0.5 s) |
+| `loop`/`autoplay` | on the `stopped` event, replays when `loop` is set |
+| teardown | `stop()` + `removeSelf()` in `destroy` — a MovieRect holds its decoder and frame buffers, so skipping this leaks once per page turn |
+| narration | played from `properties.narration` (the clips are silent by design, so the track can be re-recorded) |
+| chroma | `chromaEffect` (e.g. `"filter.chromaKey"`) is applied under `pcall`; the key colour is bound per that filter's own uniforms, which is why it is not hard-coded here |
+
+**Theora has no alpha**, so a "transparent video" in Solar2D is a green clip plus
+a runtime key — `chromaEffect` on the class. Do not hand it the `.webm` from
+`chroma_key.py`; VP9+alpha plays in a browser, not in this plugin.
+
+**Plugin availability is the one thing this machine cannot prove.** The repo ships
+`win32/` (VS2022) and `android/`; there is no macOS binary here, and its
+`Corona Simulator.app` has no readable plugin resources to test against. So the
+class degrades to stills with a printed reason rather than erroring. Build the
+macOS target from the plugin's sources before claiming the video path works there.
 
 ## 6. Failure modes, and the gate that catches each
 

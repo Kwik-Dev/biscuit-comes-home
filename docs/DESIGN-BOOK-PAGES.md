@@ -177,15 +177,17 @@ $K layer set kicker --class text --pages $P fontSize=18  alignment=center
 $K layer set title  --class text --pages $P fontSize=48  alignment=center
 $K layer set body   --class text --pages $P fontSize=22  alignment=center
 $K layer set home   --class button --pages $P actions.onTap=go_home
-$K command add go_home --pages $P --actions '[{"command":"page.gotoPage","params":{"pageName":"thumbnailNavigation","effect":"fade"}}]'
+$K command add go_home --pages $P --actions '[{"command":"page.gotoPage","params":{"pageName":"thumbnailNavigation_grid","effect":"fade"}}]'
 ```
 
 (`--class` must be on `layer add`: `layer set --class` only edits an existing class file and refuses
 with "no class file … add the class first" when it is absent — `lib/layer_ops.lua:1290-1293`.)
 
-> **`home` target.** `go_home` points at whichever nav page wins O1. The pair is reviewed at G0 and
-> the loser is one command away, applied to every page at once:
-> `kwik command set go_home --pages <all> --actions '[{"command":"page.gotoPage","params":{"pageName":"thumbnailNavigation_grid"}}]'`
+> **`home` target.** `go_home` points at whichever nav page wins O1. **O1 = B is applied**: the build's
+> two `goto_page … go_home` lines target `thumbnailNavigation_grid`, so all 15 `go_home` commands (and
+> their models) do. Reversing it is the same one-liner with `thumbnailNavigation`:
+> `kwik command set go_home --pages <all> --actions '[{"command":"page.gotoPage","params":{"pageName":"thumbnailNavigation"}}]'`,
+> followed by changing the two build lines so a rebuild keeps it.
 
 ---
 

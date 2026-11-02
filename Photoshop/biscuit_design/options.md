@@ -27,7 +27,7 @@ comparison is on the pixels, not on the defects:
 | | `thumbnailNavigation` (A) | `thumbnailNavigation_grid` (B) |
 |---|---|---|
 | content | kNavi component, full-screen slide-in strip | 15 image layers + 15 transparent hit targets + 15 labels |
-| strip shape | horizontal, `thumbnailWidth 176` → 44x66 before scaling | 5 columns x 3 rows, 256x171 cells (3:2) |
+| strip shape | horizontal, `thumbnailWidth/Height 352/232` → **88x58** cells (3:2, unscaled) | 5 columns x 3 rows, 256x150 cells on a 245 design row pitch |
 | on the page | the scrollview is `safeActualContentWidth` (960) wide: cells are **88x58** (3:2, correct aspect) and the strip scrolls; it is not confined to the plate | every cell 64x43 content px |
 | all 15 visible | scrolls; names inside a 88-wide cell are ~3 px tall, so the strip identifies pages by their layout, not by their names | yes, with captions |
 | taps | `kNavi` tap → `composer.gotoScene` + an `ERROR showView` line (known noise) | 15 `page.gotoPage` commands, one per cell |

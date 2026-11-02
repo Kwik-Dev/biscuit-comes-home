@@ -51,11 +51,6 @@ function M.create(UI)
     local strip = nav.group
     local page_left   = display.contentCenterX - PAGE_W / 2
     local page_bottom = display.contentCenterY + PAGE_H / 2
-    -- The scrollview is always `display.safeActualContentWidth` wide (960 here), so at 1:1 the
-    -- strip runs past the page plate and its right-hand thumbnails sit outside the card. Uniform
-    -- 0.5 halves the whole strip to exactly the page width: all 15 thumbnails are visible at
-    -- 22x33, which is small — that is the honest cost of a strip navigator on a 480x320 page and
-    -- the reason O1-B (the baked grid) is the shipping option.
     -- 1:1 with 88x58 cells (thumbnailWidth/Height 352/232 above): 3:2 aspect, so the page captures are
     -- not squashed. The scrollview is safeActualContentWidth wide, so the strip is NOT confined to the
     -- plate and scrolls; the baked grid (O1-B) is the shipped door and shows all 15 with captions.
