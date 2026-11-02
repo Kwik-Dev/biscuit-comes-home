@@ -1,0 +1,253 @@
+# Handoff — finish the video book
+
+**Goal:** render the nine remaining pages and get them playing in the
+`biscuit-video` Kwik book, at the same quality as the cover.
+
+**State when this was written:** one clip is finished and playing end-to-end
+(`biscuit-comes-home`). Nine pages have their scene, layers, background plate and
+poster generated, and show their art as a still. Nothing is committed — the tree
+is `feat/panel-thumbnails`, and commits go through `but` (see AGENTS.md).
+
+---
+
+## 1. The one command that does a page
+
+```bash
+cd ~/workspace/kwik/biscuit-comes-home
+Scripts/render_local.py --list                      # what's done / pending
+Scripts/render_local.py --page bath-time            # render + encode one page
+Scripts/render_local.py --all-pending                # the other nine
+python3 Scripts/video_stories.py --app                # regenerate the book
+```
+
+`render_local.py` queues the job, waits, copies the take into
+`out/<slug>/raw/<stamp>.mp4`, promotes it to `out/<slug>/clip.mp4`, writes
+`meta.json`, then encodes `clip.ogv`.
+
+**Order matters and the tooling enforces it.** `video_stories.py --app` refuses
+to run when `clip.ogv` is older than `clip.mp4`. Do not skip the encode step; that
+exact mistake shipped a stale clip twice during the last session.
+
+Then relaunch the Simulator (§5) and look at the page.
+
+---
+
+## 2. Render profile that works on this machine
+
+`scripts/video_stories.py` emits request bodies for **delivery** (wan22-5b,
+1280×720, 97 frames, 30 steps). Those are wrong here. `render_local.py` overrides
+them with the measured-good MPS profile:
+
+| | |
+|---|---|
+| model | `wan22-14b-i2v` (**not** `wan22-5b`) |
+| canvas | 512 × 288 (16:9) |
+| frames | 25 @ 16 fps = 1.56 s |
+| steps | 4, `speed_profile: lightx2v-4` |
+| time | ~100 s per clip (35 s sampling + model reload) |
+
+**Why not wan22-5b:** on this box it produces black frames at 1280×720 and noise
+at 512×288 — plain decode, tiled decode, i2v and t2v all fail. Evidence and
+numbers: `docs/VIDEO-PRODUCTION.md` §4b. The 14B i2v works and is what every
+successful clip so far used. Its Lightning LoRAs (`wan22-i2v-lightx2v-high/-low`)
+are installed.
+
+If you want longer clips, 81 frames is the 14B ceiling (5.06 s at 16 fps ≈ 3.2 min
+per clip). 25 frames is deliberate: it is the cheap iteration size.
+
+---
+
+## 3. Folder contract
+
+```
+out/<slug>/
+  raw/<stamp>.mp4        every take, verbatim, never overwritten
+  clip.mp4               the chosen take  (render_local.py promotes it)
+  clip.ogv               what the book plays
+  alpha/clip.{webm,mov}  keyed deliverables, only for chroma takes
+  meta.json              batch id, model, steps, canvas, frames, keyed colour
+
+Solar2D/App/biscuit-video/          (all generated; never hand-edit)
+  <slug>.lua                        one scene per page turn
+  components/<slug>/layers/<slug>_bg.lua, <slug>_video.lua, <slug>_video_ogv.lua
+  assets/images/<slug>/<slug>_bg@4x.png       1920×1280 plate (+@2x,+1x)
+  assets/images/<slug>/<slug>_video.png       960×540 poster (RGBA if keyed)
+  assets/videos/<slug>.ogv
+  index.lua                         reading order
+```
+
+Page **ids stay `p1`…`p8`/`back`** in `book.fountain` — they are load-bearing for
+the *other* pipeline (`Photoshop/biscuit/p1/`, PSD YAMLs, md5 provenance,
+`build_book.sh`). The slug is added beside the id in `Scripts/book.video.yaml`:
+
+```yaml
+  - id: p2
+    name: biscuit-bounds-out
+```
+
+| id | slug |
+|---|---|
+| cover | `biscuit-comes-home` |
+| p1 | `ellie-picks-wildflowers` |
+| p2 | `biscuit-bounds-out` |
+| p3 | `dad-in-the-doorway` |
+| p4 | `chalk-path-chase` |
+| p5 | `muddy-little-stranger` |
+| p6 | `bath-time` |
+| p7 | `bread-and-honey` |
+| p8 | `asleep-at-the-foot` |
+| back | `the-empty-path` |
+
+---
+
+## 4. Keying: only where it earns its keep
+
+Default is a **plate-based take** (image-to-video from the page's own frame): the
+art is inside the clip, nothing needs keying, and the poster matches.
+
+A **chroma take** (`--chroma`) is only needed when the cast must composite over a
+plate that moves separately. Then:
+
+1. add the page to `keyed_clips:` in `book.video.yaml` →
+   ```yaml
+   keyed_clips:
+     biscuit-comes-home: "#00B140"
+     ellie-picks-wildflowers: "#00B140"     # example
+   ```
+2. `video_stories.py --app` reads that to emit `chromaEffect`/`chromaColor`/
+   `chromaTolerance` on the class instance **and** to key the poster from the
+   clip's own first frame.
+
+Note the built-in `filter.chromaKey` is useless here: it exposes no `vertexData`
+and uniforms are "forthcoming" in Solar2D, so it keys whole frames out with its
+own defaults. `custom/components/ogv.lua` therefore defines its own
+`filter.custom.ogvChromaKey` kernel (4 scalars through `CoronaVertexUserData`,
+soft edge, despill). Do not swap it back.
+
+Pages `p1`–`p3` are the only ones with a **character-free plate**
+(`Mode: layered` in `page.model.md`); `cover`, `p4`–`p8`, `back` are single
+renders, so their backdrop is their own art (or cream paper when the page has a
+clip and no plate).
+
+---
+
+## 5. Verifying without screen recording
+
+Screen capture is blocked on this machine (`screencapture` → "could not create
+image from display"), so verify with `display.save`, which writes a PNG the agent
+can read:
+
+- temporarily add to the generated class instance:
+  ```lua
+  debug    = true,
+  capture  = "check.png",
+  ```
+  (`--app` drops both; they are debug-only properties)
+- launch: `/Applications/Corona/Corona Simulator.app/Contents/MacOS/Corona Simulator "$PWD/Solar2D"`
+- the PNG lands in
+  `~/Library/Application Support/Corona Simulator/Solar2D-25A024ACB0E7C931BC3D57FD948681E7/Documents/`
+- `custom/components/ogv.lua` also appends to `/tmp/ogv.log` when `debug = true`.
+
+**Console output has no log file.** The only way to see Lua errors is to hook
+them yourself; this is what found every real bug last session:
+
+```lua
+Runtime:addEventListener("unhandledError", function(e)
+  local f = io.open("/tmp/kwik_probe.log", "a")
+  if f then f:write(tostring(e.errorMessage or e) .. "\n") f:close() end
+end)
+```
+
+Put it at the top of `Solar2D/main.lua`, run, read `/tmp/kwik_probe.log`, then
+remove it.
+
+Run mode: `env.mode = "development"` shows the Kwik editor UI + the page (what
+you want to look at); `"production"` is page-only. `env.book = "biscuit-video"`,
+`env.page = "<slug>"` in `Solar2D/main.lua`.
+
+---
+
+## 6. plugin.movie facts that cost hours — do not re-derive
+
+| fact | consequence |
+|---|---|
+| writes `yuv420p` H.264 only, **no alpha** | transparency = chroma take + runtime key |
+| wants a **resource-relative** filename | passing an absolute path fails with `attempt to index a nil value` |
+| `stop()` **rewinds in place** (after the fix) | `stop()` + `play()` is a rewind; no duplicate file, no teardown. On the *marketplace* build `stop()` still frees the decoder and `play()` afterwards crashes — check which dylib is installed (below) |
+| `currentTime` **is** media time (sum of the `update()` deltas) | it only looks like a wall clock if `update()` is driven from two places at once — watch for that when using `newMovieRect`, which installs its own updater |
+| `update()` decodes **one frame per call** | pace it to `1000/fps` or the clip runs ~4× fast |
+| `newMovieRect()` returned an inert object (nil `.texture`, no parent) inside a Kwik layer | observed while the plugin wasn't actually loaded; the class still uses the DIY path (`newMovieTexture()` + its own `display.newImageRect`) because that is what is proven to work |
+| a flat dylib in the Simulator's `Plugins/` is enough | `require("plugin.movie")` works without declaring it. Declaring it makes the Simulator install the marketplace build *over* your local one |
+
+The class also keeps `trace()` **above** `buildControls()` — it was a nil global
+inside the tap listener, which silently broke every button.
+
+**Which plugin binary the book uses.** `Solar2D/build.settings` intentionally
+does *not* declare `plugin.movie` right now. Declaring it makes the Simulator
+install the marketplace build (2022) over the local one, and that build still has
+the old `stop()`-frees-the-decoder bug — the rewind buttons would crash again. A
+flat `~/Library/Application Support/Corona/Simulator/Plugins/plugin_movie.dylib`
+is found without the declaration.
+
+Install the fixed build with:
+
+```bash
+cd ~/GitHub/plugin_movie && git switch feature/macos-ios && ./mac/build.sh "$PWD/build-out"
+cp build-out/plugin_movie.dylib "$HOME/Library/Application Support/Corona/Simulator/Plugins/"
+```
+
+Re-enable the declaration (and publish the fixed plugin) before shipping.
+
+---
+
+## 7. Gates before you call it done
+
+```bash
+python3 Scripts/video_stories.py --check     # generated tree matches the sources
+Scripts/build_book.sh --check                # whole page pipeline still green
+Scripts/render_local.py --list               # 10/10 done
+```
+
+Then look at the book: all ten pages should play, the transport bar should react
+(restart, pause, stop, rewind), and no page should show green.
+
+Before blaming the class for anything, confirm which plugin binary is in play —
+the marketplace build behaves differently:
+
+```bash
+stat -f '%z %Sm' "$HOME/Library/Application Support/Corona/Simulator/Plugins/plugin_movie.dylib"
+#   822,432 bytes  = the fixed local build (§6)
+#   901,136 bytes  = the 2022 marketplace build (crashes on rewind)
+```
+
+## 8. Known gaps, in the order I would take them
+
+1. **Nine renders.** ~100 s each ⇒ ~15 min, plus encoding (~2 s each).
+2. **`to_ogv.py` still keys off flat `out/*.mp4`** for its `all` subcommand;
+   `render_local.py` calls it per page so this doesn't block, but tidying `all`
+   is a 5-line change.
+3. **The cover clip is 512×288 shown at 480×270** — downscaled, so it's soft.
+   A 960×544 render (~4× the sampling time) is the fix if it matters.
+4. **This repo is uncommitted.** `Scripts/{book.video.yaml,to_ogv.py,
+   video_stories.py,render_local.py}`, `Solar2D/custom/components/ogv.lua`,
+   `Solar2D/App/biscuit-video/**`, `Solar2D/main.lua`, `Solar2D/build.settings`,
+   `docs/VIDEO-*.md` are new or modified; commits go through `but`.
+   The plugin fix **is** committed and pushed, on `feature/macos-ios` of
+   `~/GitHub/plugin_movie` (`1b506d1`), with `main` merged locally but unpushed
+   (direct push to `main` is blocked in this harness).
+5. **Upstream plugin issues worth filing**: no `seek()` (only a full rewind), and
+   `newMovieTexture()` returning nil for a path already opened. The `stop()` /
+   replay bug is fixed locally — see §6 and the `feature/macos-ios` branch of
+   `~/GitHub/plugin_movie` (commit "stop() rewinds in place").
+
+## 9. Where the reasoning lives
+
+- `docs/VIDEO-PRODUCTION.md` — why there is no alpha, the chroma contract, the
+  measured render numbers (§4b), the Solar2D/plugin.movie integration (§5b).
+- `Scripts/book.video.yaml` — the ten beats, camera moves, chroma config,
+  `keyed_clips`, model/canvas defaults.
+- `Solar2D/custom/components/ogv.lua` — the class: path resolution, chroma
+  kernel, paced decoder, transport bar, teardown.
+- `~/GitHub/plugin_movie` (`feature/macos-ios`) — the plugin itself. The `stop()`
+  rewinds fix is `1b506d1`; build with `./mac/build.sh`, which also copies the
+  dylib into the Simulator's `Plugins/`.

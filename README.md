@@ -46,6 +46,45 @@ Art generation needs a running Guaardvark (`http://127.0.0.1:5055`) with the Cas
 sheets are all derived — `Scripts/build_book.sh` regenerates them. The journey videos and
 PDFs live on disk only.
 
+## Video track
+
+The same Fountain also drives a ten-clip animated adaptation — no separate story
+source, no re-rendered art:
+
+```
+Scripts/book.fountain                       story, captions, cast  (authored)
+Scripts/book.video.yaml                     beat, motion, camera   (authored)
+  → Photoshop/biscuit/video/stories.yaml     the ten stories, prompts resolved
+  → Photoshop/biscuit/video/requests/*.json  ready-to-POST i2v bodies
+  → Photoshop/biscuit/video/frames/*.png     1280x720 i2v reference frames
+```
+
+```bash
+python3 Scripts/video_stories.py --frames   # rebuild stories, requests, frames
+python3 Scripts/video_stories.py --check    # gate (also step 9 of build_book.sh)
+```
+
+For the app, clips are re-encoded to Ogg Theora for `plugin.movie` (video as a
+Solar2D display object): `Scripts/to_ogv.py encode out/clip.mp4 --install`. Theora
+has no alpha, so transparency is the green clip + a runtime
+`filter.chromaKey` — see [`docs/VIDEO-PRODUCTION.md`](docs/VIDEO-PRODUCTION.md) §5b.
+
+The player is a **Kwik book** — `Solar2D/App/biscuit-video/`, the ten pages as page
+turns, driven by the `ogv` custom class
+(`Solar2D/custom/components/ogv.lua`) that plays a clip as a display object via
+`plugin.movie`. No standalone `config.lua`/`main.lua`: it hangs off the enclosing
+`Solar2D` project like `App/biscuit` does.
+
+```bash
+python3 Scripts/video_stories.py --app    # book scenes + components + assets
+```
+
+Guaardvark cannot write a transparent video (H.264/H.265 `yuv420p` only), so
+characters that must move independently of the plate are rendered on a flat
+`#00B140` field and keyed by `Scripts/chroma_key.py` (`probe` → `key` → `verify`).
+The default ten clips avoid keying entirely by animating the approved page frame.
+Full spec, constraints and failure modes: [`docs/VIDEO-PRODUCTION.md`](docs/VIDEO-PRODUCTION.md).
+
 ## Docs
 
 - [`docs/PAGE-GENERATION-PROCESS.md`](docs/PAGE-GENERATION-PROCESS.md) — the general procedure,
@@ -55,6 +94,8 @@ PDFs live on disk only.
 - [`docs/journey-rebuild.html`](docs/journey-rebuild.html) — what it took, hour by hour
   (Japanese: `journey-rebuild_jp.html`).
 - [`docs/journey-report.html`](docs/journey-report.html) — the preceding book build, for context.
+- [`docs/VIDEO-HANDOFF.md`](docs/VIDEO-HANDOFF.md) — **current**: what is left to
+  render for the video book, and every plugin/Simulator gotcha needed to do it.
 - `docs/evidence/verification.md` — the completion evidence.
 - [`docs/KWIK-CLI-EXAMPLES.md`](docs/KWIK-CLI-EXAMPLES.md) and [`docs/GUAARDVARK-CLI-EXAMPLES.md`](docs/GUAARDVARK-CLI-EXAMPLES.md) — real command/output pairs from the sessions that built this: what to type, and what it actually printed.
 
