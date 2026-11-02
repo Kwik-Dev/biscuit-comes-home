@@ -1,0 +1,22 @@
+{
+  "page": "cover",
+  "name": "biscuit-comes-home",
+  "chosen": {
+    "raw": "raw/2026-11-02_chroma.mp4",
+    "note": "green-screen take"
+  },
+  "takes": [
+    "raw/2026-11-02_chroma.mp4",
+    "raw/2026-11-02_plate.mp4"
+  ],
+  "model": "wan22-14b-i2v",
+  "steps": 4,
+  "canvas": [
+    512,
+    288
+  ],
+  "frames": 25,
+  "fps": 16,
+  "keyed": "#00B140",
+  "encoded_at": "2026-11-02T19:37:58"
+}

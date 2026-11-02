@@ -1,0 +1,21 @@
+{
+  "page": "p3",
+  "name": "dad-in-the-doorway",
+  "chosen": "raw/2026-11-02_201658.mp4",
+  "takes": [
+    "raw/2026-11-02_201658.mp4"
+  ],
+  "batch_id": "VideoBatch_11-02-2026_061517_010",
+  "render": {
+    "model": "wan22-14b-i2v",
+    "width": 512,
+    "height": 288,
+    "fps": 16,
+    "duration_frames": 25,
+    "num_inference_steps": 4,
+    "speed_profile": "lightx2v-4"
+  },
+  "keyed": null,
+  "rendered_at": "2026-11-02T20:16:58",
+  "seconds": 100.5
+}
