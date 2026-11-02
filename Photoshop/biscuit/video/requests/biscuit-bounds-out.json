@@ -1,0 +1,32 @@
+{
+  "story": "p2",
+  "endpoint": "POST /api/batch-video/generate/image",
+  "body": {
+    "image_paths": [
+      "/Users/ymmtny/workspace/kwik/biscuit-comes-home/Photoshop/biscuit/video/frames/biscuit-bounds-out.png"
+    ],
+    "prompt": "Hand-painted children's picture-book illustration in gouache and coloured pencil on textured paper: muted earthy palette of mustard, terracotta, sage and cream, simple flat shapes with visible brush edges, gentle paper grain, warm afternoon light. No 3D render, no photorealism, no glossy mascot look, no text, no lettering, no watermarks.\n\nAnimate the supplied illustration of this scene:\nEllie stands before the farmhouse, smiling with surprise; Biscuit bounds toward her through the grass, ears flying, tail wagging.\n\nMotion: the grass rustles and parts, then Biscuit bounds out of it straight toward Ellie \u2014 three or four bounding strides, ears flying, tail wagging hard; Ellie lifts her head and her smile widens. Motion is fast and joyful, the camera stays still so the speed reads.\n\nCamera: locked off, a hair of handheld settle, no pan\n\nKeep the reference frame exactly: same characters, same faces, same palette, same brushwork, same layout. Nothing enters or leaves the frame that the motion does not describe. No text, no lettering, no new objects. 4 s at 24 fps, seamless loop-safe start and end.",
+    "model": "wan22-5b",
+    "width": 1280,
+    "height": 720,
+    "fps": 24,
+    "duration_frames": 97,
+    "num_inference_steps": 30,
+    "interpolation_multiplier": 2,
+    "prompt_style": "hand_drawn",
+    "enhance_prompt": false,
+    "negative_prompt": "text, lettering, subtitles, watermark, signature, logo, frame border, blur, low resolution, jpeg artifacts, extra limbs, extra fingers, duplicate character, second puppy, style drift, photorealistic, 3D render, glossy mascot look, face morphing, melting features, flicker, camera shake, colour shift",
+    "seed": 960940644,
+    "metadata": {
+      "upscale": false,
+      "high_consistency": true
+    }
+  },
+  "expect": {
+    "frames": 97,
+    "seconds": 4.042,
+    "assembly_start_s": 10.084,
+    "assembly_end_s": 14.126,
+    "master": "1920x1080"
+  }
+}

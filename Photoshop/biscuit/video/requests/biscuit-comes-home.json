@@ -1,0 +1,32 @@
+{
+  "story": "cover",
+  "endpoint": "POST /api/batch-video/generate/image",
+  "body": {
+    "image_paths": [
+      "/Users/ymmtny/workspace/kwik/biscuit-comes-home/Photoshop/biscuit/video/frames/biscuit-comes-home.png"
+    ],
+    "prompt": "Hand-painted children's picture-book illustration in gouache and coloured pencil on textured paper: muted earthy palette of mustard, terracotta, sage and cream, simple flat shapes with visible brush edges, gentle paper grain, warm afternoon light. No 3D render, no photorealism, no glossy mascot look, no text, no lettering, no watermarks.\n\nAnimate the supplied illustration of this scene:\nEllie kneels in the wildflower meadow with Biscuit in her arms, both laughing; the farmhouse behind them, warm afternoon light, empty sky in the upper third for the title lockup. No lettering in the art.\n\nMotion: a warm afternoon breeze lifts Ellie's curls and the mustard ribbon and moves the wildflowers behind her; she laughs and tightens her arms around Biscuit; Biscuit's ears and feathery tail flick, his bandana lifts, and one paw stretches toward the camera. Light stays soft and constant, no clouds move.\n\nCamera: very slow push in from the wide, ending on the two faces\n\nKeep the reference frame exactly: same characters, same faces, same palette, same brushwork, same layout. Nothing enters or leaves the frame that the motion does not describe. No text, no lettering, no new objects. 5 s at 24 fps, seamless loop-safe start and end.",
+    "model": "wan22-5b",
+    "width": 1280,
+    "height": 720,
+    "fps": 24,
+    "duration_frames": 121,
+    "num_inference_steps": 30,
+    "interpolation_multiplier": 2,
+    "prompt_style": "hand_drawn",
+    "enhance_prompt": false,
+    "negative_prompt": "text, lettering, subtitles, watermark, signature, logo, frame border, blur, low resolution, jpeg artifacts, extra limbs, extra fingers, duplicate character, second puppy, style drift, photorealistic, 3D render, glossy mascot look, face morphing, melting features, flicker, camera shake, colour shift",
+    "seed": 1067713960,
+    "metadata": {
+      "upscale": false,
+      "high_consistency": true
+    }
+  },
+  "expect": {
+    "frames": 121,
+    "seconds": 5.042,
+    "assembly_start_s": 0.0,
+    "assembly_end_s": 5.042,
+    "master": "1920x1080"
+  }
+}

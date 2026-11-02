@@ -1,0 +1,32 @@
+{
+  "story": "p6",
+  "endpoint": "POST /api/batch-video/generate/image",
+  "body": {
+    "image_paths": [
+      "/Users/ymmtny/workspace/kwik/biscuit-comes-home/Photoshop/biscuit/video/frames/bath-time.png"
+    ],
+    "prompt": "Hand-painted children's picture-book illustration in gouache and coloured pencil on textured paper: muted earthy palette of mustard, terracotta, sage and cream, simple flat shapes with visible brush edges, gentle paper grain, warm afternoon light. No 3D render, no photorealism, no glossy mascot look, no text, no lettering, no watermarks.\n\nAnimate the supplied illustration of this scene:\nEllie washes Biscuit in the deep stone sink, sleeves rolled up, suds on her nose; Biscuit, half-soaked and scandalised, mid-shake; water flying, Dad's hands holding a towel at the edge of frame.\n\nMotion: Biscuit, half-soaked and scandalised, shakes hard once; a sheet of suds and water flies across the frame, splashing Ellie's nose and the stone floor; Ellie laughs until she has to hold her sides; Dad's hands hold a towel just inside the frame edge. Fast, messy, single continuous action.\n\nCamera: handheld, comedic, close \u2014 water is the subject\n\nKeep the reference frame exactly: same characters, same faces, same palette, same brushwork, same layout. Nothing enters or leaves the frame that the motion does not describe. No text, no lettering, no new objects. 5 s at 24 fps, seamless loop-safe start and end.",
+    "model": "wan22-5b",
+    "width": 1280,
+    "height": 720,
+    "fps": 24,
+    "duration_frames": 121,
+    "num_inference_steps": 30,
+    "interpolation_multiplier": 2,
+    "prompt_style": "hand_drawn",
+    "enhance_prompt": false,
+    "negative_prompt": "text, lettering, subtitles, watermark, signature, logo, frame border, blur, low resolution, jpeg artifacts, extra limbs, extra fingers, duplicate character, second puppy, style drift, photorealistic, 3D render, glossy mascot look, face morphing, melting features, flicker, camera shake, colour shift",
+    "seed": 2097707566,
+    "metadata": {
+      "upscale": false,
+      "high_consistency": true
+    }
+  },
+  "expect": {
+    "frames": 121,
+    "seconds": 5.042,
+    "assembly_start_s": 29.252,
+    "assembly_end_s": 34.294,
+    "master": "1920x1080"
+  }
+}

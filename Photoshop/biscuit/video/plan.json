@@ -1,0 +1,106 @@
+{
+  "master": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 48,
+    "duration_s": 48.42,
+    "model": "wan22-5b",
+    "render_canvas": [
+      1280,
+      720
+    ],
+    "render_fps": 24,
+    "interpolation_multiplier": 2,
+    "upscale": "lanczos",
+    "negative_prompt": "text, lettering, subtitles, watermark, signature, logo, frame border, blur, low resolution, jpeg artifacts, extra limbs, extra fingers, duplicate character, second puppy, style drift, photorealistic, 3D render, glossy mascot look, face morphing, melting features, flicker, camera shake, colour shift",
+    "has_alpha": false,
+    "alpha_note": "Guaardvark writes H.264/H.265 yuv420p only; see docs/VIDEO-PRODUCTION.md"
+  },
+  "run_order": [
+    {
+      "index": 1,
+      "id": "biscuit-comes-home",
+      "page": "cover",
+      "start_s": 0.0,
+      "duration_s": 5.042,
+      "request": "requests/biscuit-comes-home.json"
+    },
+    {
+      "index": 2,
+      "id": "ellie-picks-wildflowers",
+      "page": "p1",
+      "start_s": 5.042,
+      "duration_s": 5.042,
+      "request": "requests/ellie-picks-wildflowers.json"
+    },
+    {
+      "index": 3,
+      "id": "biscuit-bounds-out",
+      "page": "p2",
+      "start_s": 10.084,
+      "duration_s": 4.042,
+      "request": "requests/biscuit-bounds-out.json"
+    },
+    {
+      "index": 4,
+      "id": "dad-in-the-doorway",
+      "page": "p3",
+      "start_s": 14.126,
+      "duration_s": 5.042,
+      "request": "requests/dad-in-the-doorway.json"
+    },
+    {
+      "index": 5,
+      "id": "chalk-path-chase",
+      "page": "p4",
+      "start_s": 19.168,
+      "duration_s": 5.042,
+      "request": "requests/chalk-path-chase.json"
+    },
+    {
+      "index": 6,
+      "id": "muddy-little-stranger",
+      "page": "p5",
+      "start_s": 24.21,
+      "duration_s": 5.042,
+      "request": "requests/muddy-little-stranger.json"
+    },
+    {
+      "index": 7,
+      "id": "bath-time",
+      "page": "p6",
+      "start_s": 29.252,
+      "duration_s": 5.042,
+      "request": "requests/bath-time.json"
+    },
+    {
+      "index": 8,
+      "id": "bread-and-honey",
+      "page": "p7",
+      "start_s": 34.294,
+      "duration_s": 5.042,
+      "request": "requests/bread-and-honey.json"
+    },
+    {
+      "index": 9,
+      "id": "asleep-at-the-foot",
+      "page": "p8",
+      "start_s": 39.336,
+      "duration_s": 5.042,
+      "request": "requests/asleep-at-the-foot.json"
+    },
+    {
+      "index": 10,
+      "id": "the-empty-path",
+      "page": "back",
+      "start_s": 44.378,
+      "duration_s": 4.042,
+      "request": "requests/the-empty-path.json"
+    }
+  ],
+  "assembly": {
+    "concat": "ffmpeg -f concat -safe 0 -i order.txt -c copy silent.mp4",
+    "subtitle_track": "narration_<page>.wav per clip; captions as ASS, never baked",
+    "master_encode": "ffmpeg -i silent.mp4 -vf scale=1920:1080:flags=lanczos+accurate_rnd,unsharp=5:5:0.35:5:5:0.0 -c:v libx264 -crf 16 -preset slow -pix_fmt yuv420p -movflags +faststart master.mp4"
+  }
+}

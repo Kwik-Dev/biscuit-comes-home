@@ -47,3 +47,17 @@ archive/V1/
 Photoshop/biscuit/cast/*.psd
 # agent scratch
 .pi/
+
+# --- video track (docs/VIDEO-PRODUCTION.md) ---
+# the 16:9 i2v reference frames are derived from Photoshop/biscuit/<page>/png/
+# by `Scripts/video_stories.py --frames` (~1.5 MB x 10) — regenerate, do not commit
+Photoshop/biscuit/video/frames/
+
+# Ogg Theora encodes (plugin.movie) — regenerate with Scripts/to_ogv.py
+*.ogv
+
+# --- biscuit-video (Kwik book): generated assets, not sources ---
+# assets/images from Photoshop/biscuit/video/frames, assets/videos from out/*.ogv,
+# assets/audios from Solar2D/App/biscuit/assets/audios — all re-emitted by
+# `Scripts/video_stories.py --app`. The book's .lua files ARE tracked.
+Solar2D/App/biscuit-video/assets/

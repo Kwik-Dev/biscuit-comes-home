@@ -47,6 +47,20 @@ chroma:
 # not in the stills. `@farmhouse` is the cottage, not its display name
 # "Farmhouse Meadow"; without this a prompt says "Ellie stands before Farmhouse
 # Meadow", which describes a hillside rather than a building.
+# Pages whose rendered clip is a green-screen take (Scripts/chroma_key.py exists for
+# exactly this): the class keys the flat field at runtime, because Ogg Theora has no
+# alpha and the page backdrop must show through. Kept explicit rather than guessed
+# from the filename — out/<page>.ogv can be either kind.
+# Empty for now: the cover ships the plate-based take (no flat field), so there is
+# nothing to key. Solar2D's built-in filter.chromaKey applies with default uniforms
+# and keys the whole frame out unless the key colour is bound; revisit with a custom
+# .effect before shipping a green-screen clip over a backdrop.
+# Pages playing a green-screen take. The class defines its own effect
+# ("filter.custom.ogvChromaKey") because the built-in filter.chromaKey exposes no
+# way to bind the key colour and keys entire frames out.
+keyed_clips:
+  cover: "#00B140"
+
 tag_aliases:
   farmhouse: "the farmhouse"
 
@@ -64,6 +78,7 @@ negative_prompt: >-
 # ---------------------------------------------------------------------------
 stories:
   - id: cover
+    name: biscuit-comes-home
     label: "Cover — together at last"
     duration_s: 5.0
     camera: "very slow push in from the wide, ending on the two faces"
@@ -75,6 +90,7 @@ stories:
     keying: none
 
   - id: p1
+    name: ellie-picks-wildflowers
     label: "p1 — Ellie gathers wildflowers"
     duration_s: 5.0
     camera: "gentle lateral track right, keeping Ellie centred"
@@ -86,6 +102,7 @@ stories:
     keying: none
 
   - id: p2
+    name: biscuit-bounds-out
     label: "p2 — the puppy bounds out of the grass"
     duration_s: 4.0
     camera: "locked off, a hair of handheld settle, no pan"
@@ -97,6 +114,7 @@ stories:
     keying: none
 
   - id: p3
+    name: dad-in-the-doorway
     label: "p3 — Dad appears in the doorway"
     duration_s: 5.0
     camera: "slow push in toward the doorway, half the speed of the action"
@@ -107,6 +125,7 @@ stories:
     keying: none
 
   - id: p4
+    name: chalk-path-chase
     label: "p4 — the chase along the chalk path"
     duration_s: 5.0
     camera: "lateral track with Ellie, foreground grass blurring past"
@@ -118,6 +137,7 @@ stories:
     keying: none
 
   - id: p5
+    name: muddy-little-stranger
     label: "p5 — the muddy stranger is examined"
     duration_s: 5.0
     camera: "slow tilt down from faces to the muddy paws, then hold"
@@ -129,6 +149,7 @@ stories:
     keying: none
 
   - id: p6
+    name: bath-time
     label: "p6 — the bath"
     duration_s: 5.0
     camera: "handheld, comedic, close — water is the subject"
@@ -140,6 +161,7 @@ stories:
     keying: none
 
   - id: p7
+    name: bread-and-honey
     label: "p7 — bread and honey, a tired puppy"
     duration_s: 6.0
     camera: "very slow dolly back, ending wide on the warm room"
@@ -150,6 +172,7 @@ stories:
     keying: none
 
   - id: p8
+    name: asleep-at-the-foot
     label: "p8 — asleep at the foot of the bed"
     duration_s: 6.0
     camera: "locked off, no move at all"
@@ -161,6 +184,7 @@ stories:
     keying: none
 
   - id: back
+    name: the-empty-path
     label: "back — the empty path at dusk"
     duration_s: 4.0
     camera: "slow crane up and back, revealing the meadow"
@@ -179,6 +203,21 @@ stories:
 # not part of the default ten-clip sequence.
 # ---------------------------------------------------------------------------
 chroma_shots:
+  # The cover's two-hand cast, on the flat field. Sprites are the approved
+  # keyed PNGs from Photoshop/biscuit/_sprites, placed in fractions of the
+  # render canvas — identity comes from the shipped art, not from a prompt.
+  - id: chroma_cover_pair
+    for_story: cover
+    subject: ellie
+    duration_s: 5.0
+    sprites:
+      - {subject: ellie,   x: 0.62, y: 0.55, h: 0.92}
+      - {subject: biscuit, x: 0.33, y: 0.66, h: 0.44}
+    camera: "locked off, full bodies head to toe, no cropping, no zoom"
+    motion: >-
+      the girl laughs and lifts the puppy a little closer to her chest, turning her
+      head toward him; the puppy's ears and tail flick and one paw paddles in the
+      air; both stay exactly in place otherwise.
   - id: chroma_biscuit_bound
     for_story: p2
     subject: biscuit

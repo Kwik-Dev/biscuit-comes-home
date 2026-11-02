@@ -1,0 +1,222 @@
+#!/usr/bin/env python3
+"""Render one page (or every pending page) of the video book on this machine.
+
+This is the **local MPS profile**, not the delivery profile. The emitted
+``requests/<slug>.json`` bodies are the delivery plan (wan22-5b, 1280x720,
+97 frames, 30 steps) and they are wrong for this box: wan22-5b produces black or
+noise under MPS (docs/VIDEO-PRODUCTION.md §4b). What works here is the 14B i2v
+model with the Lightning LoRAs at 512x288 / 25 frames / 4 steps, ~100 s per clip.
+
+Pipeline this script drives, in this order — the order matters:
+
+    render  -> out/<slug>/raw/<stamp>.mp4    (verbatim download)
+            -> out/<slug>/clip.mp4           (the chosen take)
+    encode  -> out/<slug>/clip.ogv + clip_b.ogv     (Scripts/to_ogv.py logic)
+    emit    -> Solar2D/App/biscuit-video/...        (Scripts/video_stories.py --app)
+
+`video_stories.py --app` refuses to run when clip.ogv is older than clip.mp4, so
+skipping the encode step fails loudly instead of shipping a stale clip.
+
+Usage
+-----
+    python3 Scripts/render_local.py --list
+    python3 Scripts/render_local.py --page ellie-picks-wildflowers
+    python3 Scripts/render_local.py --all-pending
+    python3 Scripts/render_local.py --page bath-time --chroma      # flat #00B140 take
+
+    # afterwards
+    python3 Scripts/video_stories.py --app
+    open -a "Corona Simulator" Solar2D      # or launch as in docs/VIDEO-PRODUCTION.md
+
+Requires a running Guaardvark (default http://localhost:5055) with
+wan22-14b-i2v + its Lightning LoRAs installed and `comfyui` running.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(REPO_ROOT, "Scripts"))
+
+OUT = os.path.join(REPO_ROOT, "out")
+STORE = os.path.join(REPO_ROOT, "Photoshop", "biscuit", "video")
+
+#: Known-good on this MPS box. See docs/VIDEO-PRODUCTION.md §4b for the numbers.
+PROFILE = {
+    "model": "wan22-14b-i2v",
+    "width": 512,
+    "height": 288,
+    "fps": 16,
+    "duration_frames": 25,
+    "num_inference_steps": 4,
+    "speed_profile": "lightx2v-4",
+    "interpolation_multiplier": 1,
+    "prompt_style": "hand_drawn",
+}
+
+CHROMA_SUFFIX = (
+    "\n\nRender the character(s) alone, full body head to toe, nothing cropped, "
+    "against one perfectly flat, unshaded chroma-key green (#00B140) covering the "
+    "whole frame: no gradient, no vignette, no floor, no scenery, no cast shadow, "
+    "no green on the character. No text."
+)
+
+SERVER = os.environ.get("GUAARDVARK_URL", "http://localhost:5055")
+GUAARDVARK_UPLOADS = os.environ.get(
+    "GUAARDVARK_VIDEO_DIR", "/Users/ymmtny/GitHub/guaardvark/data/uploads/Videos"
+)
+
+
+def api(path: str, body: dict | None = None, timeout: int = 120):
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(SERVER + path, data,
+                                 {"Content-Type": "application/json"} if data else {})
+    with urllib.request.urlopen(req, timeout=timeout) as fh:
+        return json.load(fh)
+
+
+def stories() -> list[dict]:
+    path = os.path.join(STORE, "stories.yaml")
+    if not os.path.exists(path):
+        raise SystemExit(f"missing {path} — run Scripts/video_stories.py first")
+    import yaml
+    with open(path, encoding="utf-8") as fh:
+        return yaml.safe_load(fh)["stories"]
+
+
+def pending(all_stories: list[dict]) -> list[dict]:
+    out = []
+    for st in all_stories:
+        if not os.path.exists(os.path.join(OUT, st["name"], "clip.ogv")):
+            out.append(st)
+    return out
+
+
+def render(story: dict, chroma: bool, timeout_s: int) -> str:
+    """Queue one clip, wait, copy the result into out/<slug>/raw/."""
+    req_path = os.path.join(STORE, "requests", f"{story['name']}.json")
+    body = json.load(open(req_path, encoding="utf-8"))["body"]
+    body.update(PROFILE)
+    if chroma:
+        body["prompt"] = body["prompt"] + CHROMA_SUFFIX
+
+    slug = story["name"]
+    page_dir = os.path.join(OUT, slug)
+    raw_dir = os.path.join(page_dir, "raw")
+    os.makedirs(raw_dir, exist_ok=True)
+
+    started = time.time()
+    resp = api("/api/batch-video/generate/image", body)
+    batch = resp["data"]["batch_id"]
+    print(f"[{slug}] queued {batch} "
+          f"({PROFILE['width']}x{PROFILE['height']}, {PROFILE['duration_frames']}f, "
+          f"{PROFILE['num_inference_steps']} steps, {PROFILE['model']})")
+
+    status = None
+    while time.time() - started < timeout_s:
+        time.sleep(10)
+        status = api(f"/api/batch-video/status/{batch}").get("data", {})
+        state = str(status.get("status", "")).lower()
+        if state in ("completed", "error", "failed", "cancelled"):
+            break
+        print(f"  {int(time.time() - started):4d}s  {status.get('status')}/"
+              f"{status.get('stage')}  {status.get('progress_pct')}%", flush=True)
+
+    if not status or str(status.get("status")).lower() != "completed":
+        raise SystemExit(f"[{slug}] render did not complete: "
+                         f"{json.dumps(status, default=str)[:600]}")
+
+    # the finished file lives in Guaardvark's uploads tree
+    results = status.get("results") or []
+    rel = (results[0].get("frame_paths") or [None])[0] if results else None
+    if not rel:
+        raise SystemExit(f"[{slug}] completed but no file path in status")
+    src = os.path.join(status.get("output_dir") or
+                       os.path.join(GUAARDVARK_UPLOADS, batch), rel)
+    if not os.path.exists(src):
+        raise SystemExit(f"[{slug}] cannot find {src}")
+
+    stamp = time.strftime("%Y-%m-%d_%H%M%S")
+    take = os.path.join(raw_dir, f"{stamp}{'_chroma' if chroma else ''}.mp4")
+    shutil.copy2(src, take)
+    shutil.copy2(take, os.path.join(page_dir, "clip.mp4"))
+
+    meta_path = os.path.join(page_dir, "meta.json")
+    meta = json.load(open(meta_path, encoding="utf-8")) if os.path.exists(meta_path) else {}
+    takes = meta.get("takes") or []
+    takes.append(os.path.relpath(take, page_dir))
+    meta.update({
+        "page": story["id"], "name": slug,
+        "chosen": os.path.relpath(take, page_dir),
+        "takes": takes,
+        "batch_id": batch,
+        "render": {k: PROFILE[k] for k in
+                   ("model", "width", "height", "fps", "duration_frames",
+                    "num_inference_steps", "speed_profile")},
+        "keyed": "#00B140" if chroma else None,
+        "rendered_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        "seconds": round(time.time() - started, 1),
+    })
+    json.dump(meta, open(meta_path, "w", encoding="utf-8"), indent=2)
+    print(f"[{slug}] {meta['seconds']}s -> {os.path.relpath(take, REPO_ROOT)}")
+    return take
+
+
+def encode(slug: str) -> None:
+    """clip.mp4 -> clip.ogv (+ the replay duplicate). Reuses Scripts/to_ogv.py."""
+    page_dir = os.path.join(OUT, slug)
+    subprocess.run([sys.executable, os.path.join(REPO_ROOT, "Scripts", "to_ogv.py"),
+                    "encode", os.path.join(page_dir, "clip.mp4"),
+                    "-o", os.path.join(page_dir, "clip.ogv")], check=True)
+
+
+def main(argv: list[str]) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--page", help="slug, e.g. bath-time")
+    ap.add_argument("--all-pending", action="store_true")
+    ap.add_argument("--list", action="store_true")
+    ap.add_argument("--chroma", action="store_true",
+                    help="render on flat #00B140 (then add the page to keyed_clips)")
+    ap.add_argument("--timeout", type=int, default=1800)
+    args = ap.parse_args(argv)
+
+    all_stories = stories()
+    if args.list:
+        for st in all_stories:
+            done = os.path.exists(os.path.join(OUT, st["name"], "clip.ogv"))
+            print(f"{'done ' if done else '     '} {st['name']:26} id={st['id']}")
+        return 0
+
+    if args.all_pending:
+        targets = pending(all_stories)
+        if not targets:
+            print("nothing pending")
+            return 0
+    elif args.page:
+        targets = [st for st in all_stories if st["name"] == args.page]
+        if not targets:
+            raise SystemExit(f"unknown page {args.page!r}; try --list")
+    else:
+        ap.error("give --page <slug>, --all-pending or --list")
+
+    for st in targets:
+        render(st, args.chroma, args.timeout)
+        encode(st["name"])
+
+    print("\nnext:")
+    print("  python3 Scripts/video_stories.py --app")
+    print("  (then relaunch the Simulator; see docs/VIDEO-PRODUCTION.md)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

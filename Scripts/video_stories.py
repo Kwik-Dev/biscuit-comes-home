@@ -38,9 +38,13 @@ import argparse
 import hashlib
 import json
 import os
+import shutil
+import subprocess
 import sys
+import tempfile
 from typing import Any
 
+import numpy as np
 import yaml
 from PIL import Image
 
@@ -48,14 +52,20 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(REPO_ROOT, "Scripts")
 sys.path.insert(0, SCRIPTS)
 
+from create_layered_psd import chroma_key, dominant_border_color  # noqa: E402
 from fountain2pages import ART_DIRECTION, CAST, parse_fountain  # noqa: E402
-from paths import PAGES_DIR  # noqa: E402
+from paths import PAGES_DIR, SPRITE_DIR  # noqa: E402
 
 FOUNTAIN = os.path.join(SCRIPTS, "book.fountain")
 DIRECTION = os.path.join(SCRIPTS, "book.video.yaml")
 VIDEO_DIR = os.path.join(PAGES_DIR, "video")
 FRAME_DIR = os.path.join(VIDEO_DIR, "frames")
 REQUEST_DIR = os.path.join(VIDEO_DIR, "requests")
+
+# The Solar2D "video book" app: a standalone project that plays the ten clips as
+# page turns. Its data module and its assets are derived from the story plan, so
+# the app can never disagree with it.
+APP_DIR = os.path.join(REPO_ROOT, "Solar2D", "App")
 
 # The bleed plate the pages are cropped from (page.model.md / HANDOFF §2.1).
 PLATE_W, PLATE_H = 2776, 1440
@@ -158,8 +168,13 @@ def build_frame(page: str, out: str, fmt: dict[str, Any]) -> str:
     canvas = Image.new("RGBA", (PLATE_W, PLATE_H), (255, 255, 255, 255))
     for layer in spec["layers"]:
         name = str(layer.get("name"))
-        if name in ("caption", "caption_scrim"):
-            continue  # the printed text is a subtitle track, never baked into motion
+        # Typeset text never enters a reference frame: it is a subtitle/title
+        # track (ASS) so it can be re-timed, translated or removed without a
+        # re-render. Caught the hard way — the first cover render came back with
+        # a re-synthesised "Biscuit Comes Home" burned into the art because only
+        # `caption` was skipped and the cover's layer is called `title`.
+        if name in ("caption", "caption_scrim") or "text" in layer:
+            continue
         png = os.path.join(png_dir, f"{name}.png")
         if not os.path.exists(png):
             raise SystemExit(f"{page}/{name}: missing {png} — run create_layered_psd.py first")
@@ -191,6 +206,39 @@ def build_frame(page: str, out: str, fmt: dict[str, Any]) -> str:
     )
     os.makedirs(os.path.dirname(out), exist_ok=True)
     out_img.convert("RGB").save(out, optimize=True)
+    return out
+
+
+def _hex_rgb(value: str) -> tuple[int, int, int]:
+    v = str(value).lstrip("#")
+    return int(v[0:2], 16), int(v[2:4], 16), int(v[4:6], 16)
+
+
+def build_chroma_frame(shot: dict[str, Any], out: str, fmt: dict[str, Any],
+                       key_color: str) -> str:
+    """Compose the shot's cast sprites onto one flat chroma field.
+
+    The approved sprite is already the character the book ships, so a green plate
+    built from it pins identity for free — no LoRA keyframe, no re-invention. The
+    placement values are fractions of the render canvas, authored in
+    book.video.yaml, never inferred.
+    """
+    w, h = int(fmt["render_width"]), int(fmt["render_height"])
+    canvas = Image.new("RGB", (w, h), _hex_rgb(key_color))
+    for spec in shot.get("sprites") or []:
+        src = os.path.join(SPRITE_DIR, f"{spec['subject']}.png")
+        if not os.path.exists(src):
+            raise SystemExit(f"{shot['id']}: missing sprite {src}")
+        with Image.open(src) as im:
+            sprite = chroma_key(im.convert("RGBA"), "auto", 40) or im.convert("RGBA")
+        target_h = max(8, round(h * float(spec.get("h", 0.8))))
+        target_w = max(8, round(target_h * sprite.width / sprite.height))
+        sprite = sprite.resize((target_w, target_h), Image.LANCZOS)
+        left = round(w * float(spec.get("x", 0.5)) - target_w / 2)
+        top = round(h * float(spec.get("y", 0.5)) - target_h / 2)
+        canvas.paste(sprite, (left, top), sprite)
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    canvas.save(out, optimize=True)
     return out
 
 
@@ -226,8 +274,10 @@ def build() -> dict[str, Any]:
         # say so. Record the clamp instead of pretending.
         frames = frame_count(float(raw["duration_s"]), int(fmt["render_fps"]))
         real_s = round(frames / float(fmt["render_fps"]), 3)
+        name = raw.get("name") or page
         story = {
             "id": page,
+            "name": name,
             "label": raw["label"],
             "heading": scene["heading"],
             "page": page,
@@ -247,7 +297,7 @@ def build() -> dict[str, Any]:
             "model": fmt["model"],
             "canvas": [int(fmt["render_width"]), int(fmt["render_height"])],
             "duration_frames": frames,
-            "reference_frame": f"Photoshop/biscuit/video/frames/{page}.png",
+            "reference_frame": f"Photoshop/biscuit/video/frames/{name}.png",
             "prompt": motion_prompt({**raw, "action": scene["action"]}, fmt, aliases),
             "audio": {
                 "narration": f"narration_{page}.wav" if caption else None,
@@ -271,6 +321,11 @@ def build() -> dict[str, Any]:
                 "duration_frames": frames,
                 "canvas": [int(fmt["render_width"]), int(fmt["render_height"])],
                 "keying": direction["chroma"],
+                "sprites": raw.get("sprites") or [],
+                "reference_frame": (
+                    f"Photoshop/biscuit/video/frames/{raw['id']}.png"
+                    if raw.get("sprites") else None
+                ),
                 "prompt": chroma_prompt(raw, fmt),
             }
         )
@@ -290,7 +345,8 @@ def build() -> dict[str, Any]:
         "alpha_note": "Guaardvark writes H.264/H.265 yuv420p only; see docs/VIDEO-PRODUCTION.md",
     }
     return {"master": master, "stories": stories, "chroma_shots": shots, "fmt": fmt,
-            "chroma": direction["chroma"], "negative": master["negative_prompt"]}
+            "chroma": direction["chroma"], "negative": master["negative_prompt"],
+            "keyed": direction.get("keyed_clips") or {}}
 
 
 def request_for(story: dict[str, Any], built: dict[str, Any]) -> dict[str, Any]:
@@ -327,12 +383,7 @@ def request_for(story: dict[str, Any], built: dict[str, Any]) -> dict[str, Any]:
 
 def chroma_request(shot: dict[str, Any], built: dict[str, Any]) -> dict[str, Any]:
     fmt = built["fmt"]
-    return {
-        "shot": shot["id"],
-        "for_story": shot["for_story"],
-        "endpoint": "POST /api/batch-video/generate/text",
-        "body": {
-            "prompts": [shot["prompt"]],
+    body: dict[str, Any] = {
             "model": fmt["model"],
             "width": shot["canvas"][0],
             "height": shot["canvas"][1],
@@ -343,8 +394,20 @@ def chroma_request(shot: dict[str, Any], built: dict[str, Any]) -> dict[str, Any
             "prompt_style": "hand_drawn",
             "enhance_prompt": False,
             "negative_prompt": built["negative"],
-            "subject_ids": [shot["subject_id"]],
-        },
+    }
+    if shot.get("reference_frame"):
+        body["image_paths"] = [os.path.join(REPO_ROOT, shot["reference_frame"])]
+        body["prompt"] = shot["prompt"]
+        endpoint = "POST /api/batch-video/generate/image"
+    else:
+        body["prompts"] = [shot["prompt"]]
+        body["subject_ids"] = [shot["subject_id"]]
+        endpoint = "POST /api/batch-video/generate/text"
+    return {
+        "shot": shot["id"],
+        "for_story": shot["for_story"],
+        "endpoint": endpoint,
+        "body": body,
         "expect": {
             "keying": shot["keying"],
             "post": f"python3 Scripts/chroma_key.py probe <clip.mp4> --color {shot['keying']['color']}",
@@ -375,8 +438,8 @@ def emit(built: dict[str, Any], frames: bool) -> dict[str, str]:
     plan = {
         "master": built["master"],
         "run_order": [
-            {"index": i + 1, "id": s["id"], "start_s": s["start_s"],
-             "duration_s": s["duration_s"], "request": f"requests/{s['id']}.json"}
+            {"index": i + 1, "id": s["name"], "page": s["id"], "start_s": s["start_s"],
+             "duration_s": s["duration_s"], "request": f"requests/{s['name']}.json"}
             for i, s in enumerate(built["stories"])
         ],
         "assembly": {
@@ -395,7 +458,7 @@ def emit(built: dict[str, Any], frames: bool) -> dict[str, str]:
     written[plan_path] = "plan.json"
 
     for story in built["stories"]:
-        path = os.path.join(REQUEST_DIR, f"{story['id']}.json")
+        path = os.path.join(REQUEST_DIR, f"{story['name']}.json")
         with open(path, "w", encoding="utf-8") as fh:
             json.dump(request_for(story, built), fh, indent=2)
             fh.write("\n")
@@ -410,10 +473,480 @@ def emit(built: dict[str, Any], frames: bool) -> dict[str, str]:
 
     if frames:
         for story in built["stories"]:
-            out = os.path.join(FRAME_DIR, f"{story['id']}.png")
+            out = os.path.join(FRAME_DIR, f"{story['name']}.png")
             build_frame(story["page"], out, built["fmt"])
-            written[out] = f"frames/{story['id']}.png"
+            written[out] = f"frames/{story['name']}.png"
+        for shot in built["chroma_shots"]:
+            if not shot.get("sprites"):
+                continue
+            out = os.path.join(FRAME_DIR, f"{shot['id']}.png")
+            build_chroma_frame(shot, out, built["fmt"], built["chroma"]["color"])
+            written[out] = f"frames/{shot['id']}.png"
 
+    return written
+
+
+def _lua(value, indent: int = 0) -> str:
+    """Serialise plain data as a Lua literal (the app loads it with require)."""
+    pad = "  " * indent
+    if isinstance(value, dict):
+        if not value:
+            return "{}"
+        body = "".join(f"{pad}  {k} = {_lua(v, indent + 1)},\n" for k, v in value.items())
+        return "{\n" + body + pad + "}"
+    if isinstance(value, (list, tuple)):
+        if not value:
+            return "{}"
+        body = "".join(f"{pad}  {_lua(v, indent + 1)},\n" for v in value)
+        return "{\n" + body + pad + "}"
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, (int, float)):
+        return repr(value)
+    if value is None:
+        return "nil"
+    return json.dumps(str(value), ensure_ascii=False)
+
+
+#: The Kwik book this project builds. A Kwik "book" is a folder under Solar2D/App/
+#: with index.lua (scene order), one <page>.lua scene model per page, and
+#: components/<page>/layers/ holding the layer + class files. There is no
+#: config.lua / main.lua / build.settings inside it — those belong to the
+#: enclosing Solar2D project, which is what makes it a book and not an app.
+BOOK_NAME = "biscuit-video"
+
+#: Layer name per page. One video layer per page, named after the page so the
+#: still image lands at assets/images/<page>/<layer>.png (Kwik's convention).
+
+#: Where a page's encoded clip lives. The render tree is out/<slug>/clip.ogv; the
+#: flat out/<slug>.ogv is the pre-restructure layout, still accepted so a
+#: half-migrated tree keeps working.
+def _clip_path(slug: str) -> str | None:
+    for cand in (os.path.join(REPO_ROOT, "out", slug, "clip.ogv"),
+                 os.path.join(REPO_ROOT, "out", f"{slug}.ogv")):
+        if os.path.exists(cand):
+            return cand
+    return None
+
+
+def _layer_name(name: str) -> str:
+    return f"{name}_video"
+
+
+def _scene_lua(page: str, label: str) -> str:
+    layer = _layer_name(page)
+    return f'''-- generated by Scripts/video_stories.py -- do not edit by hand
+-- {label}
+local sceneName = ...
+--
+local model = {{
+  components = {{
+    -- layer names are slugs, so they must be quoted: a bare hyphenated key
+    -- parses as a subtraction, which made require() fail and sent Kwik down its
+    -- legacy "components.<page>.index" path.
+    layers = {{
+      {{ ["{page}_bg"] = {{ }} }},
+      {{ ["{layer}"] = {{ class = {{ "ogv" }} }} }},
+    }},
+    audios = {{ }},
+    groups = {{ }},
+    timers = {{ }},
+    variables = {{ }},
+    joints = {{ }},
+    page = {{ }},
+  }},
+  commands = {{ }},
+  onInit = function(scene) end,
+}}
+--
+return require('controller.scene').new(sceneName, model)
+'''
+
+
+def _layer_lua(page: str, name: str, image: str, comment: str) -> str:
+    """A layer that owns its own image loading.
+
+    Deliberately not using components.kwik.layer_image's createImage(): that path
+    goes through UI.props.imgDir (set only by the editor) and scales layerProps by
+    kwikGlobal.scale (a 480x320 design space), so a 1280x720 book page came out
+    either missing or a quarter size. This layer fills the content width at 16:9
+    and resolves its own asset path, the same way custom.components.ogv does.
+
+    Written as a plain template, not an f-string: the body is Lua and its braces
+    are not worth escaping.
+    """
+    return (LAYER_TEMPLATE
+            .replace("__COMMENT__", comment)
+            .replace("__NAME__", name)
+            .replace("__BOOK__", BOOK_NAME)
+            .replace("__IMAGE__", image)
+            .replace("__IS_VIDEO__", "true" if "video" in name else "false")
+            .replace("__PAGE_W__", "1920")
+            .replace("__PAGE_H__", "1280"))
+
+
+LAYER_TEMPLATE = """-- generated by Scripts/video_stories.py -- do not edit by hand
+-- __COMMENT__
+local M = {}
+
+M.properties = {
+  name = "__NAME__",
+  book = "__BOOK__",
+  image = "__IMAGE__",
+}
+
+local function resolve(path, book)
+  if not path or path == "" then return nil end
+  local candidates = { path, "App/" .. book .. "/" .. path }
+  for i = 1, #candidates do
+    if system.pathForFile(candidates[i], system.ResourceDirectory) then
+      return candidates[i]
+    end
+  end
+  return nil
+end
+
+function M:init(UI)
+end
+
+function M:create(UI)
+  local p = self.properties or {}
+  local file = resolve(p.image, p.book)
+  if not file then
+    print("[__NAME__] image not found: " .. tostring(p.image))
+    return
+  end
+  -- Kwik's convention: layerProps are PSD pixels and the runtime scales them by
+  -- 0.25 (components.kwik.layer_image clamps kwikGlobal.scale to 0.25 when it is
+  -- >= 1). The page frame is 1920x1280, so it lands at 480x320 content units —
+  -- the book's design space. Don't size from display.contentWidth: that is 960 in
+  -- production and 480 in the editor, so the page would change size with the mode.
+  local SCALE = 0.25
+  local w, h = __PAGE_W__ * SCALE, __PAGE_H__ * SCALE
+  if __IS_VIDEO__ then
+    h = w * 9 / 16            -- the clip is 16:9, inside the 3:2 page
+  end
+  local ok, obj = pcall(display.newImageRect, UI.sceneGroup, file,
+                        system.ResourceDirectory, w, h)
+  if not ok or not obj then
+    print("[__NAME__] could not load " .. file .. ": " .. tostring(obj))
+    return
+  end
+  obj.name = p.name
+  obj.anchorX, obj.anchorY = 0.5, 0.5
+  obj.x, obj.y = display.contentCenterX, display.contentCenterY
+  UI.sceneGroup[p.name] = obj
+  self.obj = obj
+end
+
+function M:didShow(UI) end
+function M:didHide(UI) end
+
+function M:destroy(UI)
+  if self.obj then
+    pcall(function() self.obj:removeSelf() end)
+    self.obj = nil
+  end
+end
+
+return M
+"""
+
+
+def _class_lua(page: str, story: dict, has_video: bool, narration: str | None,
+               key_color: str | None = None) -> str:
+    layer = _layer_name(page)
+    w, h = story["frame_size"]
+    lines = [
+        "-- generated by Scripts/video_stories.py -- do not edit by hand",
+        f'-- page {page}: video class instance (plugin.movie, Ogg Theora)',
+        "local parent, root, M = newModule(...)",
+        "",
+        'M.class = "ogv"',
+        "",
+        "M.properties = {",
+        f'  name     = "{layer}",',
+        f'  book     = "{BOOK_NAME}",   -- folder under App/ (Simulator/editor layout)',
+    ]
+    if has_video:
+        lines.append(f'  video    = "assets/videos/{page}.ogv",')
+    else:
+        lines.append("  -- video: no clip rendered for this page yet; the still is shown")
+    lines += [
+        f'  still    = "assets/images/{page}/{layer}.png",',
+        f"  width    = {w},",
+        f"  height   = {h},",
+        f"  x        = {w // 2},",
+        f"  y        = {h // 2},",
+        "  autoplay = true,",
+        "  loop     = false,",
+        "  channel  = 3,",
+        "  volume   = 1,",
+        "  fps      = 16,   -- clip frame rate: paces the decoder's update()",
+    ]
+    if narration:
+        lines.append(f'  narration = "assets/audios/{os.path.basename(narration)}",')
+    if key_color:
+        lines.append('  -- Theora has no alpha: key the flat field at runtime so the page')
+        lines.append('  -- backdrop shows through.')
+        lines.append('  chromaEffect = "custom.chromaKey",   -- effect defined by the ogv class')
+        lines.append(f'  chromaColor = "{key_color}",')
+        lines.append('  chromaTolerance = 0.42,')
+    lines += [
+        "  -- Theora has no alpha. To composite this clip over page art, set",
+        '  -- chromaEffect = "filter.chromaKey" (the runtime ships',
+        "  -- kernel_filter_chromaKey_gl) and bind the key colour per that filter.",
+        "}",
+        "",
+        'return require("custom.components.ogv").set(M)',
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def _index_lua(pages: list[str]) -> str:
+    body = "".join(f'  "{p}",\n' for p in pages)
+    return ("-- generated by Scripts/video_stories.py -- do not edit by hand\n"
+            "-- one scene per page turn\n"
+            f"local scenes = {{\n{body}}}\n"
+            "return scenes\n")
+
+
+def kwik_files(built) -> dict[str, str]:
+    """Every generated text file of the Kwik book, path -> content."""
+    book = os.path.join(APP_DIR, BOOK_NAME)
+    files: dict[str, str] = {}
+    pages = [st["name"] for st in built["stories"]]
+    files[os.path.join(book, "index.lua")] = _index_lua(pages)
+
+    for story in built["stories"]:
+        page = story["id"]
+        name = story.get("name") or page
+        still = os.path.join(FRAME_DIR, f"{name}.png")
+        size = [1280, 720]
+        if os.path.exists(still):
+            with Image.open(still) as im:
+                size = [im.size[0], im.size[1]]
+        story = {**story, "frame_size": size}
+        has_video = _clip_path(name) is not None
+        narration = None
+        if story["audio"]["narration"]:
+            src = os.path.join(REPO_ROOT, "Solar2D", "App", "biscuit", "assets",
+                               "audios", story["audio"]["narration"])
+            if os.path.exists(src):
+                narration = story["audio"]["narration"]
+
+        files[os.path.join(book, f"{name}.lua")] = _scene_lua(name, story["label"])
+        layers = os.path.join(book, "components", name, "layers")
+        files[os.path.join(layers, f"{name}_bg.lua")] = _layer_lua(
+            name, f"{name}_bg", f"assets/images/{name}/{name}_bg.png",
+            f"background plate for {name}")
+        files[os.path.join(layers, f"{_layer_name(name)}.lua")] = _layer_lua(
+            name, _layer_name(name), f"assets/images/{name}/{_layer_name(name)}.png",
+            f"poster still for the {name} video layer")
+        keyed = (built.get("keyed") or {}).get(page)
+        files[os.path.join(layers, f"{_layer_name(name)}_ogv.lua")] = _class_lua(
+            name, story, has_video, narration, keyed)
+    return files
+
+
+PAPER = (255, 248, 236)   # book cream, same as the caption colour
+BG_MASTER = (1920, 1280)  # page frame, authored at @4x
+
+
+
+def _key_frame(rgb: "np.ndarray", key_color: str, tolerance: float) -> "np.ndarray":
+    """Key the flat field out of one RGB frame, exactly as the runtime shader does.
+
+    Same maths as custom/components/ogv.lua's ogvChromaKey kernel so the poster and
+    the playing clip are indistinguishable: soft edge between tol*0.35 and tol, and
+    the key's dominant channel clamped to the other two (despill).
+    """
+    v = str(key_color).lstrip("#")
+    key = np.array([int(v[0:2], 16), int(v[2:4], 16), int(v[4:6], 16)], dtype=np.float32) / 255.0
+    rgb_f = rgb.astype(np.float32) / 255.0
+    d = np.sqrt(((rgb_f - key) ** 2).sum(axis=2))
+    lo, hi = tolerance * 0.35, tolerance
+    keep = np.clip((d - lo) / max(1e-6, hi - lo), 0.0, 1.0)   # smoothstep-ish ramp
+    keep = keep * keep * (3.0 - 2.0 * keep)                   # smoothstep
+
+    # despill: clamp the dominant channel of the key
+    dom = int(np.argmax(key))
+    others = [i for i in range(3) if i != dom]
+    limit = np.maximum(rgb_f[:, :, others[0]], rgb_f[:, :, others[1]]) + 0.04
+    rgb_f[:, :, dom] = np.minimum(rgb_f[:, :, dom], limit)
+
+    out = np.zeros((rgb.shape[0], rgb.shape[1], 4), dtype=np.uint8)
+    out[:, :, :3] = np.clip(rgb_f * 255.0, 0, 255).astype(np.uint8)
+    out[:, :, 3] = np.clip(keep * 255.0, 0, 255).astype(np.uint8)
+    return out
+
+
+def _write_poster(slug: str, page_dir: str, key_color: str | None,
+                  tolerance: float, size: tuple[int, int]) -> str | None:
+    """Poster still for a page.
+
+    With a keyed clip the poster must be the clip's own first frame with the flat
+    field removed — otherwise the still (the composited page art) and the video
+    (characters on the page backdrop) look like two different pictures, which is
+    exactly what happens when the poster is copied from frames/<page>.png.
+    """
+    out = os.path.join(page_dir, f"{slug}_video.png")
+    clip = os.path.join(REPO_ROOT, "out", slug, "clip.ogv")
+    if not os.path.exists(clip):
+        clip = os.path.join(REPO_ROOT, "out", f"{slug}.ogv")
+    if key_color and os.path.exists(clip):
+        with tempfile.TemporaryDirectory() as tmp:
+            frame = os.path.join(tmp, "f.png")
+            subprocess.run(
+                ["ffmpeg", "-v", "error", "-ss", "0.04", "-i", clip, "-frames:v", "1",
+                 "-update", "1", "-y", frame],
+                capture_output=True,
+            )
+            if os.path.exists(frame):
+                with Image.open(frame) as im:
+                    rgba = _key_frame(np.asarray(im.convert("RGB")), key_color, tolerance)
+                Image.fromarray(rgba, "RGBA").resize(size, Image.LANCZOS).save(out, optimize=True)
+                return out
+    # no keyed clip: the composited frame *is* what the page shows
+    src = os.path.join(FRAME_DIR, f"{slug}.png")
+    if not os.path.exists(src):
+        return None
+    with Image.open(src) as im:
+        im.convert("RGB").resize(size, Image.LANCZOS).save(out, optimize=True)
+    return out
+
+
+def _write_bg_plate(page: str, page_dir: str, canvas: tuple[int, int],
+                    has_video: bool = False) -> list[str]:
+    """The page backdrop, emitted as a Solar2D image-suffix ladder.
+
+    `config.lua` declares imageSuffix @2x/@4x, so a layer asks for
+    "<page>_bg.png" and the runtime substitutes the right file. The master is the
+    page frame 1920x1280 (= 480x320 design units at @4x), not the 1280x720 render
+    canvas the video uses.
+
+    Source order matters. The backdrop must not be the clip's own background: for
+    pages that were built layered there is a character-free plate; for the others
+    (cover, p4-p8, back) the only render *is* the composited frame, and using it
+    would just double the cast behind the video. Those pages get paper instead.
+    """
+    os.makedirs(page_dir, exist_ok=True)
+    written: list[str] = []
+    master = os.path.join(page_dir, f"{page}_bg@4x.png")
+
+    plate = os.path.join(PAGES_DIR, page, "art", "bg.png")          # 1920x1280
+    bleed = os.path.join(PAGES_DIR, page, "png", "bg.png")          # 2776x1440
+    layered = os.path.exists(os.path.join(PAGES_DIR, page, "page.layers.yaml")) and any(
+        "Mode: layered" in open(os.path.join(PAGES_DIR, page, "page.model.md"), encoding="utf-8").read()
+        for _ in [0]
+    ) if os.path.exists(os.path.join(PAGES_DIR, page, "page.model.md")) else False
+
+    frame = os.path.join(FRAME_DIR, f"{page}.png")
+    src = None
+    if layered and os.path.exists(bleed):
+        src = bleed            # character-free bleed crop
+    elif layered and os.path.exists(plate):
+        src = plate
+    elif not has_video and os.path.exists(frame):
+        # No clip on this page: the composited frame *is* the page, and there is
+        # nothing for it to double behind.
+        src = frame
+
+    with Image.new("RGB", BG_MASTER, PAPER) as img:
+        if src:
+            with Image.open(src) as im:
+                art = im.convert("RGB")
+            ratio = BG_MASTER[0] / BG_MASTER[1]
+            w, h = art.size
+            if w / h > ratio:
+                cw = int(round(h * ratio)); box = ((w - cw) // 2, 0, (w - cw) // 2 + cw, h)
+            else:
+                ch = int(round(w / ratio)); box = (0, (h - ch) // 2, w, (h - ch) // 2 + ch)
+            img.paste(art.crop(box).resize(BG_MASTER, Image.LANCZOS), (0, 0))
+        img.save(master, optimize=True)
+        written.append(master)
+        for suffix, div in (("@2x", 2), ("", 4)):
+            out = os.path.join(page_dir, f"{page}_bg{suffix}.png")
+            img.resize((BG_MASTER[0] // div, BG_MASTER[1] // div), Image.LANCZOS).save(out, optimize=True)
+            written.append(out)
+    return written
+
+
+
+def _stale_clips(built) -> list[str]:
+    """Pages whose clip.ogv is older than clip.mp4 (or missing a poster source).
+
+    This is the ordering trap that has bitten twice: re-encode the take, forget to
+    re-run to_ogv, and the book silently ships yesterday's clip. Fail loudly.
+    """
+    stale = []
+    for story in built["stories"]:
+        slug = story["name"]
+        page_dir = os.path.join(REPO_ROOT, "out", slug)
+        mp4 = os.path.join(page_dir, "clip.mp4")
+        ogv = os.path.join(page_dir, "clip.ogv")
+        if os.path.exists(mp4) and os.path.exists(ogv):
+            if os.path.getmtime(ogv) < os.path.getmtime(mp4):
+                stale.append(f"{slug}: clip.ogv is older than clip.mp4 — run Scripts/to_ogv.py")
+    return stale
+
+
+def emit_app(built, copy_assets: bool = True) -> list[str]:
+    """Write the Kwik book (+ its assets) from the story plan."""
+    written: list[str] = []
+    book = os.path.join(APP_DIR, BOOK_NAME)
+
+    for path, text in kwik_files(built).items():
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(text)
+        written.append(path)
+
+    # Superseded by the per-scene files: each scene carries its own data now.
+    legacy = os.path.join(book, "data")
+    if os.path.exists(os.path.join(legacy, "pages.lua")):
+        os.remove(os.path.join(legacy, "pages.lua"))
+    if os.path.isdir(legacy) and not os.listdir(legacy):
+        os.rmdir(legacy)
+
+    if not copy_assets:
+        return written
+
+    stale = _stale_clips(built)
+    if stale:
+        raise SystemExit("stale encodes:\n  " + "\n  ".join(stale))
+
+    img_root = os.path.join(book, "assets", "images")
+    vid_root = os.path.join(book, "assets", "videos")
+    aud_root = os.path.join(book, "assets", "audios")
+    for d in (img_root, vid_root, aud_root):
+        os.makedirs(d, exist_ok=True)
+
+    canvas = (int(built["fmt"]["render_width"]), int(built["fmt"]["render_height"]))
+    for story in built["stories"]:
+        page = story["id"]
+        name = story.get("name") or page
+        still = os.path.join(FRAME_DIR, f"{name}.png")
+        page_dir = os.path.join(img_root, name)
+        os.makedirs(page_dir, exist_ok=True)
+        has_video = _clip_path(name) is not None
+        keyed = (built.get("keyed") or {}).get(page)
+        tol = float(built["chroma"].get("similarity", 0.14)) * 3.0   # 0.14 -> ~0.42
+        poster = _write_poster(name, page_dir, keyed, tol, (960, 540))
+        if poster:
+            written.append(poster)
+        written.extend(_write_bg_plate(name, page_dir, canvas, has_video=has_video))
+        clip = _clip_path(name)
+        if clip:
+            shutil.copy2(clip, os.path.join(vid_root, f"{name}.ogv"))
+            written.append(os.path.join(vid_root, f"{name}.ogv"))
+        if story["audio"]["narration"]:
+            src = os.path.join(REPO_ROOT, "Solar2D", "App", "biscuit", "assets",
+                               "audios", story["audio"]["narration"])
+            if os.path.exists(src):
+                shutil.copy2(src, os.path.join(aud_root, story["audio"]["narration"]))
+                written.append(os.path.join(aud_root, story["audio"]["narration"]))
     return written
 
 
@@ -436,6 +969,14 @@ def check() -> int:
             "chroma_shots": built["chroma_shots"],
         }:
             stale.append("stories.yaml content differs from a fresh build")
+    for path, text in kwik_files(built).items():
+        rel = os.path.relpath(path, REPO_ROOT)
+        if not os.path.exists(path):
+            stale.append(f"missing: {rel}")
+            continue
+        with open(path, "r", encoding="utf-8") as fh:
+            if fh.read() != text:
+                stale.append(f"{rel} differs from a fresh build")
     if stale:
         for s in stale:
             print(f"STALE {s}")
@@ -448,6 +989,8 @@ def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--check", action="store_true", help="verify, do not write")
     ap.add_argument("--frames", action="store_true", help="(re)render reference frames")
+    ap.add_argument("--app", action="store_true",
+                    help="also emit the Solar2D video-book data module + assets")
     args = ap.parse_args(argv)
 
     if args.check:
@@ -464,6 +1007,11 @@ def main(argv: list[str]) -> int:
     if built["chroma_shots"]:
         print(f"{len(built['chroma_shots'])} chroma shots on {built['chroma']['color']}")
     print(f"wrote {len(written)} files under {os.path.relpath(VIDEO_DIR, REPO_ROOT)}/")
+    if args.app:
+        app_files = emit_app(built)
+        ready = sum(1 for st in built["stories"] if _clip_path(st["name"]))
+        print(f"wrote {len(app_files)} files under {os.path.relpath(APP_DIR, REPO_ROOT)}/{BOOK_NAME}/ "
+              f"({ready}/{len(built['stories'])} pages have an .ogv; the rest show their still)")
     return 0
 
 
