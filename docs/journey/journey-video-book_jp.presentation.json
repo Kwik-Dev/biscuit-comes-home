@@ -1,0 +1,98 @@
+{
+  "page": "/tmp/jr/page_jp.png",
+  "html": "docs/journey-video-book_jp.html",
+  "out": "docs/journey-video-book_jp.mp4",
+  "content_end": 16005,
+  "lang": "ja",
+  "intro": {
+    "title": "九本のレンダー、再生する本へ",
+    "sub": [
+      "biscuit-video は1ページだけが再生でき、残り九ページはクリップが無かった。",
+      "このマシンで動く唯一のプロファイルで 968.1 秒。九本すべて使えるテイク。",
+      "そのあと十ページすべてを、トランスポートバー操作まで Simulator で証明した。"
+    ],
+    "rule": true,
+    "meta": [
+      "2026-11-02 20:09 - 20:35 JST",
+      "10/10 ページが再生 · 3/3 ゲート緑",
+      "十回の起動で Lua エラー 0"
+    ],
+    "tag": "goal mvz5rx3p-wrgmv4 - biscuit-comes-home - 出典: ゴール台帳、out/*/meta.json、render.log、ogv.log、トランスポート検証"
+  },
+  "outro": {
+    "heading": "このランが実際に決着させたこと",
+    "rows": [
+      [
+        "到達",
+        "九本のクリップ、各 100.5〜111.3 秒、リトライなし。十ページすべて再生。"
+      ],
+      [
+        "証明",
+        "一時停止は 1.612 秒で停止、停止は 0.000、巻き戻しでデコーダが再開。"
+      ],
+      [
+        "限界",
+        "4〜6秒のビートに対し 1.56 秒の動き。クリップはアニマティック。"
+      ],
+      [
+        "残件",
+        "plugin.movie は未宣言のまま、but のプロジェクトもこのリポジトリに無い。"
+      ]
+    ],
+    "tag": "手順は docs/VIDEO-HANDOFF.md、証拠は docs/journey-video-book_jp.html に"
+  },
+  "beats": [
+    {
+      "index": 0,
+      "caption": "再生できたのは1ページ。残り九ページは無かった。"
+    },
+    {
+      "index": 1,
+      "caption": "表紙に解像度を合わせ、本全体を揃えた。"
+    },
+    {
+      "index": 2,
+      "caption": "14BモデルとLightning LoRAが唯一の経路。"
+    },
+    {
+      "index": 3,
+      "caption": "最初のテイクに6,767色。だから放置できた。"
+    },
+    {
+      "index": 5,
+      "caption": "968秒で九本。全部が一発で使えた。"
+    },
+    {
+      "index": 6,
+      "caption": "古いエンコードをツールが拒否した。"
+    },
+    {
+      "index": 7,
+      "caption": "プラグインは doc に無い第三のビルド。"
+    },
+    {
+      "index": 8,
+      "caption": "メディア時間1.488秒。静止画ではない。"
+    },
+    {
+      "index": 9,
+      "caption": "十ページ十枚、緑は出ず。表紙も同じ値。"
+    },
+    {
+      "index": 10,
+      "caption": "指と同じハンドラで四つの操作を確認。"
+    },
+    {
+      "index": 11,
+      "caption": "ゲートは生成ツリーに対して測定した。"
+    },
+    {
+      "index": 12,
+      "caption": "but にプロジェクトは無く plain git 四件。"
+    },
+    {
+      "index": 13,
+      "caption": "1.56秒の動きに7秒のナレーション。"
+    }
+  ]
+}

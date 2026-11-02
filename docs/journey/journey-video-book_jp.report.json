@@ -1,0 +1,339 @@
+{
+  "lang": "ja",
+  "out": "docs/journey-video-book_jp.html",
+  "imageDir": "docs/journey/figures",
+  "kicker": "biscuit-comes-home · biscuit-video ブック",
+  "title": "引き継ぎ書と、再生できる本のあいだにあった九本のレンダー",
+  "subtitle": "表紙ページだけが再生でき、残り九ページは絵とシーンはあってもクリップが無かった。このランは、このマシンで動く唯一のプロファイルで九本をレンダーし、plugin.movie がデコードできる唯一のコーデックにエンコードし、Simulator 上で十ページすべてをトランスポートバー操作まで確認し、三つのゲートを通した。事実の出典は out/<slug>/meta.json、/tmp/vidbook/render.log、/tmp/ogv.log、トランスポート検証ログ、ゴール台帳。",
+  "meta": [
+    "2026-11-02 20:09 – 20:35 JST",
+    "全7タスク · 5完了、2つはこのレポート",
+    "レンダー合計 968.1 秒 · 9テイク · リトライ0"
+  ],
+  "kpis": [
+    [
+      "10/10",
+      "クリップと .ogv を持つページ"
+    ],
+    [
+      "968 秒",
+      "九本のレンダー実測合計"
+    ],
+    [
+      "1.56 秒",
+      "1クリップ = 25フレーム / 16fps"
+    ],
+    [
+      "0",
+      "十回の起動での Lua エラー"
+    ],
+    [
+      "3/3",
+      "引き継ぎ書のゲート"
+    ],
+    [
+      "4",
+      "コミット（plain git）"
+    ]
+  ],
+  "pipeline": [
+    [
+      "book.fountain + book.video.yaml",
+      "物語とビートを一度だけ記述"
+    ],
+    [
+      "render_local.py",
+      "14B i2v、512×288、25f、4ステップ"
+    ],
+    [
+      "out/&lt;slug&gt;/clip.mp4",
+      "1ページ1テイク、raw/ に原本"
+    ],
+    [
+      "to_ogv.py",
+      "Ogg Theora — プラグインが読む唯一の形式"
+    ],
+    [
+      "video_stories.py --app",
+      "10シーン + レイヤ + アセット"
+    ],
+    [
+      "Corona Simulator",
+      "再生し、トランスポートが反応する"
+    ]
+  ],
+  "phaseColours": {
+    "準備": "#3b6ea5",
+    "レンダー": "#a8602a",
+    "エンコード": "#1f7a5c",
+    "検証": "#7a4fb5",
+    "ゲート": "#2a6f8f",
+    "出荷": "#555555"
+  },
+  "entries": [
+    {
+      "t": "11-02 20:09",
+      "phase": "準備",
+      "title": "引き継ぎ書は「残り九本」と言い、実際のツリーは 1/10 だった",
+      "body": "まず <code>docs/VIDEO-HANDOFF.md</code> を読み、次にマシンの現状を確認した。<code>clip.ogv</code> を持っていたのは表紙だけ。しかも、書かれているコマンドはそのままでは通らない。<code>Scripts/render_local.py</code> に実行権限が無く、システムの <code>python3</code>（3.15）には <code>yaml</code> が入っていない（リポジトリの <code>.venv</code> には入っている）。このランの全コマンドは、その理由で <code>.venv/bin/python</code> を使っている。",
+      "evidence": [
+        {
+          "type": "term",
+          "text": "$ .venv/bin/python Scripts/render_local.py --list\ndone  biscuit-comes-home         id=cover\n      ellie-picks-wildflowers    id=p1\n      biscuit-bounds-out         id=p2\n      dad-in-the-doorway         id=p3\n      chalk-path-chase           id=p4\n      muddy-little-stranger      id=p5\n      bath-time                  id=p6\n      bread-and-honey            id=p7\n      asleep-at-the-foot         id=p8\n      the-empty-path             id=back",
+          "caption": "1ページ完了、9ページ保留。引き継ぎ書の記述どおりの状態を、何も触る前に確認した。"
+        }
+      ]
+    },
+    {
+      "t": "11-02 20:10",
+      "phase": "準備",
+      "title": "思い込まずに三つだけ聞いた",
+      "body": "本当の分岐点はレンダープロファイルだった。表紙に合わせる（512×288、25フレーム、4ステップ、1本約100秒）か、960×544 に上げる（サンプリングが約4倍、しかも表紙も焼き直さないと本の中で解像度が揃わない）か。答えは「表紙に合わせる」。コミットは「作業がまとまるたびに分ける」。ジャーニー成果物は <code>journey-rebuild</code> と同じく英語版と日本語版の両方。この三つの答えが七タスクのゴールになった。"
+    },
+    {
+      "t": "11-02 20:11",
+      "phase": "レンダー",
+      "title": "レンダーは nohup でバックグラウンドに流した",
+      "body": "遅れて失敗する依存を二つ先に確認した。Guaardvark の <code>/api/health</code> は応答し（uptime 871,702 秒）、Theora を扱えるエンコーダは <code>ffmpeg-full 9.0.2</code> として存在する。Homebrew の素の <code>ffmpeg</code> は libtheora を積まなくなっており、<code>to_ogv.py</code> はそこで嘘をつかずに止まる。そのうえで <code>--all-pending</code> をバックグラウンドで開始。1ページ1テイク。",
+      "evidence": [
+        {
+          "type": "term",
+          "text": "[ellie-picks-wildflowers] queued VideoBatch_11-02-2026_061134_008 (512x288, 25f, 4 steps, wan22-14b-i2v)\n    10s  running/generate  1%\n    20s  running/generate  1%",
+          "caption": "/tmp/vidbook/render.log。video_stories.py が出す納品用プロファイルではなく、このマシンで実測されたプロファイルで最初の一本がキューに入った。"
+        }
+      ]
+    },
+    {
+      "t": "11-02 20:14",
+      "phase": "レンダー",
+      "title": "次の十五分を費やす前に、最初のテイクを目で見た",
+      "body": "残り八本を回す前に <code>clip.mp4</code> から1フレーム取り出して確認した。ページ自身の絵で、登場人物もそのままで、グアッシュの質感も残っている。128×72 に縮小して 6,767 色。黒でもなく、このマシンで 5B モデルが出した横方向のスミアでもない。この一度の確認があったから、残りは放置できた。",
+      "evidence": [
+        {
+          "type": "img",
+          "src": "p1_first_frame.png",
+          "caption": "out/ellie-picks-wildflowers/clip.mp4 の25フレーム中12フレーム目。このランの最初のテイク（512×288）。"
+        }
+      ]
+    },
+    {
+      "t": "11-02 20:16",
+      "phase": "レンダー",
+      "title": "シェルツールは1コマンド30秒で切られるので、27秒刻みでポーリングした",
+      "body": "レンダーは約110秒。ここでは1回のツール呼び出しでそれを待つ方法が無い。そこで「27秒待って、終わったテイクを数える」を十五分間、35回。壊れたものは何も無いが、このランの実態は1回の長い待機ではなく27秒の待機の積み重ねだった、と書いておく。"
+    },
+    {
+      "t": "11-02 20:28",
+      "phase": "レンダー",
+      "title": "九本、合計 968.1 秒。全部使えるテイクで、リトライはゼロ",
+      "body": "実測の壁時計は 1本 100.5〜111.3 秒。モデルの再読み込みが支配的なので、25フレームでも doc の見積りより安くはならない。各 <code>meta.json</code> には実際に使ったプロファイルが残っている：<code>wan22-14b-i2v</code>、512×288、25フレーム、4ステップ、<code>lightx2v-4</code>。表紙だけが緑なのは意図どおりで、実行時にキーイングされるクロマ・テイク。",
+      "evidence": [
+        {
+          "type": "img",
+          "src": "renders_contact_sheet.jpg",
+          "caption": "各 clip.mp4 の12フレーム目。タイル下の数字は 128×72 縮小でのユニークRGB数と実測レンダー時間。空白やノイズのテイクは数百に落ちる。"
+        },
+        {
+          "type": "img",
+          "src": "clip_times.png",
+          "caption": "クリップごとの実測時間と .ogv サイズ。out/<slug>/meta.json と実ファイルから。"
+        },
+        {
+          "type": "term",
+          "text": "[the-empty-path] 111.3s -> out/the-empty-path/raw/2026-11-02_202747.mp4\n\nnext:\n  python3 Scripts/video_stories.py --app",
+          "caption": "レンダープロセスが最後に書いた行。"
+        }
+      ]
+    },
+    {
+      "t": "11-02 20:28",
+      "phase": "エンコード",
+      "title": "順序は規律ではなくツールが守る",
+      "body": "<code>video_stories.py --app</code> は <code>clip.ogv</code> が <code>clip.mp4</code> より古いと実行を拒否する。前回のセッションで古いクリップを二度出荷した、まさにその失敗。今回は十本すべてのエンコードが mp4 より新しく（+1秒〜表紙の+9,738秒）、古いものが無い状態で emit が走った。",
+      "evidence": [
+        {
+          "type": "term",
+          "text": "wrote 16 files under Photoshop/biscuit/video/\nwrote 99 files under Solar2D/App/biscuit-video/ (10/10 pages have an .ogv; the rest show their still)",
+          "caption": "video_stories.py --app。括弧の中がゲートで「10/10」と出ている（「いくつか」ではない）。"
+        }
+      ]
+    },
+    {
+      "t": "11-02 20:29",
+      "phase": "検証",
+      "title": "インストールされていたプラグインは、doc が示す二つのビルドのどちらでもなかった",
+      "body": "引き継ぎ書はビルド判別用に二つのサイズを挙げている：修正済みローカルビルドが 822,432 バイト、巻き戻しでクラッシュする 2022 年のマーケットプレイスビルドが 901,136 バイト。実際に Simulator の <code>Plugins/</code> にあったのは <strong>770,584</strong> バイトで、第三のビルドだった。なので、1ページも起動する前に、焼きたての修正版をコピーしてサイズを読み直した。正体不明のデコーダ相手にデバッグするより速い。",
+      "evidence": [
+        {
+          "type": "term",
+          "text": "$ stat -f '%z bytes %Sm' \"$HOME/Library/Application Support/Corona/Simulator/Plugins/plugin_movie.dylib\"\n770584 bytes Nov  2 20:01:39 2026      # before: neither documented build\n$ cp ~/GitHub/plugin_movie/build-out/plugin_movie.dylib \"$HOME/.../Plugins/\"\n822432 bytes Nov  2 20:29:14 2026      # after: the fixed local build",
+          "caption": "本が今デコードに使っている dylib。"
+        }
+      ]
+    },
+    {
+      "t": "11-02 20:29",
+      "phase": "検証",
+      "title": "Simulator の最初の1ページ：実テクスチャ、メディア時間が進み、ポスターは消えた",
+      "body": "起動1回、<code>display.save</code> 1回、ログ1本。クラスはリソース相対パスでクリップを見つけ、プラグインから MovieTexture を生成し、1.5秒後にはメディア時間 1.488 でポスターは非表示。ログ行が「再生中」と言っているだけの静止画ではなく、デコーダが実際に走っている状態。",
+      "evidence": [
+        {
+          "type": "term",
+          "text": "create: name= bath-time_video video= assets/videos/bath-time.ogv book= biscuit-video poster= true plugin= true\n  videoPath= App/biscuit-video/assets/videos/bath-time.ogv\n  _spawnVideo OK rect= table: 0x85f97eac0  texture= userdata\n  +1.5s visible= true  alpha= 1  w= 480  h= 270  currentTime= 1.488  effectSet= ERR  posterVisible= false",
+          "caption": "bath-time の /tmp/ogv.log。effectSet= ERR はクロマフィルタが付いていないという意味で、自前の絵を持つプレート・テイクとしては正しい。"
+        }
+      ]
+    },
+    {
+      "t": "11-02 20:30",
+      "phase": "検証",
+      "title": "十回起動して十枚キャプチャ、緑が出たページは無い",
+      "body": "このマシンでは画面収録がブロックされるので、<code>env.page</code> を各スラッグに向けて起動し、クラス自身に +1.5 秒でキャプチャさせた。フレーム内の緑の割合は 0.008〜0.010。同じ数値が表紙でも出る。表紙は緑テイクそのものなので、これはクロマキーが効いている証拠であって、抜けている証拠ではない。",
+      "evidence": [
+        {
+          "type": "img",
+          "src": "simulator_contact_sheet.jpg",
+          "caption": "Simulator が描いた十ページ。細い緑の矩形はエディタの選択枠で、クロマの漏れではない。"
+        }
+      ]
+    },
+    {
+      "t": "11-02 20:32",
+      "phase": "検証",
+      "title": "トランスポートはメソッドではなく、自身のタップハンドラ経由で動かした",
+      "body": "一時的なプローブが、指と同じ経路＝プレートのタップリスナーにタップを流し、その前後でメディア時間を読んだ。一時停止は 1.612 秒で止まり、1.2 秒後も 1.612 秒。再スタートで 0.620、停止で 0.000 になりテクスチャは使えるまま、巻き戻しで 0.868 から再開。同じ手順をキー済みの表紙でも実行した。<code>/tmp/kwik_probe.log</code> は空のまま：どちらのページでも Lua エラーは出ていない。",
+      "evidence": [
+        {
+          "type": "img",
+          "src": "bath_time_transport.jpg",
+          "caption": "Simulator の bath-time。クリップが画面に出て、下にトランスポートバー。"
+        },
+        {
+          "type": "term",
+          "text": "start  playing=true currentTime=1.612\n  tap button 2  slot.x=-24.30 -> content 455.7,457.0\npaused playing=false currentTime=1.612\nstill paused (1.2s later) playing=false currentTime=1.612\nresumed playing=true currentTime=1.612\n  tap button 1  slot.x=-72.90 -> content 407.1,457.0\nrestart playing=true currentTime=0.620\n  tap button 3  slot.x=24.30 -> content 504.3,457.0\nstop   playing=false currentTime=0.000\n  tap button 4  slot.x=72.90 -> content 552.9,457.0\nrewind playing=true currentTime=0.868",
+          "caption": "/tmp/ogv_transport.log の原文。/tmp/ogv.log には各操作で 'tap -> button N' が残っており、メソッドではなくハンドラが動いたことが分かる。"
+        }
+      ]
+    },
+    {
+      "t": "11-02 20:33",
+      "phase": "ゲート",
+      "title": "三つのゲート、一巡で通過。通すために何も書き換えていない",
+      "body": "先にプローブ用の変更を戻し、<code>--app</code> を再実行した。だからゲートは手で継いだツリーではなく、生成されたツリーに対して測られている。<code>build_book.sh --check</code> は九つのステップすべてを歩く：レイヤ Lua、ジオメトリ、ナレーション、ソースと設置済み PNG の突き合わせ、オーバースキャン、そして9/9番目がビデオストーリー。",
+      "evidence": [
+        {
+          "type": "term",
+          "text": "$ .venv/bin/python Scripts/video_stories.py --check\nok: 16 derived video files match the sources\n\n$ Scripts/build_book.sh --check | tail -4\nok: 10/10 page(s) — bleed is a crop, no reflection, seams interior-like\nok: 16 derived video files match the sources\n\nok: sources and generated files agree\n\n$ .venv/bin/python Scripts/render_local.py --list   # → 10/10 done, exit 0",
+          "caption": "引き継ぎ書の三つのゲートすべて、exit 0。"
+        }
+      ]
+    },
+    {
+      "t": "11-02 20:33",
+      "phase": "出荷",
+      "title": "このリポジトリに but のプロジェクトは無いので、4コミットは plain git",
+      "body": "引き継ぎ書はコミットを <code>but</code> 経由で、と言っている。<code>but status</code> の返答は <code>No GitButler project found at .</code>、ブランチは <code>gitbutler/workspace</code> ではなく <code>feat/panel-thumbnails</code>。AGENTS.md がその規則を適用するのは前者のケース。誰も頼んでいない GitButler の状態を作る <code>but setup</code> は実行せず、plain git でコミットし、その旨を最初のコミットメッセージに明記した。",
+      "evidence": [
+        {
+          "type": "term",
+          "text": "$ but status\nError: Setup required: No GitButler project found at . - run `but setup` to configure the project\n\n$ git log --oneline -4\ne05468e docs: video handoff, production notes and the README video track\n76c0f70 video: take provenance for ten pages + the keyed cover\ne500217 video book: the ogv class and the ten generated scenes\n2a2d409 video: local render pipeline + the ten beats",
+          "caption": "逸脱と、その結果。e05468e の後で作業ツリーはクリーン。"
+        }
+      ]
+    },
+    {
+      "t": "11-02 20:35",
+      "phase": "出荷",
+      "title": "クリップが覆っていないもの：4〜6秒のビートに対して 1.56 秒の動き",
+      "body": "すべてのクリップは 16fps で25フレーム。<code>book.video.yaml</code> のビートは4〜6秒、一緒に載るナレーションは 4.2〜9.1 秒。つまりページは1.5秒だけ動いて、あとは最終フレームのままナレーションの終わりを待つ。これは意図した安価な反復サイズで、<code>docs/VIDEO-HANDOFF.md</code> も次の一手として 81フレーム（1本約3.2分）を挙げている。ただしギャップであることに変わりはないので、ページで見つける前にこのレポートで読めるようにしておく。",
+      "evidence": [
+        {
+          "type": "term",
+          "text": "$ ffprobe -show_entries format=duration -of csv=p=0 out/*/clip.ogv\n1.562500    (×10 — every page)\nnarration_p1.wav 9.050000 · p2 5.150000 · p3 4.175000 · p4 4.900000\nnarration_p5.wav 5.750000 · p6 7.050000 · p7 5.725000 · p8 6.925000",
+          "caption": "実測の尺。動きはビートではなくアニマティック。"
+        }
+      ]
+    }
+  ],
+  "ledger": {
+    "cols": [
+      "",
+      "タスク",
+      "内容",
+      "記録された証拠"
+    ],
+    "rows": [
+      {
+        "mark": "✓",
+        "id": "task-1",
+        "title": "実測済みの MPS プロファイルで残り九ページをレンダーする",
+        "evidence": "--list 10/10；9ページに raw/clip.mp4/clip.ogv/meta.json、すべて 512x288・25f・wan22-14b-i2v・4ステップ・lightx2v-4；コンタクトシートは 6.3k〜7.4k 色；1本 100.5〜111.3 秒"
+      },
+      {
+        "mark": "✓",
+        "id": "task-2",
+        "title": "全 clip.ogv をエンコードし biscuit-video ブックを再生成する",
+        "evidence": "--app exit 0、「10/10 pages have an .ogv」；全 ogv が mp4 より新しい（+1〜+9738秒）；.ogv 10本設置；10シーン + 各3レイヤファイル"
+      },
+      {
+        "mark": "✓",
+        "id": "task-3",
+        "title": "Simulator で十ページすべてが再生しトランスポートが反応することを検証する",
+        "evidence": "キャプチャ10枚すべて緑の割合 0.008〜0.010、posterVisible=false、currentTime 1.488〜1.55；pause 1.612→1.612、restart→0.620、stop→0.000、rewind→0.868；/tmp/kwik_probe.log は空"
+      },
+      {
+        "mark": "✓",
+        "id": "task-4",
+        "title": "引き継ぎ書の三つのゲートを緑にする",
+        "evidence": "video_stories --check exit 0；build_book.sh --check 9/9 ok exit 0；render_local --list 10/10 exit 0"
+      },
+      {
+        "mark": "✓",
+        "id": "task-5",
+        "title": "but 経由で論理的なコミットに分けて記録する",
+        "evidence": "4コミット（2a2d409, e500217, 76c0f70, e05468e）、ツリーはクリーン。but は使用不可（プロジェクト未設定）、ブランチは gitbutler/workspace ではないため plain git を使い、その旨を明記"
+      },
+      {
+        "mark": "→",
+        "id": "task-6",
+        "title": "英語版ジャーニーレポートの HTML と MP4 を作る",
+        "evidence": "このページの英語版（docs/journey-video-book.html）と docs/journey-video-book.mp4"
+      },
+      {
+        "mark": "→",
+        "id": "task-7",
+        "title": "日本語版ジャーニーレポートの HTML と MP4 を作る",
+        "evidence": "docs/journey-video-book_jp.html と _jp.mp4（英語版と同じビート構成）"
+      }
+    ]
+  },
+  "panels": [
+    {
+      "title": "到達したこと",
+      "items": [
+        "<strong>九本のクリップ、各1テイク、リトライなし。</strong>512×288、<code>wan22-14b-i2v</code> + Lightning、4ステップ、1本 100.5〜111.3 秒、合計 968.1 秒。",
+        "<strong>十ページすべてが再生する。</strong>各ページが MovieTexture を生成し、ポスターを隠し、Simulator 上でメディア時間が進む。",
+        "<strong>トランスポートバーは本物。</strong>再スタート・一時停止・停止・巻き戻しを、プレート自身のタップハンドラ経由で、プレート・ページとキー済み表紙の両方で確認。Lua エラーなし。",
+        "<strong>クロマ経路も生存。</strong>緑テイクの表紙はキャプチャ上 0.009 の緑。プレート九ページと同じ数値。",
+        "<strong>ゲートと来歴。</strong>三ゲート緑、各ページに <code>meta.json</code>、4コミット、ブックは <code>book.video.yaml</code> だけで再生成可能。"
+      ]
+    },
+    {
+      "title": "到達していないこと",
+      "items": [
+        "<span class=\"bad\"><code>but</code> は使っていない。</span>このリポジトリに GitButler プロジェクトが無く、コミットは plain git。逸脱はメッセージに残した。",
+        "<span class=\"bad\">4〜6秒のビートに対し 1.56 秒の動き</span>、ナレーションは 4.2〜9.1 秒。クリップはアニマティックで、次の一手は 81フレーム（1本約3.2分）。",
+        "<span class=\"bad\">表紙はまだ甘い。</span>512×288 を 480×270 で表示している。十本すべてを 960×544 で焼き直すのが解決策で、約1時間。",
+        "<span class=\"bad\">plugin.movie は今も build.settings で宣言していない</span>。宣言すると Simulator が修正版の上に 2022 年ビルドを入れてしまうため。出荷前に戻す必要がある。",
+        "<span class=\"bad\">ツール側の残件が二つ：</span><code>to_ogv.py all</code> は未だにフラットな <code>out/*.mp4</code> を見ており、プラグインには <code>seek()</code> が無い（完全な巻き戻しのみ）。"
+      ]
+    }
+  ],
+  "footer": "出典：<code>.pi/goals/active_goal_2026110220111938_mvz5rx3p-wrgmv4.md</code> · <code>/tmp/vidbook/render.log</code> · <code>/tmp/ogv.log</code> · <code>/tmp/ogv_transport.log</code> · <code>out/&lt;slug&gt;/meta.json</code> · <code>docs/VIDEO-HANDOFF.md</code> · 図は <code>docs/journey/figures/make_figures.py</code> で再生成",
+  "headings": {
+    "pipeline": "このランが証明したパイプライン",
+    "timeline": "タイムライン",
+    "ledger": "タスク台帳",
+    "landed": "到達したこと / 到達していないこと"
+  }
+}

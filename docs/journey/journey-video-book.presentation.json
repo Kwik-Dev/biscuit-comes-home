@@ -1,0 +1,98 @@
+{
+  "page": "/tmp/jr/page_en.png",
+  "html": "docs/journey-video-book.html",
+  "out": "docs/journey-video-book.mp4",
+  "content_end": 15414,
+  "lang": "en",
+  "intro": {
+    "title": "Nine renders to a book that plays",
+    "sub": [
+      "One page of biscuit-video played. Nine had art, a scene and no clip.",
+      "968.1 s of rendering on the one profile this machine can do, nine of nine usable.",
+      "All ten pages then proved in the Simulator by touching the transport bar."
+    ],
+    "rule": true,
+    "meta": [
+      "2026-11-02 20:09 - 20:35 JST",
+      "10/10 pages with a clip - 3/3 gates green",
+      "0 Lua errors across ten launches"
+    ],
+    "tag": "goal mvz5rx3p-wrgmv4 - biscuit-comes-home - sources: goal ledger, out/*/meta.json, render.log, ogv.log, transport probe"
+  },
+  "outro": {
+    "heading": "What this run actually settled",
+    "rows": [
+      [
+        "LANDED",
+        "Nine clips, 100.5-111.3 s each, no retry; ten of ten pages play."
+      ],
+      [
+        "PROVED",
+        "Pause froze at 1.612 s, stop returned 0.000, rewind restarted the decoder."
+      ],
+      [
+        "LIMIT",
+        "1.56 s of motion against 4-6 s beats: the clips are an animatic."
+      ],
+      [
+        "OPEN",
+        "plugin.movie is still undeclared, and but has no project in this repo."
+      ]
+    ],
+    "tag": "docs/VIDEO-HANDOFF.md carries the procedure; docs/journey-video-book.html carries the evidence"
+  },
+  "beats": [
+    {
+      "index": 0,
+      "caption": "One page had a clip. The other nine had art, a scene and nothing to play."
+    },
+    {
+      "index": 1,
+      "caption": "Matching the cover beat sharper renders, and kept the book consistent."
+    },
+    {
+      "index": 2,
+      "caption": "The 14B model and Lightning LoRAs: the only working path on this machine."
+    },
+    {
+      "index": 3,
+      "caption": "6,767 colours in the first take — the check that let the rest run unwatched."
+    },
+    {
+      "index": 5,
+      "caption": "Nine takes in 968 seconds. Every single one was usable, first time."
+    },
+    {
+      "index": 6,
+      "caption": "The pipeline refused a stale encode, so no page could ship an old clip."
+    },
+    {
+      "index": 7,
+      "caption": "The installed plugin was a third build, in neither documented size."
+    },
+    {
+      "index": 8,
+      "caption": "Media time 1.488 s and the poster hidden: a decoder running, not a still."
+    },
+    {
+      "index": 9,
+      "caption": "Ten pages, ten captures, no green — including the page that is a green take."
+    },
+    {
+      "index": 10,
+      "caption": "Restart, pause, stop, rewind: driven through the handler a finger uses."
+    },
+    {
+      "index": 11,
+      "caption": "Three gates green, measured on the generated tree rather than a patched one."
+    },
+    {
+      "index": 12,
+      "caption": "but has no project here, so four plain commits and the reason written down."
+    },
+    {
+      "index": 13,
+      "caption": "1.56 s of motion under 7 s of narration — the gap a reader should hear."
+    }
+  ]
+}
