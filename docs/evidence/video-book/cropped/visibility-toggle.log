@@ -1,0 +1,13 @@
+# visibility toggle (5th button) — 2026-11-03 16:10 JST
+# bath-time, 3 layers; tap button 5 on dad and ellie, then back on dad.
+# hidden = movie AND poster off, so the character leaves the page; the bar stays
+
+tap 5 on bath-dad_video_ogv
+tap 5 on bath-ellie_video_ogv
+bath-biscuit_video_ogv movie=true poster=false
+bath-dad_video_ogv movie=false poster=false
+bath-ellie_video_ogv movie=false poster=false
+capture requested
+tap 5 on bath-dad_video_ogv
+bath-dad_video_ogv movie=true poster=false
+PROBE DONE

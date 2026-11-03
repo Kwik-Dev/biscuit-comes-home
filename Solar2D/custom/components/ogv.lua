@@ -168,9 +168,10 @@ end
 -- Built from shapes rather than glyphs: a system font is not guaranteed to carry
 -- media symbols on every platform, and a triangle never renders as a tofu box.
 local function buildControls(self, ref, w, h, group)
+    local BTNS = 5          -- restart, play/pause, stop, rewind, visibility
     local btnW = math.max(26, math.round(w * 0.075))
     local gap = btnW * 0.35
-    local total = btnW * 4 + gap * 3
+    local total = btnW * BTNS + gap * (BTNS - 1)
     -- One row of four buttons has to fit the layer's own box. On a page take
     -- (480 wide) it always did; a split take is cropped to one character (~100
     -- wide), and there the row overflowed the plate, which drew the glyphs
@@ -180,9 +181,10 @@ local function buildControls(self, ref, w, h, group)
     -- touch target, so it must contain every glyph.
     local barH = btnW
     if total > w then
-        barH = math.max(16, math.floor((w / 5.05) * 10) / 10)
+        -- 5 buttons + 4 gaps = 6.4 x button
+        barH = math.max(16, math.floor((w / 6.4) * 10) / 10)
         btnW, gap = barH, barH * 0.35
-        total = btnW * 4 + gap * 3
+        total = btnW * BTNS + gap * (BTNS - 1)
     end
 
     local bar = display.newGroup()
@@ -260,6 +262,23 @@ local function buildControls(self, ref, w, h, group)
         local tri2 = display.newPolygon(parent, r * 0.55, 0, { r, -r, r, r, -r * 0.1, 0 })
         tri2:setFillColor(0.95, 0.93, 0.88)
     end)
+    -- visibility (eye / eye with a slash): shows or hides this layer's clip. The
+    -- poster takes over while the movie is hidden, so the character keeps its
+    -- frame instead of vanishing.
+    button(5, function(parent, r)
+        local ring = display.newCircle(parent, 0, 0, r * 1.15)
+        ring:setFillColor(0.95, 0.93, 0.88, 0.18)
+        ring:setStrokeColor(0.95, 0.93, 0.88)
+        ring.strokeWidth = math.max(1.2, r * 0.28)
+        local dot = display.newCircle(parent, 0, 0, r * 0.42)
+        dot:setFillColor(0.95, 0.93, 0.88)
+        local slash = display.newRect(parent, 0, 0, r * 2.9, math.max(1.5, r * 0.26))
+        slash.rotation = -45
+        slash:setFillColor(0.95, 0.93, 0.88)
+        slash.isVisible = false
+        glyphState.eyeSlash = slash
+    end)
+
     plate.isHitTestable = true
     plate:addEventListener("tap", function(event)
         local lx = plate:contentToLocal(event.x, event.y)
@@ -272,6 +291,8 @@ local function buildControls(self, ref, w, h, group)
                     self:toggle()
                 elseif index == 3 then
                     self:stop()
+                elseif index == 5 then
+                    self:toggleVisibility()
                 end
                 return true
             end
@@ -289,6 +310,7 @@ local function buildControls(self, ref, w, h, group)
 
     -- the initial glyph has to match reality: with autoplay off nothing is playing
     self:_setPlaying(props(self).autoplay ~= false)
+    self:_setVisibleGlyph(self._visible ~= false)
     return bar
 end
 
@@ -746,8 +768,11 @@ function M.set(target)
 
     function target:didShow(UI)
         trace(self, "didShow")
-        stackFor(self, UI)
+        local list = stackFor(self, UI)
+        _G.__OGV_ALL = _G.__OGV_ALL or {}
+        _G.__OGV_ALL[self.name] = self
         if self._isVideo then self:play() end
+        if self._visible == false then self:setLayerVisible(false) end
         if self.narrationHandle == nil then self:_startNarration() end
     end
 
@@ -795,6 +820,32 @@ function M.set(target)
     -- not just pages that build a transport bar: play/pause/stop and the debug
     -- trace all call it, and a cropped layer with `controls = false` never runs
     -- buildControls, so the method used to be nil and every play() errored.
+    --- Reflect the eye glyph: a slash through it while the clip is hidden.
+    function target:_setVisibleGlyph(visible)
+        local g = self._controls and self._controls.glyphs
+        if g and g.eyeSlash then g.eyeSlash.isVisible = not visible end
+    end
+
+    --- Show or hide this whole layer: the clip *and* its poster, so the character
+    -- actually leaves the page — that is what "visibility" has to mean on a page
+    -- stacking one character per layer. Playback state is untouched, so showing it
+    -- again resumes where the stack was.
+    function target:setLayerVisible(visible)
+        self._visible = visible and true or false
+        if self.movie then self.movie.isVisible = self._visible end
+        if self.poster then
+            -- with the layer visible the movie covers the poster; without a movie
+            -- the poster is the layer, so it follows the same switch
+            self.poster.isVisible = self._visible and not self._isVideo
+        end
+        self:_setVisibleGlyph(self._visible)
+        trace(self, "layer visible=", tostring(self._visible))
+    end
+
+    function target:toggleVisibility()
+        self:setLayerVisible(self._visible == false)
+    end
+
     function target:_setPlaying(playing)
         local g = self._controls and self._controls.glyphs
         if not g then return end

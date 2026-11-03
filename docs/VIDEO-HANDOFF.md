@@ -508,3 +508,36 @@ Log: `docs/evidence/video-book/cropped/per-layer-transport.log`; capture:
 One consequence worth knowing: with independent bars the characters can drift out
 of sync (pause one, the others keep running). Switch to `per_page` when the page
 should play as one beat.
+
+#### The transport bar has five buttons
+
+```
+|◀   ▶/||   ■   ◀◀   ◉̸
+ 1     2     3    4    5
+```
+
+Button 5 is a visibility toggle (an eye, slashed while the layer is hidden). It
+hides the layer's **clip and its poster**, so the character actually leaves the
+page — on a stack that is what "visibility" has to mean, and it is what makes the
+button useful for checking one character at a time. Playback state is untouched:
+show it again and the clip resumes where the stack is.
+
+The bar itself stays visible while its layer is hidden, so a hidden character can
+always be brought back.
+
+Measured on `bath-time` (3 layers), tapping button 5 on dad then ellie:
+
+```
+bath-biscuit  movie=true   poster=false     (untouched)
+bath-dad      movie=false  poster=false     (hidden; eye slashed)
+bath-ellie    movie=false  poster=false     (hidden; eye slashed)
+tap 5 on dad  movie=true   poster=false     (back)
+```
+
+Log: `docs/evidence/video-book/cropped/visibility-toggle.log`; capture with two
+characters hidden: `docs/evidence/video-book/cropped/bath-time-visibility-toggle.jpg`.
+
+Five buttons widen the row, so the layout math moved with it: the row is
+`5 x button + 4 x 0.35 button` = 6.4 x button, and `_bar_layout()` in
+`video_stories.py` mirrors the same numbers (21 bars over 9 pages, still 0
+overlapping pairs).

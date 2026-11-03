@@ -1135,9 +1135,9 @@ def _shot_crop(built, shot_id: str, slug: str):
 def _bar_layout(geoms):
     """Per-layer vertical offsets that keep each transport bar clear of the others.
 
-    Mirrors buildControls: a button row of 4 x max(26, round(w*0.075)) with 0.35
-    gaps; in compact mode the plate is that row + 10, and the bar sits at
-    dy + h/2 + barH*0.75. Several layers can share a ground line (their crops span
+    Mirrors buildControls: a button row of 5 x max(26, round(w*0.075)) with 0.35
+    gaps (restart, play/pause, stop, rewind, visibility); in compact mode the plate
+    is that row + 10, and the bar sits at dy + h/2 + barH*0.75. Several layers can share a ground line (their crops span
     the page), so bars are placed in layer order and any collision is pushed down
     one bar height at a time.
     """
@@ -1146,10 +1146,12 @@ def _bar_layout(geoms):
     for dx, dy, w, h in geoms:
         btn = max(26, round(w * 0.075))
         gap = btn * 0.35
-        total = btn * 4 + gap * 3
+        total = btn * 5 + gap * 4
         bar_h = btn
         if total > w:
-            bar_h = max(16, math.floor((w / 5.05) * 10) / 10)
+            bar_h = max(16, math.floor((w / 6.4) * 10) / 10)
+            gap = bar_h * 0.35
+            total = bar_h * 5 + gap * 4
         plate_w = total + 10
         y = dy + h * 0.5 + bar_h * 0.75
         off = 0.0
