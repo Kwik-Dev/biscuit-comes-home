@@ -440,3 +440,31 @@ Fix if you need `kwik run` specifically: declare `plugin.movie` in
 `Solar2D/build.settings` — but read §6 first, because declaring it makes the
 Simulator install the 2022 marketplace build over the fixed local one, which
 crashes on rewind.
+
+#### One transport per page, driving the whole stack
+
+A stacked page builds the transport bar on its first layer only; layers 2..n are
+emitted with `controls = false`. That is deliberate — three bars on one page sit
+under three characters and read as three unrelated players — but it used to mean
+the bar only drove *its own* clip: pressing pause stopped the puppy while the girl
+and dad kept playing (`play`/`pause`/`stop`/`restart` only touched `self.movie`).
+
+Instances now register by page in `didShow` (`UI.page`) and every transport call
+is applied to the whole stack through self-only variants (`_playSelf`, `_pauseSelf`,
+`_restartSelf`, `_stopSelf`). Measured on `bath-time` (3 layers), tapping the
+plate's own handler:
+
+```
+before-pause   biscuit playing=true  dad playing=true  ellie playing=true
+tap pause      biscuit playing=false dad playing=false ellie playing=false
+tap play       biscuit playing=true  dad playing=true  ellie playing=true
+tap restart    biscuit ct=1.116      dad ct=1.116      ellie ct=1.116
+tap stop       biscuit ct=0.000      dad ct=0.000      ellie ct=0.000
+```
+
+Log: `docs/evidence/video-book/cropped/stack-transport.log`.
+
+If you *want* one bar per character (each clip independently scrubbable), change
+the emitter's `controls=(i == 0)` to `controls=True` in
+`_cropped_book_files()`; `buildControls` already sizes each bar to its own layer,
+so they no longer overlap. The default stays one per page.

@@ -314,6 +314,26 @@ local function stopNarration(self)
     end
 end
 
+-- One transport per page, driving every layer on it.
+--
+-- A stacked page (one clip per character) builds the transport bar only on its
+-- first layer, so that bar used to control just that one character: pressing
+-- pause stopped the puppy while the girl and dad kept playing. Instances now
+-- register themselves by page in didShow, and every transport call is applied to
+-- the whole stack.
+local stacks = {}   -- page key -> { instances }
+
+local function stackFor(self, UI)
+    local page = (UI and (UI.page or UI.name)) or self._pageKey
+    if page == nil then page = "?" end
+    self._pageKey = page
+    local list = stacks[page]
+    if not list then list = {} stacks[page] = list end
+    for i = 1, #list do if list[i] == self then return list end end
+    list[#list + 1] = self
+    return list
+end
+
 function M.set(target)
     target.class = target.class or "ogv"
 
@@ -602,29 +622,47 @@ function M.set(target)
         return (m ~= nil and m.texture ~= nil)
     end
 
-    function target:play()
+    --- Apply `fn` to every instance on this page (the transport is per page).
+    function target:_eachOnPage(fn)
+        local list = stacks[self._pageKey or "?"]
+        if not list then fn(self) return end
+        for i = 1, #list do
+            local o = list[i]
+            if o ~= self then pcall(fn, o) end
+        end
+    end
+
+    --- Play just this layer (no stack fan-out). `autoplayGlyph` keeps the
+    -- initial glyph in step with reality instead of forcing it to "playing".
+    function target:_playSelf(autoplayGlyph)
         local m = self.movie
         if not m then
-            -- stopped/never started: rebuild rather than call play() on a freed
-            -- texture, which is a hard crash. If it cannot be opened (no plugin,
-            -- missing file) the layer simply keeps its still.
             if not self:_ensureVideo() then return end
             m = self.movie
         end
         if m.texture then
             pcall(function() m.texture:play() end)
             self._isVideo = true
-            -- the initial glyph has to match reality: with autoplay off nothing is playing
-    self:_setPlaying(props(self).autoplay ~= false)
+            self:_setPlaying(not autoplayGlyph and true or props(self).autoplay ~= false)
         end
     end
 
-    function target:pause()
+    function target:play()
+        self:_playSelf(false)
+        self:_eachOnPage(function(o) o:_playSelf(false) end)
+    end
+
+    function target:_pauseSelf()
         local m = self.movie
         if m and m.texture then
             pcall(function() m.texture:pause() end)
             self:_setPlaying(false)
         end
+    end
+
+    function target:pause()
+        self:_pauseSelf()
+        self:_eachOnPage(function(o) o:_pauseSelf() end)
     end
 
     function target:toggle()
@@ -660,7 +698,7 @@ function M.set(target)
     -- use-after-free (it crashed the Simulator) and forced a teardown + rebuild
     -- from a second copy of the file. Fixed in plugin_movie: stop() now reopens the
     -- stream in place and keeps the texture usable, so this is just stop + play.
-    function target:restart()
+    function target:_restartSelf()
         if not self:_ensureVideo() then return end
         local m = self.movie
         pcall(function() m.texture:stop() end)
@@ -672,7 +710,12 @@ function M.set(target)
         trace(self, "restart")
     end
 
-    function target:stop()
+    function target:restart()
+        self:_restartSelf()
+        self:_eachOnPage(function(o) o:_restartSelf() end)
+    end
+
+    function target:_stopSelf()
         local m = self.movie
         if not (m and m.texture) then return end
         -- stop() rewinds to the first frame and leaves the texture usable
@@ -683,8 +726,14 @@ function M.set(target)
         trace(self, "stop (rewound, texture kept)")
     end
 
+    function target:stop()
+        self:_stopSelf()
+        self:_eachOnPage(function(o) o:_stopSelf() end)
+    end
+
     function target:didShow(UI)
         trace(self, "didShow")
+        stackFor(self, UI)
         if self._isVideo then self:play() end
         if self.narrationHandle == nil then self:_startNarration() end
     end
