@@ -168,7 +168,7 @@ end
 -- Built from shapes rather than glyphs: a system font is not guaranteed to carry
 -- media symbols on every platform, and a triangle never renders as a tofu box.
 local function buildControls(self, ref, w, h, group)
-    local BTNS = 5          -- restart, play/pause, stop, rewind, visibility
+    local BTNS = 4          -- restart, play/pause, stop, visibility
     local btnW = math.max(26, math.round(w * 0.075))
     local gap = btnW * 0.35
     local total = btnW * BTNS + gap * (BTNS - 1)
@@ -181,8 +181,8 @@ local function buildControls(self, ref, w, h, group)
     -- touch target, so it must contain every glyph.
     local barH = btnW
     if total > w then
-        -- 5 buttons + 4 gaps = 6.4 x button
-        barH = math.max(16, math.floor((w / 6.4) * 10) / 10)
+        -- 4 buttons + 3 gaps = 5.05 x button
+        barH = math.max(16, math.floor((w / 5.05) * 10) / 10)
         btnW, gap = barH, barH * 0.35
         total = btnW * BTNS + gap * (BTNS - 1)
     end
@@ -252,20 +252,9 @@ local function buildControls(self, ref, w, h, group)
     end)
 
 
-    -- restart from the beginning (⟲): same action as the first button but a
-    -- separate hit target, because "rewind" reads differently from "restart" when
-    -- the clip is 1.5 s long
+    -- visibility (eye / eye with a slash): shows or hides this whole layer — clip
+    -- and poster — so the character leaves the page rather than freezing.
     button(4, function(parent, r)
-        -- ◀◀ : apex on the left
-        local tri1 = display.newPolygon(parent, -r * 0.55, 0, { r, -r, r, r, -r * 0.1, 0 })
-        tri1:setFillColor(0.95, 0.93, 0.88)
-        local tri2 = display.newPolygon(parent, r * 0.55, 0, { r, -r, r, r, -r * 0.1, 0 })
-        tri2:setFillColor(0.95, 0.93, 0.88)
-    end)
-    -- visibility (eye / eye with a slash): shows or hides this layer's clip. The
-    -- poster takes over while the movie is hidden, so the character keeps its
-    -- frame instead of vanishing.
-    button(5, function(parent, r)
         local ring = display.newCircle(parent, 0, 0, r * 1.15)
         ring:setFillColor(0.95, 0.93, 0.88, 0.18)
         ring:setStrokeColor(0.95, 0.93, 0.88)
@@ -285,13 +274,16 @@ local function buildControls(self, ref, w, h, group)
         for index, slot in pairs(slots) do
             if math.abs(lx - slot.x) <= slot.half then
                 trace(self, "tap -> button ", index)
-                if index == 1 or index == 4 then
+                -- 1 restart (rewind + play) · 2 play/pause · 3 stop (rewind,
+                -- stay paused) · 4 visibility. There used to be a fifth button
+                -- with the rewind glyph that ran the same action as button 1.
+                if index == 1 then
                     self:restart()
                 elseif index == 2 then
                     self:toggle()
                 elseif index == 3 then
                     self:stop()
-                elseif index == 5 then
+                elseif index == 4 then
                     self:toggleVisibility()
                 end
                 return true
