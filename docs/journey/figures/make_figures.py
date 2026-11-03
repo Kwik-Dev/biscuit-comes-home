@@ -82,10 +82,31 @@ def contact_sheet(tiles, cols, tile_w, label_h, path, title, subtitle):
     print(f"{os.path.basename(path)}  {sheet.size}")
 
 
+SCENIC = os.path.join(ROOT, "out", "_superseded", "scenic_clips")
+
+
+def scenic_source(slug):
+    """The retired scenic take. Pages p1-p8 are in _superseded; the cover's plate
+    take never left out/biscuit-comes-home/raw/."""
+    for cand in (os.path.join(SCENIC, f"{slug}.mp4"),
+                 os.path.join(OUT, slug, "raw", "2026-11-02_plate.mp4")):
+        if os.path.exists(cand):
+            return cand
+    raise SystemExit(f"no scenic take for {slug}")
+
+
+def scenic_frame(slug, dest):
+    """Mid-frame of the retired scenic take (it is no longer clip.mp4)."""
+    src = scenic_source(slug)
+    subprocess.run([FFMPEG, "-y", "-v", "error", "-i", src, "-vf",
+                    "select=eq(n\\,12)", "-frames:v", "1", dest], check=True)
+    return Image.open(dest).convert("RGB")
+
+
 def fig_renders():
     tiles = []
     for slug in ORDER:
-        im = mid_frame(slug, f"/tmp/jr/{slug}.png")
+        im = scenic_frame(slug, f"/tmp/jr/scenic_{slug}.png")
         small = im.resize((128, 72))
         colours = len(set(small.getdata()))
         m = meta(slug)
@@ -95,9 +116,10 @@ def fig_renders():
                   else f"{colours} colours · chroma take")
         tiles.append((im, label, number))
     contact_sheet(tiles, 5, 380, 34, os.path.join(HERE, "renders_contact_sheet.jpg"),
-                  "Nine renders, one cover — every take at 512×288",
-                  "mid-frame of out/<slug>/clip.mp4 (frame 12 of 25). Colour count = unique RGB "
-                  "in a 128×72 reduction; blank or noise takes land in the low hundreds.")
+                  "The scenic takes, before the keying pass — 512×288, frame 12 of 25",
+                  "mid-frame of out/_superseded/scenic_clips/<slug>.mp4, the takes these pages played "
+                  "until the keying pass. Colour count = unique RGB in a 128×72 reduction; blank or "
+                  "noise takes land in the low hundreds. The clips playing now are keyed takes.")
 
 
 def fig_simulator():

@@ -305,6 +305,7 @@ local function stopNarration(self)
         pcall(audio.stop, self.channel or 3)
         pcall(audio.dispose, self.narrationHandle)
         self.narrationHandle = nil
+        trace(self, "narration stopped")
     end
 end
 
@@ -361,11 +362,8 @@ function M.set(target)
         if p.narration then
             local narrationPath = resolveAsset(p.narration, p.book)
             if narrationPath then
-                local okSnd, snd = pcall(audio.loadSound, narrationPath)
-                if okSnd and snd then
-                    self.narrationHandle = snd
-                    pcall(audio.play, snd)
-                end
+                self._narrationPath = narrationPath
+                self:_startNarration()
             end
         end
 
@@ -440,6 +438,21 @@ function M.set(target)
     --- Build (or rebuild) the MovieTexture + ImageRect for the current page.
     -- Called from create() and from restart(): the plugin cannot seek, so a rewind
     -- is a teardown and a rebuild.
+    --- (Re)start the narration track. Called from create() and from didShow():
+    -- a page turn stops the track, so the returning page has to speak again.
+    function target:_startNarration()
+        if not self._narrationPath then return end
+        stopNarration(self)
+        local okSnd, snd = pcall(audio.loadSound, self._narrationPath)
+        if okSnd and snd then
+            self.narrationHandle = snd
+            pcall(audio.play, snd)
+            trace(self, "narration started")
+        else
+            trace(self, "narration failed: ", tostring(self._narrationPath))
+        end
+    end
+
     function target:_spawnVideo()
         local p = props(self)
         local ref = self._ref or { x = display.contentCenterX, y = display.contentCenterY }
@@ -643,12 +656,15 @@ function M.set(target)
     function target:didShow(UI)
         trace(self, "didShow")
         if self._isVideo then self:play() end
+        if self.narrationHandle == nil then self:_startNarration() end
     end
 
     function target:didHide(UI)
         trace(self, "didHide")
         cancelTimer(self)
         self:pause()
+        -- the page is gone: its narration must not keep playing over the next one
+        stopNarration(self)
         -- Do NOT tear the texture down here. Release/removeSelf on a live
         -- MovieTexture while the plugin's decode thread still holds it is a
         -- use-after-free: it segfaulted the Simulator on a page turn (measured).

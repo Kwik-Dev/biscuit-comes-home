@@ -1,0 +1,34 @@
+# page turn + narration lifecycle — 2026-11-03 11:54 JST  HEAD 3840e25
+# probe: Application:showView(bath-time) -> bread-and-honey -> bath-time
+# log: /tmp/ogv.log (debug = true)
+
+init
+create: name= bath-time_video video= assets/videos/bath-time.ogv book= biscuit-video poster= true plugin= true
+  videoPath= App/biscuit-video/assets/videos/bath-time.ogv
+  _spawnVideo path= App/biscuit-video/assets/videos/bath-time.ogv  plugin= true
+  _spawnVideo OK rect= table: 0xb09f76080  texture= userdata
+narration started
+didShow
+  capture  final_bath-time.png  ok= true   nil
+  +1.5s inSceneGroup= true  controlsInSceneGroup= true
+  +1.5s visible= true  alpha= 1  w= 480  h= 270  currentTime= 1.488  effectSet= true  posterVisible= false
+didHide
+narration stopped
+didShow
+narration started
+didHide
+narration stopped
+init
+create: name= bread-and-honey_video video= assets/videos/bread-and-honey.ogv book= biscuit-video poster= true plugin= true
+  videoPath= App/biscuit-video/assets/videos/bread-and-honey.ogv
+  _spawnVideo path= App/biscuit-video/assets/videos/bread-and-honey.ogv  plugin= true
+  _spawnVideo OK rect= table: 0xb0a383740  texture= userdata
+narration started
+didShow
+  capture  final_bread-and-honey.png  ok= true   nil
+  +1.5s inSceneGroup= true  controlsInSceneGroup= true
+  +1.5s visible= true  alpha= 1  w= 480  h= 270  currentTime= 1.426  effectSet= true  posterVisible= false
+didHide
+narration stopped
+didShow
+narration started
