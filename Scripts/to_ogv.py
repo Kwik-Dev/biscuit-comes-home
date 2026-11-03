@@ -209,20 +209,39 @@ def verify(path: str, expect_fps_max: float = 30.0) -> int:
 # ---------------------------------------------------------------------------
 
 def encode(src: str, dst: str, video_q: int, audio_q: int, fps: float | None,
-           scale: tuple[int, int] | None, install: bool) -> int:
+           scale: tuple[int, int] | None, install: bool,
+           crop: tuple[int, int, int, int] | None = None) -> int:
+    """Encode `src` to Theora.
+
+    `crop` is (x, y, w, h) in source pixels and is applied before scaling. It
+    exists for split takes: a character occupies ~3-13 % of the chroma canvas,
+    so shipping the whole flat field costs 512x288x4 = 590 KB of texture per
+    layer and the same again uploaded every frame, for pixels that key straight
+    out. Cropping is applied here, not to clip.mp4, so the master stays full
+    canvas and can be re-cropped without a re-render.
+    """
     ffmpeg = find_ffmpeg()
     info = ffprobe_json(src)
     v = video_stream(info)
     a = audio_stream(info)
     w, h = int(v.get("width") or 0), int(v.get("height") or 0)
+    filters: list[str] = []
+    if crop:
+        cx, cy, cw, ch = crop
+        # 4:2:0 needs even dimensions and an even origin, or the decoder
+        # subsamples against the wrong phase.
+        cw, ch, cx, cy = cw - cw % 2, ch - ch % 2, cx - cx % 2, cy - cy % 2
+        filters.append(f"crop={cw}:{ch}:{cx}:{cy}")
+        w, h = cw, ch
     if scale:
         w, h = scale
+        filters.append(f"scale={w}:{h}:flags=lanczos")
     w -= w % 2
     h -= h % 2
 
     argv = [ffmpeg, "-v", "error", "-stats", "-i", src]
-    if scale:
-        argv += ["-vf", f"scale={w}:{h}:flags=lanczos"]
+    if filters:
+        argv += ["-vf", ",".join(filters)]
     argv += ["-c:v", "libtheora", "-q:v", str(video_q), "-pix_fmt", "yuv420p"]
     if fps:
         argv += ["-r", f"{fps:g}"]
@@ -262,11 +281,26 @@ def main(argv: list[str]) -> int:
     e.add_argument("--fps", type=float, default=None,
                    help="re-time to this fps; keep it well under config.lua's fps")
     e.add_argument("--scale", nargs=2, type=int, metavar=("W", "H"))
+    e.add_argument("--crop", metavar="X:Y:W:H",
+                   help="crop to one character's box before encoding (split takes)")
     e.add_argument("--install", action="store_true",
                    help="also copy into Solar2D/App/biscuit/assets/videos/")
-    e.set_defaults(func=lambda a: encode(
-        a.input, a.output or os.path.splitext(a.input)[0] + ".ogv",
-        a.video_q, a.audio_q, a.fps, tuple(a.scale) if a.scale else None, a.install))
+
+    def _encode(a) -> int:
+        crop = None
+        if a.crop:
+            try:
+                crop = tuple(int(n) for n in a.crop.replace(",", ":").split(":"))
+            except ValueError:
+                crop = ()
+            if len(crop) != 4:
+                print(f"--crop wants x:y:w:h, got {a.crop!r}", file=sys.stderr)
+                return 2
+        return encode(a.input, a.output or os.path.splitext(a.input)[0] + ".ogv",
+                      a.video_q, a.audio_q, a.fps,
+                      tuple(a.scale) if a.scale else None, a.install, crop)
+
+    e.set_defaults(func=_encode)
 
     v = sub.add_parser("verify", help="check a .ogv against everything theoraplay needs")
     v.add_argument("input")

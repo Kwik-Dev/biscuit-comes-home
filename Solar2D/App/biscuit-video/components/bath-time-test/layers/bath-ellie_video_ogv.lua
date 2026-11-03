@@ -9,15 +9,16 @@ M.properties = {
   book     = "biscuit-video",   -- folder under App/ (Simulator/editor layout)
   video    = "assets/videos/bath-ellie.ogv",
   still    = "assets/images/bath-ellie/bath-ellie_video.png",
-  width    = 1280,
-  height   = 720,
-  x        = 640,
-  y        = 360,
+  width    = 250,
+  height   = 395,
+  x        = 230,
+  y        = 367.5,
   autoplay = true,
   loop     = false,
   channel  = 3,
   volume   = 1,
   fps      = 16,   -- clip frame rate: paces the decoder's update()
+  aspect   = 0.6329,   -- encoded crop is not 16:9
   -- Theora has no alpha: key the flat field at runtime so the page
   -- backdrop shows through.
   chromaEffect = "custom.chromaKey",   -- effect defined by the ogv class

@@ -370,6 +370,10 @@ chroma_shots:
   - id: chroma_bath_biscuit
     for_story: p6
     out_slug: bath-biscuit   # own out/ dir: this take is a page of its own
+    # Cropped to the character's motion-safe box + a >=10 px green margin,
+    # even origin and size for 4:2:0. The layer geometry in the page is
+    # derived from this box by Scripts/video_stories.py.
+    crop: {x: 216, y: 154, w: 96, h: 84}
     subject: biscuit
     duration_s: 5.0
     sprites:
@@ -381,6 +385,10 @@ chroma_shots:
   - id: chroma_bath_ellie
     for_story: p6
     out_slug: bath-ellie   # own out/ dir: this take is a page of its own
+    # Cropped to the character's motion-safe box + a >=10 px green margin,
+    # even origin and size for 4:2:0. The layer geometry in the page is
+    # derived from this box by Scripts/video_stories.py.
+    crop: {x: 42, y: 68, w: 100, h: 158}
     subject: ellie
     duration_s: 5.0
     sprites:
@@ -392,6 +400,10 @@ chroma_shots:
   - id: chroma_bath_dad
     for_story: p6
     out_slug: bath-dad   # own out/ dir: this take is a page of its own
+    # Cropped to the character's motion-safe box + a >=10 px green margin,
+    # even origin and size for 4:2:0. The layer geometry in the page is
+    # derived from this box by Scripts/video_stories.py.
+    crop: {x: 330, y: 2, w: 110, h: 236}
     subject: dad
     duration_s: 5.0
     sprites:

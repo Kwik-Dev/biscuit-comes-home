@@ -259,11 +259,11 @@ stat -f '%z %Sm' "$HOME/Library/Application Support/Corona/Simulator/Plugins/plu
 `bath-time` (p6) ships as a *test page* that stacks three keyed clips instead of
 one, to prove a page can be cut by character:
 
-| layer | shot | sprite placement on the 512×288 plate |
-|---|---|---|
-| `bath-biscuit` | `chroma_bath_biscuit` | x 0.52, y 0.68, h 0.26 |
-| `bath-ellie` | `chroma_bath_ellie` | x 0.18, y 0.50, h 0.55 |
-| `bath-dad` | `chroma_bath_dad` | x 0.76, y 0.52, h 0.60 |
+| layer | shot | sprite placement on the 512×288 plate | encoded size |
+|---|---|---|---|
+| `bath-biscuit` | `chroma_bath_biscuit` | x 0.52, y 0.68, h 0.26 | 96 × 84 |
+| `bath-ellie` | `chroma_bath_ellie` | x 0.18, y 0.50, h 0.55 | 100 × 158 |
+| `bath-dad` | `chroma_bath_dad` | x 0.76, y 0.52, h 0.60 | 110 × 236 |
 
 The three placements are copied from `chroma_bath_splash`, so the layers
 reconstruct that frame exactly — but each character now has its own clip, so it
@@ -289,6 +289,34 @@ Verified in the Simulator at `env.page = "bath-time-test"`: three separate
 `plugin.movie` textures, all keyed, on the page backdrop —
 `docs/evidence/video-book/bath-time-test-three-layers.png`. Purity `1.000` on
 all three takes; the three gates stay green.
+
+### Why the layers are cropped (and why not for file size)
+
+A character occupies 3–13 % of the 512×288 chroma canvas, so each layer shipped
+590 KB of nearly-empty texture. `crop: {x, y, w, h}` on a shot (in the clip's
+own pixels, ≥10 px green margin, even origin/size for 4:2:0) makes
+`render_local.py --shot … --promote` encode `clip.ogv` down to that box.
+`clip.mp4` stays full canvas, so `--shot … --reencode` re-crops with no render.
+
+| | three layers, full canvas | cropped | |
+|---|---|---|---|
+| texture memory | 1.69 MB | 195 KB | 8.9× |
+| pixels composited/frame | 442,368 | 49,824 | 8.9× |
+| texture upload @16 fps | 27.0 MB/s | 3.0 MB/s | 8.9× |
+| file bytes | 101 KB | 111 KB | **+10 %** |
+
+So the crop buys memory and per-frame upload, **not** file size: the flat field
+is the cheapest thing in a Theora frame, and cropping it raises bits per
+remaining pixel. Do not crop for size — drop `--video-q` from 7 to 5 instead.
+
+Consequences worth knowing:
+
+* The page layer is no longer 16:9. `ogv.lua` grows an `aspect` property
+  (default 16:9, unchanged for page takes) and the generated layer carries
+  `aspect` + its own `width`/`height`/`x`/`y`.
+* The ogv class takes its geometry from the *poster object*, so the cropped
+  poster layer is positioned too (`px, py = display.contentCenterX + dx, …`);
+  centre-positioning stacked all three layers on one spot (verified).
 
 Worth knowing: the class's transport bar renders once per video layer, so the
 three bars stack into one at the bottom of the page. That is expected on a test

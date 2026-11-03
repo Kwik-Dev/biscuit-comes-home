@@ -43,6 +43,7 @@ local defaults = {
     chromaTolerance = 0.42,
     controls = true,     -- transport bar: restart / play-pause / stop / rewind
     fps = 16,            -- clip frame rate; paces the decoder's update()
+    aspect = nil,        -- w/h of the clip's box; nil = the page's 16:9
     capture = nil,       -- debug: display.save() this filename into Documents
     debug = false,       -- writes /tmp/ogv.log
 }
@@ -469,11 +470,18 @@ function M.set(target)
 
         local pageW = ref.width or p.width or 480
         local pageH = ref.height or p.height or 320
+        -- The clip fills its box at the clip's own aspect. Every page take is
+        -- 16:9, but a split take is encoded cropped to one character and is
+        -- then taller than it is wide — forcing 16:9 on it would stretch the
+        -- texture. `aspect` (w/h) is emitted by Scripts/video_stories.py from
+        -- the shot's crop box; without it the page's 16:9 rule stands.
+        local aspect = tonumber(p.aspect)
+        if not aspect or aspect <= 0 then aspect = 16 / 9 end
         local w = pageW
-        local h = w * 9 / 16
+        local h = w / aspect
         if h > pageH then
             h = pageH
-            w = h * 16 / 9
+            w = h * aspect
         end
         local rect
 

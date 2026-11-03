@@ -39,6 +39,8 @@ function M:create(UI)
   if false then
     h = w * 9 / 16            -- the clip is 16:9, inside the 3:2 page
   end
+  local px, py = display.contentCenterX, display.contentCenterY
+  
   local ok, obj = pcall(display.newImageRect, UI.sceneGroup, file,
                         system.ResourceDirectory, w, h)
   if not ok or not obj then
@@ -47,7 +49,7 @@ function M:create(UI)
   end
   obj.name = p.name
   obj.anchorX, obj.anchorY = 0.5, 0.5
-  obj.x, obj.y = display.contentCenterX, display.contentCenterY
+  obj.x, obj.y = px, py
   UI.sceneGroup[p.name] = obj
   self.obj = obj
 end

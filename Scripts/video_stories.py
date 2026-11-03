@@ -325,6 +325,10 @@ def build() -> dict[str, Any]:
                 "canvas": [int(fmt["render_width"]), int(fmt["render_height"])],
                 "keying": direction["chroma"],
                 "sprites": raw.get("sprites") or [],
+                # Optional crop on the render canvas; the page layer's geometry
+                # is derived from it (see kwik_files), and render_local.py
+                # encodes clip.ogv down to this box.
+                "crop": raw.get("crop"),
                 "reference_frame": (
                     f"Photoshop/biscuit/video/frames/{raw['id']}.png"
                     if raw.get("sprites") else None
@@ -567,7 +571,9 @@ return require('controller.scene').new(sceneName, model)
 '''
 
 
-def _layer_lua(page: str, name: str, image: str, comment: str) -> str:
+def _layer_lua(page: str, name: str, image: str, comment: str,
+               size: tuple[float, float] | None = None,
+               pos: tuple[float, float] | None = None) -> str:
     """A layer that owns its own image loading.
 
     Deliberately not using components.kwik.layer_image's createImage(): that path
@@ -579,7 +585,19 @@ def _layer_lua(page: str, name: str, image: str, comment: str) -> str:
     Written as a plain template, not an f-string: the body is Lua and its braces
     are not worth escaping.
     """
+    override = ""
+    if size:
+        override = ("w, h = %g, %g   -- cropped layer: its own box, not 16:9 of the page\n"
+                    "  " % (size[0], size[1]))
+        if pos:
+            # The ogv class takes its geometry from this poster object, so the
+            # position has to be here too — centre would stack every cropped
+            # layer on top of the others. Offsets are from the stage centre
+            # because the page frame is centred there.
+            override += ("px = display.contentCenterX + (%g)\n"
+                         "  py = display.contentCenterY + (%g)" % (pos[0], pos[1]))
     return (LAYER_TEMPLATE
+            .replace("__OVERRIDE__", override)
             .replace("__COMMENT__", comment)
             .replace("__NAME__", name)
             .replace("__BOOK__", BOOK_NAME)
@@ -630,6 +648,8 @@ function M:create(UI)
   if __IS_VIDEO__ then
     h = w * 9 / 16            -- the clip is 16:9, inside the 3:2 page
   end
+  local px, py = display.contentCenterX, display.contentCenterY
+  __OVERRIDE__
   local ok, obj = pcall(display.newImageRect, UI.sceneGroup, file,
                         system.ResourceDirectory, w, h)
   if not ok or not obj then
@@ -638,7 +658,7 @@ function M:create(UI)
   end
   obj.name = p.name
   obj.anchorX, obj.anchorY = 0.5, 0.5
-  obj.x, obj.y = display.contentCenterX, display.contentCenterY
+  obj.x, obj.y = px, py
   UI.sceneGroup[p.name] = obj
   self.obj = obj
 end
@@ -658,7 +678,15 @@ return M
 
 
 def _class_lua(page: str, story: dict, has_video: bool, narration: str | None,
-               key_color: str | None = None) -> str:
+               key_color: str | None = None,
+               geom: tuple[float, float, float, float] | None = None) -> str:
+    """The ogv class instance for one layer.
+
+    `geom` = (x, y, w, h) overrides the default full-page placement. A split
+    take is encoded cropped to its character's box, so the layer must be placed
+    and sized to that box; the class otherwise assumes one full-frame clip per
+    page.
+    """
     layer = _layer_name(page)
     w, h = story["frame_size"]
     lines = [
@@ -676,12 +704,24 @@ def _class_lua(page: str, story: dict, has_video: bool, narration: str | None,
         lines.append(f'  video    = "assets/videos/{page}.ogv",')
     else:
         lines.append("  -- video: no clip rendered for this page yet; the still is shown")
+    if geom is None:
+        gx, gy, gw, gh = w // 2, h // 2, w, h
+    else:
+        gx, gy, gw, gh = geom
+        gx, gy, gw, gh = (round(gx, 2), round(gy, 2), round(gw, 2), round(gh, 2))
+        gx = int(gx) if gx == int(gx) else gx
+        gy = int(gy) if gy == int(gy) else gy
+        gw = int(gw) if gw == int(gw) else gw
+        gh = int(gh) if gh == int(gh) else gh
+        # The class fits the clip to its box at the clip's own aspect; a cropped
+        # take is not 16:9, so it must not be stretched back to it.
+        aspect_line = f"  aspect   = {round(gw / gh, 4)},   -- encoded crop is not 16:9\n"
     lines += [
         f'  still    = "assets/images/{page}/{layer}.png",',
-        f"  width    = {w},",
-        f"  height   = {h},",
-        f"  x        = {w // 2},",
-        f"  y        = {h // 2},",
+        f"  width    = {gw},",
+        f"  height   = {gh},",
+        f"  x        = {gx},",
+        f"  y        = {gy},",
         "  autoplay = true,",
         "  loop     = false,",
         "  channel  = 3,",
@@ -690,6 +730,8 @@ def _class_lua(page: str, story: dict, has_video: bool, narration: str | None,
     ]
     if narration:
         lines.append(f'  narration = "assets/audios/{os.path.basename(narration)}",')
+    if geom is not None:
+        lines.append(aspect_line.rstrip("\n"))
     if key_color:
         lines.append('  -- Theora has no alpha: key the flat field at runtime so the page')
         lines.append('  -- backdrop shows through.')
@@ -706,6 +748,75 @@ def _class_lua(page: str, story: dict, has_video: bool, narration: str | None,
         "",
     ]
     return "\n".join(lines)
+
+
+def _canvas_size(built) -> tuple[int, int]:
+    """Width of the canvas the `crop` boxes are written in.
+
+    Not `fmt.render_width`: that is the *delivery* plan (1280x720) and the
+    reference frames are built at it, while this machine renders 512x288
+    (render_local.PROFILE) — and `crop` is applied to the shipped clip, so it is
+    in the clip's pixels. Read it off a rendered clip; fall back to the frame.
+    """
+    for shot in built.get("chroma_shots") or []:
+        if not shot.get("crop"):
+            continue
+        slug = shot.get("out_slug")
+        if not slug:
+            story = next((st for st in built["stories"]
+                          if st["id"] == shot["for_story"]), None)
+            slug = (story or {}).get("name")
+        clip = os.path.join(REPO_ROOT, "out", slug or "", "clip.mp4")
+        if not os.path.exists(clip):
+            continue
+        out = subprocess.run(
+            ["ffprobe", "-v", "error", "-select_streams", "v:0",
+             "-show_entries", "stream=width,height", "-of", "csv=p=0:s=x", clip],
+            capture_output=True, text=True).stdout.strip()
+        if "x" in out:
+            cw, ch = out.split("x")[:2]
+            if cw.isdigit() and ch.isdigit():
+                return int(cw), int(ch)
+    return (int(built["fmt"]["render_width"]), int(built["fmt"]["render_height"]))
+
+
+def _crop_geometry(built, crop) -> tuple[float, float, float, float] | None:
+    """(x, y, w, h) in page units for a layer encoded down to `crop`.
+
+    The full render canvas maps to the page's 1280x720 video frame, so a box on
+    the canvas maps by the same factor. Kept in one place: the class file and the
+    poster must agree, or the still is squashed inside the movie's rect.
+    """
+    if not crop:
+        return None
+    k = 1280 / float(_canvas_size(built)[0])
+    return ((crop["x"] + crop["w"] / 2) * k,
+            (crop["y"] + crop["h"] / 2) * k,
+            crop["w"] * k,
+            crop["h"] * k)
+
+
+#: Content width of a page's video frame: the 1280-wide authored frame x Kwik's
+#: 0.25 scale, which is also the book's 480-unit design width.
+PAGE_CONTENT_W = 480.0
+
+
+def _display_box(built, crop):
+    """(w, h, dx, dy) in content units for a layer cropped to `crop`.
+
+    The clip's canvas maps to the page's 480x270 video frame, centred on the
+    stage, so a crop box maps by 480/canvas_w and its offset is measured from
+    the canvas centre. Sizes and position must both come from here: the ogv
+    class takes its geometry from this poster object.
+    """
+    if not crop:
+        return None
+    cw, ch = _canvas_size(built)
+    k = PAGE_CONTENT_W / float(cw)
+    w, h = crop["w"] * k, crop["h"] * k
+    dx = (crop["x"] + crop["w"] / 2 - cw / 2) * k
+    dy = (crop["y"] + crop["h"] / 2 - ch / 2) * k
+    return (round(w, 2), round(h, 2), round(dx, 2), round(dy, 2))
 
 
 def _test_scene_lua(page: str, label: str, bg_page: str,
@@ -795,9 +906,13 @@ def kwik_files(built) -> dict[str, str]:
             name, story, has_video, narration, keyed)
 
     # Test pages: one page stacking N keyed takes (a page cut by character).
-    # Each layer is a full-canvas chroma clip, so all of them share the page
-    # geometry and the composition is the render's own sprite placement.
+    # A layer whose shot authored a `crop` is encoded down to that box, so the
+    # layer is placed and sized to the box instead of the full page — that is
+    # what keeps the composition identical while the texture shrinks.
     key_color = built["chroma"]["color"]
+    shots_by_id = {sh["id"]: sh for sh in built.get("chroma_shots") or []}
+    canvas_w = int(built["fmt"]["render_width"])
+    page_w = 1280          # the ogv layer's authored frame, from the existing pages
     for tp in built.get("test_pages") or []:
         page = tp["id"]
         label = tp.get("label") or page
@@ -817,12 +932,17 @@ def kwik_files(built) -> dict[str, str]:
             f"background plate for {page} (borrowed from {bg_page})")
         for lay in layers:
             slug = lay["slug"]
+            crop = (shots_by_id.get(lay.get("shot")) or {}).get("crop")
+            box = _display_box(built, crop)
             files[os.path.join(comp, f"{slug}_video.lua")] = _layer_lua(
                 page, f"{slug}_video", f"assets/images/{slug}/{slug}_video.png",
-                f"poster still for the {slug} video layer")
+                f"poster still for the {slug} video layer",
+                size=(box[0], box[1]) if box else None,
+                pos=(box[2], box[3]) if box else None)
+            geom = _crop_geometry(built, crop)
             files[os.path.join(comp, f"{slug}_video_ogv.lua")] = _class_lua(
-                slug, {"frame_size": [1280, 720], "id": page},
-                _clip_path(slug) is not None, None, key_color)
+                slug, {"frame_size": [page_w, 720], "id": page},
+                _clip_path(slug) is not None, None, key_color, geom)
     files[os.path.join(book, "index.lua")] = _index_lua(pages)
     return files
 
@@ -1027,6 +1147,7 @@ def emit_app(built, copy_assets: bool = True) -> list[str]:
                 written.append(os.path.join(aud_root, story["audio"]["narration"]))
 
     # Test pages stack keyed takes that are not pages of their own.
+    shots_by_id = {sh["id"]: sh for sh in built.get("chroma_shots") or []}
     for tp in built.get("test_pages") or []:
         page = tp["id"]
         keyed = built["chroma"]["color"]
@@ -1039,7 +1160,12 @@ def emit_app(built, copy_assets: bool = True) -> list[str]:
                     f"Scripts/render_local.py --shot <shot id> --promote")
             page_dir = os.path.join(img_root, slug)
             os.makedirs(page_dir, exist_ok=True)
-            poster = _write_poster(slug, page_dir, keyed, tol, (960, 540))
+            crop = (shots_by_id.get(lay.get("shot")) or {}).get("crop")
+            geom = _crop_geometry(built, crop)
+            # A full-page layer is 1280x720 page units and ships a 960x540 poster
+            # (0.75x), so a cropped layer keeps the same ratio for its still.
+            psize = (round(geom[2] * 0.75), round(geom[3] * 0.75)) if geom else (960, 540)
+            poster = _write_poster(slug, page_dir, keyed, tol, psize)
             if poster:
                 written.append(poster)
             dst = os.path.join(vid_root, f"{slug}.ogv")

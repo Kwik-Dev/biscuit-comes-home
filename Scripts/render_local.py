@@ -262,7 +262,7 @@ def render_shot(shot_id: str, timeout_s: int, promote: bool) -> str:
 
     if promote:
         shutil.copy2(take, os.path.join(page_dir, "clip.mp4"))
-        encode(slug)
+        encode(slug, shot.get("crop"))
         print(f"[{slug}] promoted to clip.mp4 + clip.ogv")
     else:
         print(f"  next: python3 Scripts/chroma_key.py probe {os.path.relpath(take, REPO_ROOT)}"
@@ -270,12 +270,21 @@ def render_shot(shot_id: str, timeout_s: int, promote: bool) -> str:
     return take
 
 
-def encode(slug: str) -> None:
-    """clip.mp4 -> clip.ogv (+ the replay duplicate). Reuses Scripts/to_ogv.py."""
+def encode(slug: str, crop: dict | None = None) -> None:
+    """clip.mp4 -> clip.ogv (+ the replay duplicate). Reuses Scripts/to_ogv.py.
+
+    `crop` = {x, y, w, h} on the render canvas. A split take is encoded down to
+    its character's box so the layer ships (and uploads) only the pixels that
+    survive the key; clip.mp4 stays full canvas, so re-cropping never needs a
+    re-render.
+    """
     page_dir = os.path.join(OUT, slug)
-    subprocess.run([sys.executable, os.path.join(REPO_ROOT, "Scripts", "to_ogv.py"),
-                    "encode", os.path.join(page_dir, "clip.mp4"),
-                    "-o", os.path.join(page_dir, "clip.ogv")], check=True)
+    argv = [sys.executable, os.path.join(REPO_ROOT, "Scripts", "to_ogv.py"),
+            "encode", os.path.join(page_dir, "clip.mp4"),
+            "-o", os.path.join(page_dir, "clip.ogv")]
+    if crop:
+        argv += ["--crop", f"{int(crop['x'])}:{int(crop['y'])}:{int(crop['w'])}:{int(crop['h'])}"]
+    subprocess.run(argv, check=True)
 
 
 def main(argv: list[str]) -> int:
@@ -284,6 +293,9 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--shot", help="chroma_shots id, e.g. chroma_bath_splash")
     ap.add_argument("--promote", action="store_true",
                     help="with --shot: copy the take to clip.mp4 and encode it")
+    ap.add_argument("--reencode", action="store_true",
+                    help="with --shot: skip the render, just re-encode clip.mp4 "
+                         "with the shot's crop into clip.ogv")
     ap.add_argument("--all-pending", action="store_true")
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--chroma", action="store_true",
@@ -292,6 +304,16 @@ def main(argv: list[str]) -> int:
     args = ap.parse_args(argv)
 
     if args.shot:
+        if args.reencode:
+            shots = {s["id"]: s for s in chroma_shots()}
+            shot = shots.get(args.shot)
+            if shot is None:
+                raise SystemExit(f"unknown chroma shot {args.shot!r}")
+            stories_by_id = {s["id"]: s for s in stories()}
+            slug = shot.get("out_slug") or stories_by_id[shot["for_story"]]["name"]
+            encode(slug, shot.get("crop"))
+            print(f"[{slug}] re-encoded clip.ogv (crop={shot.get('crop')})")
+            return 0
         render_shot(args.shot, args.timeout, args.promote)
         return 0
 

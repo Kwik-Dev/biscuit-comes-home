@@ -657,6 +657,7 @@ chroma_shots:
     x: 0.33
     y: 0.66
     h: 0.44
+  crop: null
   reference_frame: Photoshop/biscuit/video/frames/chroma_cover_pair.png
   prompt: 'Hand-painted children''s picture-book illustration in gouache and coloured pencil on textured
     paper: muted earthy palette of mustard, terracotta, sage and cream, simple flat shapes with visible
@@ -694,6 +695,7 @@ chroma_shots:
   - 720
   keying: *id001
   sprites: []
+  crop: null
   reference_frame: null
   prompt: 'Hand-painted children''s picture-book illustration in gouache and coloured pencil on textured
     paper: muted earthy palette of mustard, terracotta, sage and cream, simple flat shapes with visible
@@ -730,6 +732,7 @@ chroma_shots:
   - 720
   keying: *id001
   sprites: []
+  crop: null
   reference_frame: null
   prompt: 'Hand-painted children''s picture-book illustration in gouache and coloured pencil on textured
     paper: muted earthy palette of mustard, terracotta, sage and cream, simple flat shapes with visible
@@ -766,6 +769,7 @@ chroma_shots:
   - 720
   keying: *id001
   sprites: []
+  crop: null
   reference_frame: null
   prompt: 'Hand-painted children''s picture-book illustration in gouache and coloured pencil on textured
     paper: muted earthy palette of mustard, terracotta, sage and cream, simple flat shapes with visible
@@ -807,6 +811,7 @@ chroma_shots:
     x: 0.66
     y: 0.47
     h: 0.4
+  crop: null
   reference_frame: Photoshop/biscuit/video/frames/chroma_ellie_flowers.png
   prompt: 'Hand-painted children''s picture-book illustration in gouache and coloured pencil on textured
     paper: muted earthy palette of mustard, terracotta, sage and cream, simple flat shapes with visible
@@ -853,6 +858,7 @@ chroma_shots:
     x: 0.4
     y: 0.47
     h: 0.4
+  crop: null
   reference_frame: Photoshop/biscuit/video/frames/chroma_puppy_bounds.png
   prompt: 'Hand-painted children''s picture-book illustration in gouache and coloured pencil on textured
     paper: muted earthy palette of mustard, terracotta, sage and cream, simple flat shapes with visible
@@ -901,6 +907,7 @@ chroma_shots:
     x: 0.7
     y: 0.5
     h: 0.34
+  crop: null
   reference_frame: Photoshop/biscuit/video/frames/chroma_dad_doorway.png
   prompt: 'Hand-painted children''s picture-book illustration in gouache and coloured pencil on textured
     paper: muted earthy palette of mustard, terracotta, sage and cream, simple flat shapes with visible
@@ -945,6 +952,7 @@ chroma_shots:
     x: 0.8
     y: 0.42
     h: 0.62
+  crop: null
   reference_frame: Photoshop/biscuit/video/frames/chroma_path_chase.png
   prompt: 'Hand-painted children''s picture-book illustration in gouache and coloured pencil on textured
     paper: muted earthy palette of mustard, terracotta, sage and cream, simple flat shapes with visible
@@ -995,6 +1003,7 @@ chroma_shots:
     x: 0.2
     y: 0.52
     h: 0.52
+  crop: null
   reference_frame: Photoshop/biscuit/video/frames/chroma_muddy_stranger.png
   prompt: 'Hand-painted children''s picture-book illustration in gouache and coloured pencil on textured
     paper: muted earthy palette of mustard, terracotta, sage and cream, simple flat shapes with visible
@@ -1043,6 +1052,7 @@ chroma_shots:
     x: 0.76
     y: 0.52
     h: 0.6
+  crop: null
   reference_frame: Photoshop/biscuit/video/frames/chroma_bath_splash.png
   prompt: 'Hand-painted children''s picture-book illustration in gouache and coloured pencil on textured
     paper: muted earthy palette of mustard, terracotta, sage and cream, simple flat shapes with visible
@@ -1092,6 +1102,7 @@ chroma_shots:
     x: 0.26
     y: 0.55
     h: 0.42
+  crop: null
   reference_frame: Photoshop/biscuit/video/frames/chroma_bread_honey.png
   prompt: 'Hand-painted children''s picture-book illustration in gouache and coloured pencil on textured
     paper: muted earthy palette of mustard, terracotta, sage and cream, simple flat shapes with visible
@@ -1136,6 +1147,7 @@ chroma_shots:
     x: 0.8
     y: 0.5
     h: 0.55
+  crop: null
   reference_frame: Photoshop/biscuit/video/frames/chroma_asleep_foot.png
   prompt: 'Hand-painted children''s picture-book illustration in gouache and coloured pencil on textured
     paper: muted earthy palette of mustard, terracotta, sage and cream, simple flat shapes with visible
@@ -1177,6 +1189,11 @@ chroma_shots:
     x: 0.52
     y: 0.68
     h: 0.26
+  crop:
+    x: 216
+    y: 154
+    w: 96
+    h: 84
   reference_frame: Photoshop/biscuit/video/frames/chroma_bath_biscuit.png
   prompt: 'Hand-painted children''s picture-book illustration in gouache and coloured pencil on textured
     paper: muted earthy palette of mustard, terracotta, sage and cream, simple flat shapes with visible
@@ -1217,6 +1234,11 @@ chroma_shots:
     x: 0.18
     y: 0.5
     h: 0.55
+  crop:
+    x: 42
+    y: 68
+    w: 100
+    h: 158
   reference_frame: Photoshop/biscuit/video/frames/chroma_bath_ellie.png
   prompt: 'Hand-painted children''s picture-book illustration in gouache and coloured pencil on textured
     paper: muted earthy palette of mustard, terracotta, sage and cream, simple flat shapes with visible
@@ -1258,6 +1280,11 @@ chroma_shots:
     x: 0.76
     y: 0.52
     h: 0.6
+  crop:
+    x: 330
+    y: 2
+    w: 110
+    h: 236
   reference_frame: Photoshop/biscuit/video/frames/chroma_bath_dad.png
   prompt: 'Hand-painted children''s picture-book illustration in gouache and coloured pencil on textured
     paper: muted earthy palette of mustard, terracotta, sage and cream, simple flat shapes with visible
