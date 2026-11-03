@@ -3,9 +3,10 @@
   "name": "bath-time",
   "chosen": "raw/2026-11-02_202222.mp4",
   "takes": [
-    "raw/2026-11-02_202222.mp4"
+    "raw/2026-11-02_202222.mp4",
+    "raw/2026-11-03_093051_chroma.mp4"
   ],
-  "batch_id": "VideoBatch_11-02-2026_062041_013",
+  "batch_id": "VideoBatch_11-02-2026_192849_017",
   "render": {
     "model": "wan22-14b-i2v",
     "width": 512,
@@ -16,6 +17,6 @@
     "speed_profile": "lightx2v-4"
   },
   "keyed": null,
-  "rendered_at": "2026-11-02T20:22:22",
-  "seconds": 101.0
+  "seconds": 100.5,
+  "note": "chroma take evaluated on 2026-11-03 and kept in raw/; it is not a flat field (i2v from the page frame reproduces the scene), so the plate take stays chosen"
 }

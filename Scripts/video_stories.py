@@ -744,7 +744,8 @@ def kwik_files(built) -> dict[str, str]:
         files[os.path.join(layers, f"{_layer_name(name)}.lua")] = _layer_lua(
             name, _layer_name(name), f"assets/images/{name}/{_layer_name(name)}.png",
             f"poster still for the {name} video layer")
-        keyed = (built.get("keyed") or {}).get(page)
+        keyed = ((built.get("keyed") or {}).get(name)
+                    or (built.get("keyed") or {}).get(page))
         files[os.path.join(layers, f"{_layer_name(name)}_ogv.lua")] = _class_lua(
             name, story, has_video, narration, keyed)
     return files
@@ -931,7 +932,8 @@ def emit_app(built, copy_assets: bool = True) -> list[str]:
         page_dir = os.path.join(img_root, name)
         os.makedirs(page_dir, exist_ok=True)
         has_video = _clip_path(name) is not None
-        keyed = (built.get("keyed") or {}).get(page)
+        keyed = ((built.get("keyed") or {}).get(name)
+                    or (built.get("keyed") or {}).get(page))
         tol = float(built["chroma"].get("similarity", 0.14)) * 3.0   # 0.14 -> ~0.42
         poster = _write_poster(name, page_dir, keyed, tol, (960, 540))
         if poster:
