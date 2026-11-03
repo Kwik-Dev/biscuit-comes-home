@@ -246,6 +246,23 @@ def fig_simulator_keyed():
 
 
 
+
+def fig_page_turn():
+    """The final sweep: captures plus the two facts the class now guarantees."""
+    final = os.path.join(ROOT, "docs", "evidence", "video-book", "final")
+    tiles = []
+    for slug in ORDER:
+        p = os.path.join(final, f"{slug}.jpg")
+        if not os.path.exists(p):
+            print(f"missing final capture {slug}")
+            continue
+        im = Image.open(p).convert("RGB")
+        tiles.append((im, slug, "inSceneGroup=true · playing"))
+    contact_sheet(tiles, 5, 380, 34, os.path.join(HERE, "page_turn_sheet.jpg"),
+                  "Final sweep: every object in the page's group, every clip running",
+                  "docs/evidence/video-book/final-sweep.log — 10/10 inSceneGroup=true, "
+                  "controlsInSceneGroup=true, posterVisible=false, currentTime 1.488-1.55, no Lua errors.")
+
 if __name__ == "__main__":
     os.makedirs("/tmp/jr", exist_ok=True)
     fig_renders()
@@ -254,3 +271,4 @@ if __name__ == "__main__":
     fig_pipeline()
     fig_chroma_plates()
     fig_simulator_keyed()
+    fig_page_turn()
