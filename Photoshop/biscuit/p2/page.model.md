@@ -4,12 +4,12 @@
 
 ## Scene Information
 - Page: p2 · Spread: 2 · Source: book.fountain "EXT. FARMHOUSE PORCH - DAY"
-- Action: @ellie stands before @farmhouse, smiling with surprise; @biscuit bounds toward her through the grass, ears flying, tail wagging.
-- Tags: @biscuit @ellie @farmhouse
+- Action: @ellie stands before @porch, smiling with surprise; @biscuit bounds toward her through the grass, ears flying, tail wagging.
+- Tags: @biscuit @ellie @porch
 
 ## Backgrounds
 ### bg
-- Subject: @farmhouse (18) — a weathered stone cottage with a slate roof, a small sage-green door under a climbing rose, a leaning wooden gate and a low stone wall, in a wildflower meadow with a winding chalk path, rolling green hills and a soft cloudy sky behind
+- Subject: @porch — the front of a weathered stone cottage seen close: a sage-green plank door standing open on its hinges, a heavy stone lintel, climbing dog-rose across the wall, two small leaded windows, terracotta pots of geraniums on the flagstones, and rough grass and gravel in the foreground
 - Source: `Photoshop/biscuit/p2/art/bg.png` (rendered art zimage-turbo -> 1536x1024 -> upscale 1920x1280)
 - Size: 2776x1440 (overscan) · Safe composition: 1920x1280 · Aspect: 1.928 / 1.5
 - Plate: both sizes are centre crops of `art/bg-large.png` — the page at 1920x1280, the bleed at 2776x1440 — so the outer 428 px / 80 px are real pixels of the approved art, not a reflection. Nothing essential lives there.
@@ -30,7 +30,7 @@
 ## Assets
 - Photoshop/biscuit/p2/art/bg.png (rendered source: background plate, characters removed)
 - bg provenance (one larger source, two concentric crops):
-  - `Photoshop/biscuit/p2/art/bg.png` — 1920x1280, 3481664 bytes, md5 8db834c921b34fe6849b7709b60038a3
+  - `Photoshop/biscuit/p2/art/bg.png` — 1920x1280, 3836288 bytes, md5 00fcf2a82e75c520f0ade5b97e196f21
   - `Photoshop/biscuit/p2/art/bg-large.png` — 2776x1852, 5867805 bytes, md5 5e79509f41d4204b6da1b89dfe2cd72d
     — the approved 1920x1280 plate enlarged once (near-lossless, `Scripts/upscale_plates.py`); every pixel of the plate below is a real pixel of the approved art, nothing is repeated or reflected;
   - `Photoshop/biscuit/p2/png/bg.png` — 2776x1440, 5676835 bytes, md5 47a0caae4fd576eaa25c4fc47112b9b5
@@ -62,16 +62,38 @@ Characters (keep every detail identical):
 - Ellie: a seven-year-old girl with warm brown skin and short springy dark curls held back by a mustard-yellow ribbon, round gold-rimmed glasses, a sage-green pinafore dress with a patch pocket over a cream long-sleeve shirt, cream tights and little red leather boots
 
 Setting:
-- Farmhouse Meadow: a weathered stone cottage with a slate roof, a small sage-green door under a climbing rose, a leaning wooden gate and a low stone wall, in a wildflower meadow with a winding chalk path, rolling green hills and a soft cloudy sky behind
+- Farmhouse Porch: the front of a weathered stone cottage seen close: a sage-green plank door standing open on its hinges, a heavy stone lintel, climbing dog-rose across the wall, two small leaded windows, terracotta pots of geraniums on the flagstones, and rough grass and gravel in the foreground
 
-Scene: Ellie stands before Farmhouse Meadow, smiling with surprise; Biscuit bounds toward her through the grass, ears flying, tail wagging.
+Scene: Ellie stands before Farmhouse Porch, smiling with surprise; Biscuit bounds toward her through the grass, ears flying, tail wagging.
+
+Full-bleed landscape: the scene runs to every edge of the frame — no border, no margin, no frame, no vignette, no white surround.
+
+Colour: rich, well-saturated gouache pigment — deep meadow greens, warm terracotta stone, clear blue sky. Not washed out, not pastel, not faded.
 
 Composition: the whole scene inside a 3:2 landscape frame, figures centred, nothing essential near the edges.
+```
+
+## Plate Prompt
+
+<!-- the bg plate render for this layered page: setting only, no cast, and no character LoRA ids are sent with it -->
+```text
+Hand-painted children's picture-book illustration in gouache and coloured pencil on textured paper: muted earthy palette of mustard, terracotta, sage and cream, simple flat shapes with visible brush edges, gentle paper grain, warm afternoon light. No 3D render, no photorealism, no glossy mascot look, no text, no lettering, no watermarks.
+
+Setting:
+- Farmhouse Porch: the front of a weathered stone cottage seen close: a sage-green plank door standing open on its hinges, a heavy stone lintel, climbing dog-rose across the wall, two small leaded windows, terracotta pots of geraniums on the flagstones, and rough grass and gravel in the foreground
+
+Empty setting: no characters, no people, no animals, no figures anywhere in the frame — the scene is staged with nothing in it.
+
+Full-bleed landscape: the scene runs to every edge of the frame — no border, no margin, no frame, no vignette, no white surround.
+
+Colour: rich, well-saturated gouache pigment — deep meadow greens, warm terracotta stone, clear blue sky. Not washed out, not pastel, not faded.
+
+View: the porch seen from the garden, rough grass and gravel in the near foreground
 ```
 
 ## Generation
 - Art direction: Hand-painted children's picture-book illustration in gouache and coloured pencil on textured paper: muted earthy palette of mustard, terracotta, sage and cream, simple flat shapes with visible brush edges, gentle paper grain, warm afternoon light. No 3D render, no photorealism, no glossy mascot look, no text, no lettering, no watermarks.
 - model: zimage-turbo · style: artistic · auto_enhance: false
 - negative: text, lettering, watermark, signature, logo, title, words, letters, duplicate characters, extra limbs, deformed hands
-- subject_ids: [15, 16, 18] · size: 1536x1024 → upscale 1920x1280 → bg 2776x1440 via extend
-- triggers applied by the backend, never typed by hand: biscuit_v1, ellie_v1, farmstead_v1
+- subject_ids: [15, 16] · size: 1536x1024 → upscale 1920x1280 → bg 2776x1440 via extend
+- triggers applied by the backend, never typed by hand: biscuit_v1, ellie_v1

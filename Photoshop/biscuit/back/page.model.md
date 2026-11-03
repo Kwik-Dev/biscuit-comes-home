@@ -4,12 +4,12 @@
 
 ## Scene Information
 - Page: back · Spread: back · Source: book.fountain "EXT. CHALK PATH TO THE FARMHOUSE - DUSK"
-- Action: The empty chalk path leading to @farmhouse at dusk, gate half open, a trail of small paw prints curving away into the meadow. No characters. Space at the bottom for a short blurb.
-- Tags: @farmhouse
+- Action: The empty chalk path leading to @dusk_path at dusk, gate half open, a trail of small paw prints curving away into the meadow. No characters. Space at the bottom for a short blurb.
+- Tags: @dusk_path
 
 ## Backgrounds
 ### bg
-- Subject: @farmhouse (18) — a weathered stone cottage with a slate roof, a small sage-green door under a climbing rose, a leaning wooden gate and a low stone wall, in a wildflower meadow with a winding chalk path, rolling green hills and a soft cloudy sky behind
+- Subject: @dusk_path — the chalk path at dusk: a leaning gate half open, long violet shadows across the track, the cottage dark-windowed in the middle distance, a wide band of low amber sky, a few small paw prints in the dust
 - Source: `Photoshop/biscuit/back/art/bg.png` (rendered art zimage-turbo -> 1536x1024 -> upscale 1920x1280)
 - Size: 2776x1440 (overscan) · Safe composition: 1920x1280 · Aspect: 1.928 / 1.5
 - Plate: both sizes are centre crops of `art/bg-large.png` — the page at 1920x1280, the bleed at 2776x1440 — so the outer 428 px / 80 px are real pixels of the approved art, not a reflection. Nothing essential lives there.
@@ -44,9 +44,13 @@
 Hand-painted children's picture-book illustration in gouache and coloured pencil on textured paper: muted earthy palette of mustard, terracotta, sage and cream, simple flat shapes with visible brush edges, gentle paper grain, warm afternoon light. No 3D render, no photorealism, no glossy mascot look, no text, no lettering, no watermarks.
 
 Setting:
-- Farmhouse Meadow: a weathered stone cottage with a slate roof, a small sage-green door under a climbing rose, a leaning wooden gate and a low stone wall, in a wildflower meadow with a winding chalk path, rolling green hills and a soft cloudy sky behind
+- Chalk Path at Dusk: the chalk path at dusk: a leaning gate half open, long violet shadows across the track, the cottage dark-windowed in the middle distance, a wide band of low amber sky, a few small paw prints in the dust
 
-Scene: The empty chalk path leading to Farmhouse Meadow at dusk, gate half open, a trail of small paw prints curving away into the meadow. No characters. Space at the bottom for a short blurb.
+Scene: The empty chalk path leading to Chalk Path at Dusk at dusk, gate half open, a trail of small paw prints curving away into the meadow. No characters. Space at the bottom for a short blurb.
+
+Full-bleed landscape: the scene runs to every edge of the frame — no border, no margin, no frame, no vignette, no white surround.
+
+Colour: rich, well-saturated gouache pigment — deep meadow greens, warm terracotta stone, clear blue sky. Not washed out, not pastel, not faded.
 
 Composition: the whole scene inside a 3:2 landscape frame, figures centred, nothing essential near the edges.
 ```
@@ -55,5 +59,5 @@ Composition: the whole scene inside a 3:2 landscape frame, figures centred, noth
 - Art direction: Hand-painted children's picture-book illustration in gouache and coloured pencil on textured paper: muted earthy palette of mustard, terracotta, sage and cream, simple flat shapes with visible brush edges, gentle paper grain, warm afternoon light. No 3D render, no photorealism, no glossy mascot look, no text, no lettering, no watermarks.
 - model: zimage-turbo · style: artistic · auto_enhance: false
 - negative: text, lettering, watermark, signature, logo, title, words, letters, duplicate characters, extra limbs, deformed hands
-- subject_ids: [18] · size: 1536x1024 → upscale 1920x1280 → bg 2776x1440 via extend
-- triggers applied by the backend, never typed by hand: farmstead_v1
+- subject_ids: [] · size: 1536x1024 → upscale 1920x1280 → bg 2776x1440 via extend
+- triggers applied by the backend, never typed by hand: 

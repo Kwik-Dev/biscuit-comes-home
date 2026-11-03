@@ -4,12 +4,12 @@
 
 ## Scene Information
 - Page: p5 · Spread: 5 · Source: book.fountain "EXT. FARMHOUSE DOORSTEP - LATE AFTERNOON"
-- Action: @dad kneels on the doorstep with the basket of wildflowers beside him, examining @biscuit's muddy paws; @biscuit sits very still and very small; @ellie crouches close, hopeful.
-- Tags: @biscuit @dad @ellie
+- Action: Setting: @doorstep. @dad kneels on the doorstep with the basket of wildflowers beside him, examining @biscuit's muddy paws; @biscuit sits very still and very small; @ellie crouches close, hopeful. Rich gouache with a full tonal range: deep warm darks in the shadows, clean bright highlights, saturated earthy colour, no haze, no washed-out grey wash, sharp painted edges.
+- Tags: @biscuit @dad @doorstep @ellie
 
 ## Backgrounds
 ### bg
-- Subject: none tagged; scenery carries the scene
+- Subject: @doorstep — a low, close view of the cottage's worn stone doorstep and flagstone apron, the base of the drystone wall, a boot scraper and a clay pot, gravel and grass tufts at the edges, the doorway itself out of frame above — a ground-level, intimate composition
 - Source: `Photoshop/biscuit/p5/art/bg.png` (rendered art zimage-turbo -> 1536x1024 -> upscale 1920x1280)
 - Size: 2776x1440 (overscan) · Safe composition: 1920x1280 · Aspect: 1.928 / 1.5
 - Plate: both sizes are centre crops of `art/bg-large.png` — the page at 1920x1280, the bleed at 2776x1440 — so the outer 428 px / 80 px are real pixels of the approved art, not a reflection. Nothing essential lives there.
@@ -36,8 +36,8 @@
 ## Assets
 - Photoshop/biscuit/p5/art/bg.png (rendered source: background plate)
 - bg provenance (one larger source, two concentric crops):
-  - `Photoshop/biscuit/p5/art/bg.png` — 1920x1280, 4347668 bytes, md5 e325b80a8d937d6e278fb75c9d80ed6f
-  - `Photoshop/biscuit/p5/art/bg-large.png` — 2776x1852, 7666076 bytes, md5 ae1e583edab78dc3506125512aa595d3
+  - `Photoshop/biscuit/p5/art/bg.png` — 1920x1280, 4391180 bytes, md5 2c7eb0210a4858e9d083ce6a83e949b3
+  - `Photoshop/biscuit/p5/art/bg-large.png` — 2776x1852, 7759683 bytes, md5 4dff11e73d815a8160c4a43d0d3a4b0c
     — the approved 1920x1280 plate enlarged once (near-lossless, `Scripts/upscale_plates.py`); every pixel of the plate below is a real pixel of the approved art, nothing is repeated or reflected;
   - `Photoshop/biscuit/p5/png/bg.png` — 2776x1440, 7171089 bytes, md5 4bdd19588c854ea6b0f057688a6e0883
     — the centre 2776x1440 crop of bg-large.png (crop: {'top': 206, 'bottom': 206}); its own centre 1920x1280 is the page plate, pixel-for-pixel concentric;
@@ -66,7 +66,14 @@ Characters (keep every detail identical):
 - Dad: a tall lean farmer with a short grey beard, a soft green flat cap, a rust-coloured wool jumper with patched elbows, dark brown corduroy trousers and muddy boots
 - Ellie: a seven-year-old girl with warm brown skin and short springy dark curls held back by a mustard-yellow ribbon, round gold-rimmed glasses, a sage-green pinafore dress with a patch pocket over a cream long-sleeve shirt, cream tights and little red leather boots
 
-Scene: Dad kneels on the doorstep with the basket of wildflowers beside him, examining Biscuit's muddy paws; Biscuit sits very still and very small; Ellie crouches close, hopeful.
+Setting:
+- Farmhouse Doorstep: a low, close view of the cottage's worn stone doorstep and flagstone apron, the base of the drystone wall, a boot scraper and a clay pot, gravel and grass tufts at the edges, the doorway itself out of frame above — a ground-level, intimate composition
+
+Scene: Setting: Farmhouse Doorstep. Dad kneels on the doorstep with the basket of wildflowers beside him, examining Biscuit's muddy paws; Biscuit sits very still and very small; Ellie crouches close, hopeful. Rich gouache with a full tonal range: deep warm darks in the shadows, clean bright highlights, saturated earthy colour, no haze, no washed-out grey wash, sharp painted edges.
+
+Full-bleed landscape: the scene runs to every edge of the frame — no border, no margin, no frame, no vignette, no white surround.
+
+Colour: rich, well-saturated gouache pigment — deep meadow greens, warm terracotta stone, clear blue sky. Not washed out, not pastel, not faded.
 
 Composition: the whole scene inside a 3:2 landscape frame, figures centred, nothing essential near the edges.
 ```

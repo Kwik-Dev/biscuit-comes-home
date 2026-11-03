@@ -4,12 +4,12 @@
 
 ## Scene Information
 - Page: p8 · Spread: 8 · Source: book.fountain "INT. ELLIE'S BEDROOM - NIGHT"
-- Action: One small scruffy terracotta puppy called @biscuit curled asleep at the foot of the bed — a single puppy, not two; @ellie asleep under the quilt; a jam jar of wildflowers on the windowsill, moonlight, the window ajar. No-one else in this scene.
-- Tags: @biscuit @ellie
+- Action: Setting: @bedroom_night. @biscuit, one small scruffy terracotta puppy, lies curled asleep on the pillow at the head of the bed; the quilt covers the rest of the mattress and the floor in front of the bed is bare wood; @ellie asleep standing at the bedside; a jam jar of wildflowers on the windowsill, moonlight, the window ajar.
+- Tags: @bedroom_night @biscuit @ellie
 
 ## Backgrounds
 ### bg
-- Subject: none tagged; scenery carries the scene
+- Subject: @bedroom_night — a small bedroom at night: a patchwork quilt over a wooden bed, a low windowsill holding a jam jar of wildflowers, thin curtains half drawn, moonlight lying in a pale band across bare floorboards, deep blue shadows in the corners
 - Source: `Photoshop/biscuit/p8/art/bg.png` (rendered art zimage-turbo -> 1536x1024 -> upscale 1920x1280)
 - Size: 2776x1440 (overscan) · Safe composition: 1920x1280 · Aspect: 1.928 / 1.5
 - Plate: both sizes are centre crops of `art/bg-large.png` — the page at 1920x1280, the bleed at 2776x1440 — so the outer 428 px / 80 px are real pixels of the approved art, not a reflection. Nothing essential lives there.
@@ -30,8 +30,8 @@
 ## Assets
 - Photoshop/biscuit/p8/art/bg.png (rendered source: background plate)
 - bg provenance (one larger source, two concentric crops):
-  - `Photoshop/biscuit/p8/art/bg.png` — 1920x1280, 3807175 bytes, md5 83ba289d2ffda50b7482140fe37caae3
-  - `Photoshop/biscuit/p8/art/bg-large.png` — 2776x1852, 6538552 bytes, md5 d6f310fd06fa3f0ae22b9213268f483a
+  - `Photoshop/biscuit/p8/art/bg.png` — 1920x1280, 3958092 bytes, md5 7180fcb14167918637dd5a86e573d547
+  - `Photoshop/biscuit/p8/art/bg-large.png` — 2776x1852, 6830957 bytes, md5 162035fb5f0e2fdd2c466549bb37fd5b
     — the approved 1920x1280 plate enlarged once (near-lossless, `Scripts/upscale_plates.py`); every pixel of the plate below is a real pixel of the approved art, nothing is repeated or reflected;
   - `Photoshop/biscuit/p8/png/bg.png` — 2776x1440, 6180544 bytes, md5 2004277ba9b9d9f0fd26755716bf0802
     — the centre 2776x1440 crop of bg-large.png (crop: {'top': 206, 'bottom': 206}); its own centre 1920x1280 is the page plate, pixel-for-pixel concentric;
@@ -59,7 +59,14 @@ Characters (keep every detail identical):
 - Biscuit: a small scruffy terracotta-coloured puppy with one white ear, a knotted teal bandana, short legs and a feathery tail
 - Ellie: a seven-year-old girl with warm brown skin and short springy dark curls held back by a mustard-yellow ribbon, round gold-rimmed glasses, a sage-green pinafore dress with a patch pocket over a cream long-sleeve shirt, cream tights and little red leather boots
 
-Scene: One small scruffy terracotta puppy called Biscuit curled asleep at the foot of the bed — a single puppy, not two; Ellie asleep under the quilt; a jam jar of wildflowers on the windowsill, moonlight, the window ajar. No-one else in this scene.
+Setting:
+- Ellie's Bedroom: a small bedroom at night: a patchwork quilt over a wooden bed, a low windowsill holding a jam jar of wildflowers, thin curtains half drawn, moonlight lying in a pale band across bare floorboards, deep blue shadows in the corners
+
+Scene: Setting: Ellie's Bedroom. Biscuit, one small scruffy terracotta puppy, lies curled asleep on the pillow at the head of the bed; the quilt covers the rest of the mattress and the floor in front of the bed is bare wood; Ellie asleep standing at the bedside; a jam jar of wildflowers on the windowsill, moonlight, the window ajar.
+
+Full-bleed landscape: the scene runs to every edge of the frame — no border, no margin, no frame, no vignette, no white surround.
+
+Colour: rich, well-saturated gouache pigment — deep meadow greens, warm terracotta stone, clear blue sky. Not washed out, not pastel, not faded.
 
 Composition: the whole scene inside a 3:2 landscape frame, figures centred, nothing essential near the edges.
 ```

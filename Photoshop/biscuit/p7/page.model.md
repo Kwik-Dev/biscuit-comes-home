@@ -4,12 +4,12 @@
 
 ## Scene Information
 - Page: p7 · Spread: 7 · Source: book.fountain "INT. FARMHOUSE KITCHEN - EVENING"
-- Action: @dad and @ellie sit at the kitchen table with bread and honey, the stove glowing; @biscuit, clean and fluffy, asleep under the table on a folded blanket.
-- Tags: @biscuit @dad @ellie
+- Action: Setting: @kitchen_table. @dad and @ellie sit at the kitchen table with bread and honey, the stove glowing; @biscuit, clean and fluffy, asleep under the table on a folded blanket. Rich gouache with a full tonal range: deep warm darks in the shadows, clean bright highlights, saturated earthy colour, no haze, no washed-out grey wash, sharp painted edges.
+- Tags: @biscuit @dad @ellie @kitchen_table
 
 ## Backgrounds
 ### bg
-- Subject: none tagged; scenery carries the scene
+- Subject: @kitchen_table — an interior farmhouse kitchen in the evening: a scrubbed wooden table at the centre, a cast-iron stove glowing, copper pans on hooks, shelves of cream crockery, the window dark outside, warm lamplight pooling across the table and the flagstone floor
 - Source: `Photoshop/biscuit/p7/art/bg.png` (rendered art zimage-turbo -> 1536x1024 -> upscale 1920x1280)
 - Size: 2776x1440 (overscan) · Safe composition: 1920x1280 · Aspect: 1.928 / 1.5
 - Plate: both sizes are centre crops of `art/bg-large.png` — the page at 1920x1280, the bleed at 2776x1440 — so the outer 428 px / 80 px are real pixels of the approved art, not a reflection. Nothing essential lives there.
@@ -36,8 +36,8 @@
 ## Assets
 - Photoshop/biscuit/p7/art/bg.png (rendered source: background plate)
 - bg provenance (one larger source, two concentric crops):
-  - `Photoshop/biscuit/p7/art/bg.png` — 1920x1280, 4367221 bytes, md5 5e7c5f939f6ae1b2475c8a7f2bca9834
-  - `Photoshop/biscuit/p7/art/bg-large.png` — 2776x1852, 7704378 bytes, md5 069ff0aa99422a8c083f85b51ec9cd86
+  - `Photoshop/biscuit/p7/art/bg.png` — 1920x1280, 4389932 bytes, md5 8e0ebd1dfec8f78565212211697bf7c1
+  - `Photoshop/biscuit/p7/art/bg-large.png` — 2776x1852, 7754895 bytes, md5 d3a07c5b52dbe440442607df71b33515
     — the approved 1920x1280 plate enlarged once (near-lossless, `Scripts/upscale_plates.py`); every pixel of the plate below is a real pixel of the approved art, nothing is repeated or reflected;
   - `Photoshop/biscuit/p7/png/bg.png` — 2776x1440, 7203328 bytes, md5 7c526d43adba34acd5970879c9909950
     — the centre 2776x1440 crop of bg-large.png (crop: {'top': 206, 'bottom': 206}); its own centre 1920x1280 is the page plate, pixel-for-pixel concentric;
@@ -66,7 +66,14 @@ Characters (keep every detail identical):
 - Dad: a tall lean farmer with a short grey beard, a soft green flat cap, a rust-coloured wool jumper with patched elbows, dark brown corduroy trousers and muddy boots
 - Ellie: a seven-year-old girl with warm brown skin and short springy dark curls held back by a mustard-yellow ribbon, round gold-rimmed glasses, a sage-green pinafore dress with a patch pocket over a cream long-sleeve shirt, cream tights and little red leather boots
 
-Scene: Dad and Ellie sit at the kitchen table with bread and honey, the stove glowing; Biscuit, clean and fluffy, asleep under the table on a folded blanket.
+Setting:
+- Farmhouse Kitchen: an interior farmhouse kitchen in the evening: a scrubbed wooden table at the centre, a cast-iron stove glowing, copper pans on hooks, shelves of cream crockery, the window dark outside, warm lamplight pooling across the table and the flagstone floor
+
+Scene: Setting: Farmhouse Kitchen. Dad and Ellie sit at the kitchen table with bread and honey, the stove glowing; Biscuit, clean and fluffy, asleep under the table on a folded blanket. Rich gouache with a full tonal range: deep warm darks in the shadows, clean bright highlights, saturated earthy colour, no haze, no washed-out grey wash, sharp painted edges.
+
+Full-bleed landscape: the scene runs to every edge of the frame — no border, no margin, no frame, no vignette, no white surround.
+
+Colour: rich, well-saturated gouache pigment — deep meadow greens, warm terracotta stone, clear blue sky. Not washed out, not pastel, not faded.
 
 Composition: the whole scene inside a 3:2 landscape frame, figures centred, nothing essential near the edges.
 ```

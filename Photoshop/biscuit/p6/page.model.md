@@ -4,12 +4,12 @@
 
 ## Scene Information
 - Page: p6 · Spread: 6 · Source: book.fountain "INT. FARMHOUSE KITCHEN - LATE AFTERNOON"
-- Action: @ellie washes @biscuit in the deep stone sink, sleeves rolled up, suds on her nose; @biscuit, half-soaked and scandalised, mid-shake; water flying, @dad's hands holding a towel at the edge of frame.
-- Tags: @biscuit @dad @ellie
+- Action: Setting: @kitchen_sink. @ellie washes @biscuit in the deep stone sink, sleeves rolled up, suds on her nose; @biscuit, half-soaked and scandalised, mid-shake; water flying, @dad's hands holding a towel at the edge of frame. Rich gouache with a full tonal range: deep warm darks in the shadows, clean bright highlights, saturated earthy colour, no haze, no washed-out grey wash, sharp painted edges.
+- Tags: @biscuit @dad @ellie @kitchen_sink
 
 ## Backgrounds
 ### bg
-- Subject: none tagged; scenery carries the scene
+- Subject: @kitchen_sink — an interior farmhouse scullery: a deep stone sink beneath a small square window, a white jug and a soap dish on the sill, a blackened kettle and hanging mugs, a scrubbed wooden counter, whitewashed stone walls, cool afternoon light falling from the window
 - Source: `Photoshop/biscuit/p6/art/bg.png` (rendered art zimage-turbo -> 1536x1024 -> upscale 1920x1280)
 - Size: 2776x1440 (overscan) · Safe composition: 1920x1280 · Aspect: 1.928 / 1.5
 - Plate: both sizes are centre crops of `art/bg-large.png` — the page at 1920x1280, the bleed at 2776x1440 — so the outer 428 px / 80 px are real pixels of the approved art, not a reflection. Nothing essential lives there.
@@ -36,8 +36,8 @@
 ## Assets
 - Photoshop/biscuit/p6/art/bg.png (rendered source: background plate)
 - bg provenance (one larger source, two concentric crops):
-  - `Photoshop/biscuit/p6/art/bg.png` — 1920x1280, 4313622 bytes, md5 a0576140c785742d30cc55be9460c879
-  - `Photoshop/biscuit/p6/art/bg-large.png` — 2776x1852, 7582785 bytes, md5 147899f51195592626a50222efd7e306
+  - `Photoshop/biscuit/p6/art/bg.png` — 1920x1280, 4343308 bytes, md5 9135b70f5d66f318fcf34d85c8009476
+  - `Photoshop/biscuit/p6/art/bg-large.png` — 2776x1852, 7647135 bytes, md5 08ad342280dbd3bb9accf3e20729e5a7
     — the approved 1920x1280 plate enlarged once (near-lossless, `Scripts/upscale_plates.py`); every pixel of the plate below is a real pixel of the approved art, nothing is repeated or reflected;
   - `Photoshop/biscuit/p6/png/bg.png` — 2776x1440, 7040790 bytes, md5 b837d2cc33c7b63f0e2bd6cdb9629801
     — the centre 2776x1440 crop of bg-large.png (crop: {'top': 206, 'bottom': 206}); its own centre 1920x1280 is the page plate, pixel-for-pixel concentric;
@@ -66,7 +66,14 @@ Characters (keep every detail identical):
 - Dad: a tall lean farmer with a short grey beard, a soft green flat cap, a rust-coloured wool jumper with patched elbows, dark brown corduroy trousers and muddy boots
 - Ellie: a seven-year-old girl with warm brown skin and short springy dark curls held back by a mustard-yellow ribbon, round gold-rimmed glasses, a sage-green pinafore dress with a patch pocket over a cream long-sleeve shirt, cream tights and little red leather boots
 
-Scene: Ellie washes Biscuit in the deep stone sink, sleeves rolled up, suds on her nose; Biscuit, half-soaked and scandalised, mid-shake; water flying, Dad's hands holding a towel at the edge of frame.
+Setting:
+- Farmhouse Scullery: an interior farmhouse scullery: a deep stone sink beneath a small square window, a white jug and a soap dish on the sill, a blackened kettle and hanging mugs, a scrubbed wooden counter, whitewashed stone walls, cool afternoon light falling from the window
+
+Scene: Setting: Farmhouse Scullery. Ellie washes Biscuit in the deep stone sink, sleeves rolled up, suds on her nose; Biscuit, half-soaked and scandalised, mid-shake; water flying, Dad's hands holding a towel at the edge of frame. Rich gouache with a full tonal range: deep warm darks in the shadows, clean bright highlights, saturated earthy colour, no haze, no washed-out grey wash, sharp painted edges.
+
+Full-bleed landscape: the scene runs to every edge of the frame — no border, no margin, no frame, no vignette, no white surround.
+
+Colour: rich, well-saturated gouache pigment — deep meadow greens, warm terracotta stone, clear blue sky. Not washed out, not pastel, not faded.
 
 Composition: the whole scene inside a 3:2 landscape frame, figures centred, nothing essential near the edges.
 ```

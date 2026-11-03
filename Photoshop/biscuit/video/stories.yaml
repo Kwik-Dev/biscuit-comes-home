@@ -281,7 +281,9 @@ stories:
   - 15
   - 18
   action: '@ellie runs along the chalk path toward the cottage, looking back over her shoulder, laughing;
-    @biscuit races after her, low to the ground; @farmhouse ahead with its leaning gate open.'
+    @biscuit races after her, low to the ground; @farmhouse ahead with its leaning gate open. Rich gouache
+    with a full tonal range: deep warm darks in the shadows, clean bright highlights, saturated earthy
+    colour, no haze, no washed-out grey wash, sharp painted edges.'
   caption: The puppy followed her all the way home, his little paws drumming on the chalk path.
   duration_s: 5.042
   authored_duration_s: 5.0
@@ -307,7 +309,9 @@ stories:
     Animate the supplied illustration of this scene:
 
     Ellie runs along the chalk path toward the cottage, looking back over her shoulder, laughing; Biscuit
-    races after her, low to the ground; the farmhouse ahead with its leaning gate open.
+    races after her, low to the ground; the farmhouse ahead with its leaning gate open. Rich gouache with
+    a full tonal range: deep warm darks in the shadows, clean bright highlights, saturated earthy colour,
+    no haze, no washed-out grey wash, sharp painted edges.
 
 
     Motion: Ellie runs along the chalk path toward the cottage and looks back over her shoulder, laughing;
@@ -342,7 +346,9 @@ stories:
   - 17
   - 15
   action: '@dad kneels on the doorstep with the basket of wildflowers beside him, examining @biscuit''s
-    muddy paws; @biscuit sits very still and very small; @ellie crouches close, hopeful.'
+    muddy paws; @biscuit sits very still and very small; @ellie crouches close, hopeful. Rich gouache
+    with a full tonal range: deep warm darks in the shadows, clean bright highlights, saturated earthy
+    colour, no haze, no washed-out grey wash, sharp painted edges.'
   caption: Dad set down the basket and looked at the muddy little stranger. "He'll need a name," he said.
   duration_s: 5.042
   authored_duration_s: 5.0
@@ -368,7 +374,9 @@ stories:
     Animate the supplied illustration of this scene:
 
     Dad kneels on the doorstep with the basket of wildflowers beside him, examining Biscuit''s muddy paws;
-    Biscuit sits very still and very small; Ellie crouches close, hopeful.
+    Biscuit sits very still and very small; Ellie crouches close, hopeful. Rich gouache with a full tonal
+    range: deep warm darks in the shadows, clean bright highlights, saturated earthy colour, no haze,
+    no washed-out grey wash, sharp painted edges.
 
 
     Motion: Dad kneels and lifts one of Biscuit''s paws, turning it to look; Biscuit sits very still and
@@ -404,7 +412,8 @@ stories:
   - 15
   action: '@ellie washes @biscuit in the deep stone sink, sleeves rolled up, suds on her nose; @biscuit,
     half-soaked and scandalised, mid-shake; water flying, @dad''s hands holding a towel at the edge of
-    frame.'
+    frame. Rich gouache with a full tonal range: deep warm darks in the shadows, clean bright highlights,
+    saturated earthy colour, no haze, no washed-out grey wash, sharp painted edges.'
   caption: The bath was warm and the puppy was not brave. Suds went everywhere, and Ellie laughed until
     her sides ached.
   duration_s: 5.042
@@ -431,7 +440,9 @@ stories:
     Animate the supplied illustration of this scene:
 
     Ellie washes Biscuit in the deep stone sink, sleeves rolled up, suds on her nose; Biscuit, half-soaked
-    and scandalised, mid-shake; water flying, Dad''s hands holding a towel at the edge of frame.
+    and scandalised, mid-shake; water flying, Dad''s hands holding a towel at the edge of frame. Rich
+    gouache with a full tonal range: deep warm darks in the shadows, clean bright highlights, saturated
+    earthy colour, no haze, no washed-out grey wash, sharp painted edges.
 
 
     Motion: Biscuit, half-soaked and scandalised, shakes hard once; a sheet of suds and water flies across
@@ -466,7 +477,9 @@ stories:
   - 17
   - 15
   action: '@dad and @ellie sit at the kitchen table with bread and honey, the stove glowing; @biscuit,
-    clean and fluffy, asleep under the table on a folded blanket.'
+    clean and fluffy, asleep under the table on a folded blanket. Rich gouache with a full tonal range:
+    deep warm darks in the shadows, clean bright highlights, saturated earthy colour, no haze, no washed-out
+    grey wash, sharp painted edges.'
   caption: That night there was bread and honey, and a warm place under the table for a very tired puppy.
   duration_s: 5.042
   authored_duration_s: 6.0
@@ -492,7 +505,9 @@ stories:
     Animate the supplied illustration of this scene:
 
     Dad and Ellie sit at the kitchen table with bread and honey, the stove glowing; Biscuit, clean and
-    fluffy, asleep under the table on a folded blanket.
+    fluffy, asleep under the table on a folded blanket. Rich gouache with a full tonal range: deep warm
+    darks in the shadows, clean bright highlights, saturated earthy colour, no haze, no washed-out grey
+    wash, sharp painted edges.
 
 
     Motion: steam curls off the bread; the stove glow breathes gently; Dad lifts his cup and Ellie reaches
@@ -524,9 +539,10 @@ stories:
   subject_ids:
   - 16
   - 15
-  action: One small scruffy terracotta puppy called @biscuit curled asleep at the foot of the bed — a
-    single puppy, not two; @ellie asleep under the quilt; a jam jar of wildflowers on the windowsill,
-    moonlight, the window ajar. No-one else in this scene.
+  action: '@biscuit, one small scruffy terracotta puppy, lies curled asleep on the pillow at the head
+    of the bed; the quilt covers the rest of the mattress and the floor in front of the bed is bare wood;
+    @ellie asleep standing at the bedside; a jam jar of wildflowers on the windowsill, moonlight, the
+    window ajar.'
   caption: Biscuit fell asleep at the end of Ellie's bed, one ear twitching, while the wildflowers nodded
     on the windowsill.
   duration_s: 5.042
@@ -552,9 +568,9 @@ stories:
 
     Animate the supplied illustration of this scene:
 
-    One small scruffy terracotta puppy called Biscuit curled asleep at the foot of the bed — a single
-    puppy, not two; Ellie asleep under the quilt; a jam jar of wildflowers on the windowsill, moonlight,
-    the window ajar. No-one else in this scene.
+    Biscuit, one small scruffy terracotta puppy, lies curled asleep on the pillow at the head of the bed;
+    the quilt covers the rest of the mattress and the floor in front of the bed is bare wood; Ellie asleep
+    standing at the bedside; a jam jar of wildflowers on the windowsill, moonlight, the window ajar.
 
 
     Motion: moonlight through the ajar window moves the curtain a little; the wildflowers on the windowsill
