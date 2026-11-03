@@ -2,7 +2,7 @@
   "page": "/tmp/jr/page_en.png",
   "html": "docs/journey-video-book.html",
   "out": "docs/journey-video-book.mp4",
-  "content_end": 15414,
+  "content_end": 19406,
   "lang": "en",
   "intro": {
     "title": "Nine renders to a book that plays",
@@ -13,9 +13,9 @@
     ],
     "rule": true,
     "meta": [
-      "2026-11-02 20:09 - 20:35 JST",
-      "10/10 pages with a clip - 3/3 gates green",
-      "0 Lua errors across ten launches"
+      "2026-11-02 20:09 - 2026-11-03 10:10 JST",
+      "10/10 pages playing - 9/10 keyed on #00B140",
+      "3/3 gates green - 0 Lua errors across ten launches"
     ],
     "tag": "goal mvz5rx3p-wrgmv4 - biscuit-comes-home - sources: goal ledger, out/*/meta.json, render.log, ogv.log, transport probe"
   },
@@ -93,6 +93,18 @@
     {
       "index": 13,
       "caption": "1.56 s of motion under 7 s of narration — the gap a reader should hear."
+    },
+    {
+      "index": 14,
+      "caption": "The cheap flag fails: a page take animates the room it was given."
+    },
+    {
+      "index": 15,
+      "caption": "Eight sprite plates, eight takes. Purity 1.000 against a 0.90 gate."
+    },
+    {
+      "index": 16,
+      "caption": "Nine pages keyed on paper. The green crosshair was the editor's guide."
     }
   ]
 }

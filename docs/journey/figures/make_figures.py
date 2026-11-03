@@ -22,6 +22,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(
 OUT = os.path.join(ROOT, "out")
 HERE = os.path.dirname(os.path.abspath(__file__))
 SIM = "/tmp/vidbook/sim"
+SIM_KEYED = "/tmp/vidbook/sim_keyed"
 FFMPEG = "/opt/homebrew/Cellar/ffmpeg-full/9.0.2/bin/ffmpeg"
 
 ORDER = ["biscuit-comes-home", "ellie-picks-wildflowers", "biscuit-bounds-out",
@@ -180,9 +181,55 @@ def fig_pipeline():
     print("pipeline.png", im.size)
 
 
+
+def fig_chroma_plates():
+    """The eight sprite plates the keyed takes were conditioned on."""
+    plates = [("chroma_ellie_flowers", "p1 ellie-picks-wildflowers", "1 sprite"),
+              ("chroma_puppy_bounds", "p2 biscuit-bounds-out", "2 sprites"),
+              ("chroma_dad_doorway", "p3 dad-in-the-doorway", "3 sprites"),
+              ("chroma_path_chase", "p4 chalk-path-chase", "2 sprites"),
+              ("chroma_muddy_stranger", "p5 muddy-little-stranger", "3 sprites"),
+              ("chroma_bath_splash", "p6 bath-time", "3 sprites"),
+              ("chroma_bread_honey", "p7 bread-and-honey", "3 sprites"),
+              ("chroma_asleep_foot", "p8 asleep-at-the-foot", "2 sprites")]
+    tiles = []
+    for pid, label, count in plates:
+        src = os.path.join(ROOT, "Photoshop", "biscuit", "video", "frames", f"{pid}.png")
+        if not os.path.exists(src):
+            print(f"missing plate {pid}")
+            continue
+        im = Image.open(src).convert("RGB")
+        tiles.append((im, label, count + " · flat #00B140"))
+    contact_sheet(tiles, 4, 420, 34, os.path.join(HERE, "chroma_plates.jpg"),
+                  "Eight plates, one per page: the approved sprite on the flat field",
+                  "video_stories.py --frames builds each from Photoshop/biscuit/_sprites; the take is i2v from this, "
+                  "which is the only way to get a flat field out of the model.")
+
+
+def fig_simulator_keyed():
+    tiles = []
+    for slug in ORDER:
+        p = os.path.join(SIM_KEYED, f"{slug}.png")
+        if not os.path.exists(p):
+            print(f"missing keyed capture {slug}")
+            continue
+        im = Image.open(p).convert("RGB")
+        small = im.resize((96, 59))
+        px = list(small.getdata())
+        green = sum(1 for r, g, b in px if g > 90 and g - r > 40 and g - b > 40) / len(px)
+        tiles.append((im, slug, f"green {green:.4f} of frame"))
+    contact_sheet(tiles, 5, 380, 34, os.path.join(HERE, "simulator_keyed_sheet.jpg"),
+                  "After keying: nine pages of characters on paper, one page with no cast",
+                  "display.save() at +1.5 s in development mode. The green crosshair is the Kwik editor's "
+                  "centre guide showing through the transparent video; production mode has none.")
+
+
+
 if __name__ == "__main__":
     os.makedirs("/tmp/jr", exist_ok=True)
     fig_renders()
     fig_simulator()
     fig_times()
     fig_pipeline()
+    fig_chroma_plates()
+    fig_simulator_keyed()

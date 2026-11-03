@@ -4,16 +4,20 @@
   "imageDir": "docs/journey/figures",
   "kicker": "biscuit-comes-home · biscuit-video ブック",
   "title": "引き継ぎ書と、再生できる本のあいだにあった九本のレンダー",
-  "subtitle": "表紙ページだけが再生でき、残り九ページは絵とシーンはあってもクリップが無かった。このランは、このマシンで動く唯一のプロファイルで九本をレンダーし、plugin.movie がデコードできる唯一のコーデックにエンコードし、Simulator 上で十ページすべてをトランスポートバー操作まで確認し、三つのゲートを通した。事実の出典は out/<slug>/meta.json、/tmp/vidbook/render.log、/tmp/ogv.log、トランスポート検証ログ、ゴール台帳。",
+  "subtitle": "表紙ページだけが再生でき、残り九ページは絵とシーンはあってもクリップが無かった。このランは、このマシンで動く唯一のプロファイルで九本をレンダーし、さらにユーザーの判断で、登場人物のいるページはすべて表紙と同じ「フラットなクロマ背景のテイクを実行時キー」に作り直した。事実の出典は out/<slug>/meta.json と chroma.json、/tmp/vidbook/render.log、/tmp/ogv.log、トランスポート検証ログ、ゴール台帳。",
   "meta": [
-    "2026-11-02 20:09 – 20:35 JST",
+    "2026-11-02 20:09 – 2026-11-03 10:10 JST",
     "全7タスク · 5完了、2つはこのレポート",
-    "レンダー合計 968.1 秒 · 9テイク · リトライ0"
+    "ページのレンダー 968.1 秒 + キー用テイク8本"
   ],
   "kpis": [
     [
       "10/10",
       "クリップと .ogv を持つページ"
+    ],
+    [
+      "9/10",
+      "#00B140 でキー済みページ"
     ],
     [
       "968 秒",
@@ -68,7 +72,8 @@
     "エンコード": "#1f7a5c",
     "検証": "#7a4fb5",
     "ゲート": "#2a6f8f",
-    "出荷": "#555555"
+    "出荷": "#555555",
+    "キーイング": "#a33b3b"
   },
   "entries": [
     {
@@ -253,6 +258,55 @@
           "caption": "実測の尺。動きはビートではなくアニマティック。"
         }
       ]
+    },
+    {
+      "t": "11-03 09:29",
+      "phase": "キーイング",
+      "title": "ページテイクに --chroma を付けてもフラットな背景は出ない",
+      "body": "「他のページも表紙と同じに」の最短ルートは <code>render_local.py --page bath-time --chroma</code>。最初にそれを試して、動かないことを確認した。リクエストは結局ページのフレームからの image-to-video なので、モデルは与えられた部屋の絵をそのまま動かし、プロンプトのクロマ指定は無視される。戻ってきたテイクの実測は<strong>クリア画素 0.000</strong>、キー後のポスターは不透明率 100%。表紙が成立しているのは、その緑テイクがページ i2v ではなく、承認済みスプライトを #00B140 に合成した画像から作られているからだ。",
+      "evidence": [
+        {
+          "type": "term",
+          "text": "$ .venv/bin/python Scripts/render_local.py --page bath-time --chroma\n[bath-time] 121.6s -> out/bath-time/raw/2026-11-03_093051_chroma.mp4\n$ python3 -c \"keyed poster: alpha>200 = 1.000, alpha<40 = 0.000\"\n# not a flat field: the take carries the room it was conditioned on\nThe take and the revert are recorded in out/bath-time/meta.json; the plate take stays chosen.",
+          "caption": "九本を無駄にする前に、安い道を潰した検証。"
+        }
+      ]
+    },
+    {
+      "t": "11-03 09:53",
+      "phase": "キーイング",
+      "title": "スプライトのプレート8枚、テイク8本、しきい値0.90に対して純度1.000",
+      "body": "そこで各ページに <code>chroma_shots</code> を用意した。作りは <code>chroma_cover_pair</code> とまったく同じ：<code>Photoshop/biscuit/_sprites</code> の承認済みスプライトを <code>#00B140</code> に合成し、配置の比率はそのページの情景テイクから写した（花のページのエリーは 0.66、戸口のページは父 0.44 / エリー 0.70 / ビスケット 0.83）。プレート8枚、テイク8本、1本 110.5〜121.6 秒。<code>chroma_key.py probe</code> は8本すべてで中央値<strong>かつ</strong>最小値 <strong>1.000</strong>（しきい値 0.90）を返したので、全数を昇格させた。",
+      "evidence": [
+        {
+          "type": "img",
+          "src": "chroma_plates.jpg",
+          "caption": "テイクが条件づけられた8枚のリファレンスプレート。フラットな #00B140 上のスプライトを、情景フレームの配置で置いている。"
+        },
+        {
+          "type": "term",
+          "text": "$ for p in <8 pages>; do chroma_key.py probe out/$p/<take> --color '#00B140'; done\nellie-picks-wildflowers    purity_median=1.000 purity_min=1.000 verdict=ok\nbiscuit-bounds-out         purity_median=1.000 purity_min=1.000 verdict=ok\ndad-in-the-doorway         purity_median=1.000 purity_min=1.000 verdict=ok\nchalk-path-chase           purity_median=1.000 purity_min=1.000 verdict=ok\nmuddy-little-stranger      purity_median=1.000 purity_min=1.000 verdict=ok\nbath-time                  purity_median=1.000 purity_min=1.000 verdict=ok\nbread-and-honey            purity_median=1.000 purity_min=1.000 verdict=ok\nasleep-at-the-foot         purity_median=1.000 purity_min=1.000 verdict=ok",
+          "caption": "ページごとの probe 出力（原文）。どの行も threshold=0.9。"
+        }
+      ]
+    },
+    {
+      "t": "11-03 10:10",
+      "phase": "キーイング",
+      "title": "Simulator で十ページを再確認：キー済み・再生中・十字線の正体",
+      "body": "十ページすべてを、クラス自身にキャプチャさせて再起動した。9ページが <code>effectSet= true</code> で、以前の背景があった場所が紙になっている。<code>the-empty-path</code> だけは登場人物がいないためキーしていない（キーすると空の緑矩形になる）。キャプチャ内の緑の割合は 0.008〜0.010 で、キー前と同じ値。画面にあるのは紙の上の人物だからだ。ひやりとしたのは、キー済みページの中央に出た明るい緑の十字線。これは Kwik エディタの中央ガイドが、透明になったビデオ層を通して見えているだけで、<code>env.mode = \"production\"</code> のキャプチャでは中央の緑画素は <strong>0</strong> だった。",
+      "evidence": [
+        {
+          "type": "img",
+          "src": "simulator_keyed_sheet.jpg",
+          "caption": "キー後の十ページ（開発モード、+1.5秒でクラスが保存）。緑の十字はエディタのガイドで、クリップではない。"
+        },
+        {
+          "type": "term",
+          "text": "create: name= ellie-picks-wildflowers_video video= assets/videos/ellie-picks-wildflowers.ogv ... plugin= true\n  +1.5s visible= true  alpha= 1  w= 480  h= 270  currentTime= 1.55  effectSet= true  posterVisible= false\n...\ncreate: name= the-empty-path_video video= assets/videos/the-empty-path.ogv ... plugin= true\n  +1.5s visible= true  alpha= 1  w= 480  h= 270  currentTime= 1.488  effectSet= ERR  posterVisible= false\n\ndev mode, bath-time, centre 160x80 px:  156 green px\nproduction, bath-time, same crop:        0 green px",
+          "caption": "スイープ時の /tmp/ogv.log と、十字線を特定した開発／本番の中央比較。"
+        }
+      ]
     }
   ],
   "ledger": {
@@ -311,6 +365,7 @@
     {
       "title": "到達したこと",
       "items": [
+        "<strong>登場人物のいるページはすべてキー済み。</strong>フラットフィールドのテイク8本、probe 純度 1.000（しきい値 0.90）。承認済みスプライトを #00B140 に合成して作図した。",
         "<strong>九本のクリップ、各1テイク、リトライなし。</strong>512×288、<code>wan22-14b-i2v</code> + Lightning、4ステップ、1本 100.5〜111.3 秒、合計 968.1 秒。",
         "<strong>十ページすべてが再生する。</strong>各ページが MovieTexture を生成し、ポスターを隠し、Simulator 上でメディア時間が進む。",
         "<strong>トランスポートバーは本物。</strong>再スタート・一時停止・停止・巻き戻しを、プレート自身のタップハンドラ経由で、プレート・ページとキー済み表紙の両方で確認。Lua エラーなし。",
@@ -321,8 +376,9 @@
     {
       "title": "到達していないこと",
       "items": [
+        "<span class=\"bad\">背景は設計として無くなった。</span>部屋や景色の絵はクリップから外れ、ページは紙の上の人物だけになる。情景テイクは out/_superseded/scenic_clips/ と各 raw/ に残してあり、巻き戻せる。",
+        "<span class=\"bad\">4〜6秒のビートに対し 1.56 秒の動き</span>、ナレーションは 4.2〜9.1 秒。キーイングでは変わっていない。次の一手は 81フレーム（1本約3.2分）。",
         "<span class=\"bad\"><code>but</code> は使っていない。</span>このリポジトリに GitButler プロジェクトが無く、コミットは plain git。逸脱はメッセージに残した。",
-        "<span class=\"bad\">4〜6秒のビートに対し 1.56 秒の動き</span>、ナレーションは 4.2〜9.1 秒。クリップはアニマティックで、次の一手は 81フレーム（1本約3.2分）。",
         "<span class=\"bad\">表紙はまだ甘い。</span>512×288 を 480×270 で表示している。十本すべてを 960×544 で焼き直すのが解決策で、約1時間。",
         "<span class=\"bad\">plugin.movie は今も build.settings で宣言していない</span>。宣言すると Simulator が修正版の上に 2022 年ビルドを入れてしまうため。出荷前に戻す必要がある。",
         "<span class=\"bad\">ツール側の残件が二つ：</span><code>to_ogv.py all</code> は未だにフラットな <code>out/*.mp4</code> を見ており、プラグインには <code>seek()</code> が無い（完全な巻き戻しのみ）。"

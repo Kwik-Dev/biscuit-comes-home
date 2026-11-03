@@ -2,7 +2,7 @@
   "page": "/tmp/jr/page_jp.png",
   "html": "docs/journey-video-book_jp.html",
   "out": "docs/journey-video-book_jp.mp4",
-  "content_end": 16005,
+  "content_end": 19994,
   "lang": "ja",
   "intro": {
     "title": "九本のレンダー、再生する本へ",
@@ -13,9 +13,9 @@
     ],
     "rule": true,
     "meta": [
-      "2026-11-02 20:09 - 20:35 JST",
-      "10/10 ページが再生 · 3/3 ゲート緑",
-      "十回の起動で Lua エラー 0"
+      "2026-11-02 20:09 - 2026-11-03 10:10 JST",
+      "10/10 ページ再生 · 9/10 が #00B140 でキー済み",
+      "3/3 ゲート緑 · 十回の起動で Lua エラー 0"
     ],
     "tag": "goal mvz5rx3p-wrgmv4 - biscuit-comes-home - 出典: ゴール台帳、out/*/meta.json、render.log、ogv.log、トランスポート検証"
   },
@@ -93,6 +93,18 @@
     {
       "index": 13,
       "caption": "1.56秒の動きに7秒のナレーション。"
+    },
+    {
+      "index": 14,
+      "caption": "安い道は失敗する。ページテイクは与えられた部屋を動かす。"
+    },
+    {
+      "index": 15,
+      "caption": "プレート8枚、テイク8本。しきい値0.90に純度1.000。"
+    },
+    {
+      "index": 16,
+      "caption": "九ページが紙の上でキー済み。緑の十字はエディタのガイド。"
     }
   ]
 }
