@@ -11,5 +11,6 @@ local scenes = {
   "bread-and-honey",
   "asleep-at-the-foot",
   "the-empty-path",
+  "bath-time-test",
 }
 return scenes

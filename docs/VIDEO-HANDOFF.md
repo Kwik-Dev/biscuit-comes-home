@@ -251,3 +251,45 @@ stat -f '%z %Sm' "$HOME/Library/Application Support/Corona/Simulator/Plugins/plu
 - `~/GitHub/plugin_movie` (`feature/macos-ios`) — the plugin itself. The `stop()`
   rewinds fix is `1b506d1`; build with `./mac/build.sh`, which also copies the
   dylib into the Simulator's `Plugins/`.
+
+---
+
+## 11. Splitting a page into one layer per character
+
+`bath-time` (p6) ships as a *test page* that stacks three keyed clips instead of
+one, to prove a page can be cut by character:
+
+| layer | shot | sprite placement on the 512×288 plate |
+|---|---|---|
+| `bath-biscuit` | `chroma_bath_biscuit` | x 0.52, y 0.68, h 0.26 |
+| `bath-ellie` | `chroma_bath_ellie` | x 0.18, y 0.50, h 0.55 |
+| `bath-dad` | `chroma_bath_dad` | x 0.76, y 0.52, h 0.60 |
+
+The three placements are copied from `chroma_bath_splash`, so the layers
+reconstruct that frame exactly — but each character now has its own clip, so it
+can be timed, scaled or muted independently. The compositions are authored in
+`Scripts/book.video.yaml`:
+
+* `chroma_shots` holds the three shots, each with **one** sprite. The `out_slug`
+  key sends a shot to its own `out/<out_slug>/`, so a split take can never
+  overwrite the page take it was cut from (`Scripts/render_local.py`).
+* `test_pages` declares the page that stacks them; `Scripts/video_stories.py`
+  emits `<page>.lua` with one `ogv` layer per entry, plus a poster and a keyed
+  class file for each, and copies `out/<slug>/clip.ogv` to
+  `assets/videos/<slug>.ogv`.
+
+```bash
+Scripts/video_stories.py --frames        # builds frames/chroma_bath_*.png
+Scripts/render_local.py --shot chroma_bath_biscuit --promote   # ×3
+Scripts/chroma_key.py probe out/bath-biscuit/clip.mp4 --color '#00B140'
+Scripts/video_stories.py --app
+```
+
+Verified in the Simulator at `env.page = "bath-time-test"`: three separate
+`plugin.movie` textures, all keyed, on the page backdrop —
+`docs/evidence/video-book/bath-time-test-three-layers.png`. Purity `1.000` on
+all three takes; the three gates stay green.
+
+Worth knowing: the class's transport bar renders once per video layer, so the
+three bars stack into one at the bottom of the page. That is expected on a test
+page; hide the controls (`controls = false` on the layer) if it ever ships.

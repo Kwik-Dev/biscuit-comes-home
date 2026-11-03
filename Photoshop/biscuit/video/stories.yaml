@@ -632,6 +632,7 @@ stories:
 chroma_shots:
 - id: chroma_cover_pair
   for_story: cover
+  out_slug: null
   subject: ellie
   subject_id: 15
   duration_s: 5.042
@@ -683,6 +684,7 @@ chroma_shots:
     green anywhere on the character, in the costume or the hair. 5 s at 24 fps.'
 - id: chroma_biscuit_bound
   for_story: p2
+  out_slug: null
   subject: biscuit
   subject_id: 16
   duration_s: 4.042
@@ -718,6 +720,7 @@ chroma_shots:
     green anywhere on the character, in the costume or the hair. 4 s at 24 fps.'
 - id: chroma_biscuit_shake
   for_story: p6
+  out_slug: null
   subject: biscuit
   subject_id: 16
   duration_s: 4.042
@@ -753,6 +756,7 @@ chroma_shots:
     green anywhere on the character, in the costume or the hair. 4 s at 24 fps.'
 - id: chroma_ellie_run
   for_story: p4
+  out_slug: null
   subject: ellie
   subject_id: 15
   duration_s: 4.042
@@ -789,6 +793,7 @@ chroma_shots:
     green anywhere on the character, in the costume or the hair. 4 s at 24 fps.'
 - id: chroma_ellie_flowers
   for_story: p1
+  out_slug: null
   subject: ellie
   subject_id: 15
   duration_s: 5.042
@@ -830,6 +835,7 @@ chroma_shots:
     green anywhere on the character, in the costume or the hair. 5 s at 24 fps.'
 - id: chroma_puppy_bounds
   for_story: p2
+  out_slug: null
   subject: biscuit
   subject_id: 16
   duration_s: 4.042
@@ -873,6 +879,7 @@ chroma_shots:
     green anywhere on the character, in the costume or the hair. 4 s at 24 fps.'
 - id: chroma_dad_doorway
   for_story: p3
+  out_slug: null
   subject: dad
   subject_id: 17
   duration_s: 5.042
@@ -920,6 +927,7 @@ chroma_shots:
     green anywhere on the character, in the costume or the hair. 5 s at 24 fps.'
 - id: chroma_path_chase
   for_story: p4
+  out_slug: null
   subject: ellie
   subject_id: 15
   duration_s: 5.042
@@ -965,6 +973,7 @@ chroma_shots:
     green anywhere on the character, in the costume or the hair. 5 s at 24 fps.'
 - id: chroma_muddy_stranger
   for_story: p5
+  out_slug: null
   subject: dad
   subject_id: 17
   duration_s: 5.042
@@ -1012,6 +1021,7 @@ chroma_shots:
     green anywhere on the character, in the costume or the hair. 5 s at 24 fps.'
 - id: chroma_bath_splash
   for_story: p6
+  out_slug: null
   subject: biscuit
   subject_id: 16
   duration_s: 5.042
@@ -1060,6 +1070,7 @@ chroma_shots:
     green anywhere on the character, in the costume or the hair. 5 s at 24 fps.'
 - id: chroma_bread_honey
   for_story: p7
+  out_slug: null
   subject: dad
   subject_id: 17
   duration_s: 5.042
@@ -1107,6 +1118,7 @@ chroma_shots:
     green anywhere on the character, in the costume or the hair. 5 s at 24 fps.'
 - id: chroma_asleep_foot
   for_story: p8
+  out_slug: null
   subject: ellie
   subject_id: 15
   duration_s: 5.042
@@ -1143,6 +1155,127 @@ chroma_shots:
 
 
     Camera: locked off, full bodies head to toe, no cropping, no zoom
+
+
+    Full body, head to toe, completely inside the frame, nothing cropped. The background is one perfectly
+    flat, uniform, unshaded chroma-key green (#00B140) covering the whole frame: no gradient, no vignette,
+    no floor plane, no scenery, no props the character does not need, no cast shadow, no rim light. No
+    green anywhere on the character, in the costume or the hair. 5 s at 24 fps.'
+- id: chroma_bath_biscuit
+  for_story: p6
+  out_slug: bath-biscuit
+  subject: biscuit
+  subject_id: 16
+  duration_s: 5.042
+  duration_frames: 121
+  canvas:
+  - 1280
+  - 720
+  keying: *id001
+  sprites:
+  - subject: biscuit
+    x: 0.52
+    y: 0.68
+    h: 0.26
+  reference_frame: Photoshop/biscuit/video/frames/chroma_bath_biscuit.png
+  prompt: 'Hand-painted children''s picture-book illustration in gouache and coloured pencil on textured
+    paper: muted earthy palette of mustard, terracotta, sage and cream, simple flat shapes with visible
+    brush edges, gentle paper grain, warm afternoon light. No 3D render, no photorealism, no glossy mascot
+    look, no text, no lettering, no watermarks.
+
+
+    Character (keep every detail identical):
+
+    - Biscuit: a small scruffy terracotta-coloured puppy with one white ear, a knotted teal bandana, short
+    legs and a feathery tail
+
+
+    Scene: the wet puppy shakes hard once from nose to tail, suds and water flying off him, then sits
+    and looks up, scandalised, only his ears and tail-tip still moving.
+
+
+    Camera: locked off, full body head to toe, no cropping, no zoom
+
+
+    Full body, head to toe, completely inside the frame, nothing cropped. The background is one perfectly
+    flat, uniform, unshaded chroma-key green (#00B140) covering the whole frame: no gradient, no vignette,
+    no floor plane, no scenery, no props the character does not need, no cast shadow, no rim light. No
+    green anywhere on the character, in the costume or the hair. 5 s at 24 fps.'
+- id: chroma_bath_ellie
+  for_story: p6
+  out_slug: bath-ellie
+  subject: ellie
+  subject_id: 15
+  duration_s: 5.042
+  duration_frames: 121
+  canvas:
+  - 1280
+  - 720
+  keying: *id001
+  sprites:
+  - subject: ellie
+    x: 0.18
+    y: 0.5
+    h: 0.55
+  reference_frame: Photoshop/biscuit/video/frames/chroma_bath_ellie.png
+  prompt: 'Hand-painted children''s picture-book illustration in gouache and coloured pencil on textured
+    paper: muted earthy palette of mustard, terracotta, sage and cream, simple flat shapes with visible
+    brush edges, gentle paper grain, warm afternoon light. No 3D render, no photorealism, no glossy mascot
+    look, no text, no lettering, no watermarks.
+
+
+    Character (keep every detail identical):
+
+    - Ellie: a seven-year-old girl with warm brown skin and short springy dark curls held back by a mustard-yellow
+    ribbon, round gold-rimmed glasses, a sage-green pinafore dress with a patch pocket over a cream long-sleeve
+    shirt, cream tights and little red leather boots
+
+
+    Scene: the girl laughs until she has to hold her sides, rocking back on her heels and wiping her nose
+    with the back of one hand, curls bouncing with the laugh.
+
+
+    Camera: locked off, full body head to toe, no cropping, no zoom
+
+
+    Full body, head to toe, completely inside the frame, nothing cropped. The background is one perfectly
+    flat, uniform, unshaded chroma-key green (#00B140) covering the whole frame: no gradient, no vignette,
+    no floor plane, no scenery, no props the character does not need, no cast shadow, no rim light. No
+    green anywhere on the character, in the costume or the hair. 5 s at 24 fps.'
+- id: chroma_bath_dad
+  for_story: p6
+  out_slug: bath-dad
+  subject: dad
+  subject_id: 17
+  duration_s: 5.042
+  duration_frames: 121
+  canvas:
+  - 1280
+  - 720
+  keying: *id001
+  sprites:
+  - subject: dad
+    x: 0.76
+    y: 0.52
+    h: 0.6
+  reference_frame: Photoshop/biscuit/video/frames/chroma_bath_dad.png
+  prompt: 'Hand-painted children''s picture-book illustration in gouache and coloured pencil on textured
+    paper: muted earthy palette of mustard, terracotta, sage and cream, simple flat shapes with visible
+    brush edges, gentle paper grain, warm afternoon light. No 3D render, no photorealism, no glossy mascot
+    look, no text, no lettering, no watermarks.
+
+
+    Character (keep every detail identical):
+
+    - Dad: a tall lean farmer with a short grey beard, a soft green flat cap, a rust-coloured wool jumper
+    with patched elbows, dark brown corduroy trousers and muddy boots
+
+
+    Scene: the man keeps rubbing the puppy dry with the towel, shoulders shaking with the effort, then
+    glances down at him and grins.
+
+
+    Camera: locked off, full body head to toe, no cropping, no zoom
 
 
     Full body, head to toe, completely inside the frame, nothing cropped. The background is one perfectly

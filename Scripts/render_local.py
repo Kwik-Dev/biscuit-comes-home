@@ -196,7 +196,10 @@ def render_shot(shot_id: str, timeout_s: int, promote: bool) -> str:
 
     stories_by_id = {s["id"]: s for s in stories()}
     story = stories_by_id[shot["for_story"]]
-    slug = story["name"]
+    # A shot with `out_slug` is a deliverable in its own right (a page split into
+    # per-character layers), so it renders into out/<out_slug>/ and never touches
+    # the page take's clip.mp4/chroma.json. Without it, the shot *is* that page.
+    slug = shot.get("out_slug") or story["name"]
 
     req_path = os.path.join(STORE, "requests", f"{shot_id}.json")
     body = json.load(open(req_path, encoding="utf-8"))["body"]

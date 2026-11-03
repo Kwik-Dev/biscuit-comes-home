@@ -359,3 +359,60 @@ chroma_shots:
       the girl stands still and yawns behind her hand, then lowers it and looks down
       at the bed; the puppy curls tighter at the foot of the bed, one ear twitching,
       and his flank rises and falls.
+
+  # --- p6 cut into one layer per character ---------------------------------
+  # chroma_bath_splash keeps all three cast members on one plate, which bakes
+  # their timing together. These three shots are the same composition split by
+  # character: each sprite keeps the *exact* x/y/h it has in chroma_bath_splash,
+  # so the three keyed .ogv files stack back into the original framing on a
+  # single page (see `test_pages: bath-time-test` below). Placement fractions are
+  # copied, never re-derived, so a split take lands where the together-take does.
+  - id: chroma_bath_biscuit
+    for_story: p6
+    out_slug: bath-biscuit   # own out/ dir: this take is a page of its own
+    subject: biscuit
+    duration_s: 5.0
+    sprites:
+      - {subject: biscuit, x: 0.52, y: 0.68, h: 0.26}
+    camera: "locked off, full body head to toe, no cropping, no zoom"
+    motion: >-
+      the wet puppy shakes hard once from nose to tail, suds and water flying off him,
+      then sits and looks up, scandalised, only his ears and tail-tip still moving.
+  - id: chroma_bath_ellie
+    for_story: p6
+    out_slug: bath-ellie   # own out/ dir: this take is a page of its own
+    subject: ellie
+    duration_s: 5.0
+    sprites:
+      - {subject: ellie, x: 0.18, y: 0.50, h: 0.55}
+    camera: "locked off, full body head to toe, no cropping, no zoom"
+    motion: >-
+      the girl laughs until she has to hold her sides, rocking back on her heels and
+      wiping her nose with the back of one hand, curls bouncing with the laugh.
+  - id: chroma_bath_dad
+    for_story: p6
+    out_slug: bath-dad   # own out/ dir: this take is a page of its own
+    subject: dad
+    duration_s: 5.0
+    sprites:
+      - {subject: dad, x: 0.76, y: 0.52, h: 0.60}
+    camera: "locked off, full body head to toe, no cropping, no zoom"
+    motion: >-
+      the man keeps rubbing the puppy dry with the towel, shoulders shaking with the
+      effort, then glances down at him and grins.
+
+# --- test pages -------------------------------------------------------------
+# A page that stacks several keyed flat-field takes instead of one. This is how a
+# page is cut into one layer per character: each layer is a full-canvas chroma
+# take whose sprite sits at the same x/y/h it has on the together-take, so the
+# layers reconstruct the original composition and each one can be timed, scaled
+# or muted on its own. `out_slug` on the shot keeps it out of the page's own
+# out/<slug>/ so the together-take (chroma_bath_splash) stays untouched.
+test_pages:
+  - id: bath-time-test
+    label: "p6 test — one layer per character"
+    from_story: p6          # the page backdrop is borrowed from here
+    layers:
+      - {slug: bath-biscuit, shot: chroma_bath_biscuit}   # back
+      - {slug: bath-ellie,   shot: chroma_bath_ellie}
+      - {slug: bath-dad,     shot: chroma_bath_dad}       # front
