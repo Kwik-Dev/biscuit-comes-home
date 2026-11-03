@@ -1,9 +1,10 @@
 {
   "page": "p3",
   "name": "dad-in-the-doorway",
-  "chosen": "raw/2026-11-02_201658.mp4",
+  "chosen": "raw/2026-11-03_100226_chroma_dad_doorway.mp4",
   "takes": [
-    "raw/2026-11-02_201658.mp4"
+    "raw/2026-11-02_201658.mp4",
+    "raw/2026-11-03_100226_chroma_dad_doorway.mp4"
   ],
   "batch_id": "VideoBatch_11-02-2026_061517_010",
   "render": {
@@ -15,7 +16,8 @@
     "num_inference_steps": 4,
     "speed_profile": "lightx2v-4"
   },
-  "keyed": null,
+  "keyed": "#00B140",
   "rendered_at": "2026-11-02T20:16:58",
-  "seconds": 100.5
+  "seconds": 100.5,
+  "note": "keyed page: flat #00B140 take from the sprite composite (chroma_dad_doorway), key purity 1.000; the scenic plate take stays in raw/ and in out/_superseded/scenic_clips/"
 }

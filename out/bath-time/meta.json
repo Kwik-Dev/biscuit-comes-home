@@ -1,10 +1,11 @@
 {
   "page": "p6",
   "name": "bath-time",
-  "chosen": "raw/2026-11-02_202222.mp4",
+  "chosen": "raw/2026-11-03_095329_chroma_bath_splash.mp4",
   "takes": [
     "raw/2026-11-02_202222.mp4",
-    "raw/2026-11-03_093051_chroma.mp4"
+    "raw/2026-11-03_093051_chroma.mp4",
+    "raw/2026-11-03_095329_chroma_bath_splash.mp4"
   ],
   "batch_id": "VideoBatch_11-02-2026_192849_017",
   "render": {
@@ -16,7 +17,7 @@
     "num_inference_steps": 4,
     "speed_profile": "lightx2v-4"
   },
-  "keyed": null,
+  "keyed": "#00B140",
   "seconds": 100.5,
-  "note": "chroma take evaluated on 2026-11-03 and kept in raw/; it is not a flat field (i2v from the page frame reproduces the scene), so the plate take stays chosen"
+  "note": "keyed page: flat #00B140 take from the sprite composite (chroma_bath_splash), key purity 1.000; the scenic plate take stays in raw/ and in out/_superseded/scenic_clips/"
 }

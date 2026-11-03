@@ -60,6 +60,16 @@ chroma:
 # way to bind the key colour and keys entire frames out.
 keyed_clips:
   cover: "#00B140"
+  # every page with cast is a flat-field take composited from the approved sprites
+  # (chroma_shots below); "back" has no cast, so its scenic clip stays unkeyed.
+  ellie-picks-wildflowers: "#00B140"
+  biscuit-bounds-out: "#00B140"
+  dad-in-the-doorway: "#00B140"
+  chalk-path-chase: "#00B140"
+  muddy-little-stranger: "#00B140"
+  bath-time: "#00B140"
+  bread-and-honey: "#00B140"
+  asleep-at-the-foot: "#00B140"
 
 tag_aliases:
   farmhouse: "the farmhouse"
@@ -242,3 +252,110 @@ chroma_shots:
     motion: >-
       the girl runs in place at a full sprint, laughing, looking back over her
       shoulder, pinafore and curls swinging, boots lifting high.
+
+  # -------------------------------------------------------------------------
+  # One flat-field shot per page, same pattern as chroma_cover_pair: the
+  # approved sprite is composited onto #00B140, and the i2v take animates that
+  # composition. Placement is copied from the scenic take (fractions of the
+  # 512x288 render canvas) so the characters keep their relative composition;
+  # the room or landscape behind them is deliberately gone.
+  # -------------------------------------------------------------------------
+  - id: chroma_ellie_flowers
+    for_story: p1
+    subject: ellie
+    duration_s: 5.0
+    sprites:
+      - {subject: ellie, x: 0.66, y: 0.47, h: 0.40}
+    camera: "locked off, full body head to toe, no cropping, no zoom"
+    motion: >-
+      the girl walks two steps in place, bends to pick one flower and lifts it to the
+      small bunch in her other hand, then straightens and smiles; her curls and the
+      shoulder of her pinafore shift with the movement.
+  - id: chroma_puppy_bounds
+    for_story: p2
+    subject: biscuit
+    duration_s: 4.0
+    sprites:
+      - {subject: biscuit, x: 0.80, y: 0.60, h: 0.20}
+      - {subject: ellie,   x: 0.40, y: 0.47, h: 0.40}
+    camera: "locked off, full bodies head to toe, no cropping, no zoom"
+    motion: >-
+      the puppy bounds in three strides toward the left, ears flying and tail wagging
+      hard, and skids to a stop; the girl lifts her head and her smile widens, one hand
+      still on her pinafore.
+  - id: chroma_dad_doorway
+    for_story: p3
+    subject: dad
+    duration_s: 5.0
+    sprites:
+      - {subject: biscuit, x: 0.83, y: 0.62, h: 0.16}
+      - {subject: dad,     x: 0.44, y: 0.45, h: 0.48}
+      - {subject: ellie,   x: 0.70, y: 0.50, h: 0.34}
+    camera: "locked off, full bodies head to toe, no cropping, no zoom"
+    motion: >-
+      the man steps forward once and settles, one hand still raised as if on a door
+      frame, pleased; the girl and the puppy turn their heads toward him and keep
+      playing, the puppy's tail never stopping.
+  - id: chroma_path_chase
+    for_story: p4
+    subject: ellie
+    duration_s: 5.0
+    sprites:
+      - {subject: biscuit, x: 0.33, y: 0.48, h: 0.36}
+      - {subject: ellie,   x: 0.80, y: 0.42, h: 0.62}
+    camera: "locked off, full bodies head to toe in frame, running in place, no zoom"
+    motion: >-
+      the girl runs in place at a full sprint, laughing and looking back over her
+      shoulder, pinafore and curls swinging and boots lifting high; the puppy races
+      after her low to the ground, ears flat, front paws kicking forward.
+  - id: chroma_muddy_stranger
+    for_story: p5
+    subject: dad
+    duration_s: 5.0
+    sprites:
+      - {subject: biscuit, x: 0.44, y: 0.72, h: 0.28}
+      - {subject: dad,     x: 0.52, y: 0.55, h: 0.58}
+      - {subject: ellie,   x: 0.20, y: 0.52, h: 0.52}
+    camera: "locked off, full bodies head to toe, no cropping, no zoom"
+    motion: >-
+      the man kneels and lifts one of the puppy's paws to look at it; the puppy sits
+      very still and very small, only his eyes and tail-tip moving; the girl crouches
+      closer, hands on her knees, hopeful.
+  - id: chroma_bath_splash
+    for_story: p6
+    subject: biscuit
+    duration_s: 5.0
+    sprites:
+      - {subject: biscuit, x: 0.52, y: 0.68, h: 0.26}
+      - {subject: ellie,   x: 0.18, y: 0.50, h: 0.55}
+      - {subject: dad,     x: 0.76, y: 0.52, h: 0.60}
+    camera: "locked off, full bodies head to toe, no cropping, no zoom"
+    motion: >-
+      the wet puppy shakes hard once from nose to tail, suds and water flying off him;
+      the girl laughs and leans back holding her sides; the man keeps rubbing the
+      puppy with the towel, shoulders shaking with the effort.
+  - id: chroma_bread_honey
+    for_story: p7
+    subject: dad
+    duration_s: 5.0
+    sprites:
+      - {subject: biscuit, x: 0.72, y: 0.86, h: 0.22}
+      - {subject: dad,     x: 0.55, y: 0.48, h: 0.50}
+      - {subject: ellie,   x: 0.26, y: 0.55, h: 0.42}
+    camera: "locked off, full bodies head to toe, no cropping, no zoom"
+    motion: >-
+      the man lifts his cup and drinks; the girl reaches across for the honey and
+      smiles at him; the puppy asleep at their feet twitches one ear and his flank
+      rises and falls.
+  - id: chroma_asleep_foot
+    for_story: p8
+    subject: ellie
+    duration_s: 5.0
+    sprites:
+      - {subject: biscuit, x: 0.35, y: 0.40, h: 0.22}
+      - {subject: ellie,   x: 0.80, y: 0.50, h: 0.55}
+    camera: "locked off, full bodies head to toe, no cropping, no zoom"
+    motion: >-
+      the girl stands still and yawns behind her hand, then lowers it and looks down
+      at the bed; the puppy curls tighter at the foot of the bed, one ear twitching,
+      and his flank rises and falls.

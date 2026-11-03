@@ -171,6 +171,102 @@ def render(story: dict, chroma: bool, timeout_s: int) -> str:
     return take
 
 
+def chroma_shots() -> list[dict]:
+    path = os.path.join(STORE, "stories.yaml")
+    import yaml
+    with open(path, encoding="utf-8") as fh:
+        return yaml.safe_load(fh).get("chroma_shots") or []
+
+
+def render_shot(shot_id: str, timeout_s: int, promote: bool) -> str:
+    """Render one chroma_shots entry (a sprite composite on a flat field).
+
+    These are *not* page i2v: the reference frame is the approved sprite already
+    keyed onto #00B140, which is the only way to get a flat field out of this
+    model. The take lands in out/<slug>/raw/ and is *not* promoted to clip.mp4
+    until chroma_key.py probe clears the purity gate.
+    """
+    shots = chroma_shots()
+    shot = next((s for s in shots if s["id"] == shot_id), None)
+    if shot is None:
+        raise SystemExit(f"unknown chroma shot {shot_id!r}; have "
+                         + ", ".join(s["id"] for s in shots))
+    if not shot.get("reference_frame"):
+        raise SystemExit(f"{shot_id} has no sprites/reference frame")
+
+    stories_by_id = {s["id"]: s for s in stories()}
+    story = stories_by_id[shot["for_story"]]
+    slug = story["name"]
+
+    req_path = os.path.join(STORE, "requests", f"{shot_id}.json")
+    body = json.load(open(req_path, encoding="utf-8"))["body"]
+    body.update(PROFILE)
+
+    page_dir = os.path.join(OUT, slug)
+    raw_dir = os.path.join(page_dir, "raw")
+    os.makedirs(raw_dir, exist_ok=True)
+
+    started = time.time()
+    resp = api("/api/batch-video/generate/image", body)
+    batch = resp["data"]["batch_id"]
+    print(f"[{slug}] chromatic shot {shot_id} -> {batch} "
+          f"({PROFILE['width']}x{PROFILE['height']}, {PROFILE['duration_frames']}f)")
+
+    status = None
+    while time.time() - started < timeout_s:
+        time.sleep(10)
+        status = api(f"/api/batch-video/status/{batch}").get("data", {})
+        state = str(status.get("status", "")).lower()
+        if state in ("completed", "error", "failed", "cancelled"):
+            break
+        print(f"  {int(time.time() - started):4d}s  {status.get('status')}/"
+              f"{status.get('stage')}  {status.get('progress_pct')}%", flush=True)
+
+    if not status or str(status.get("status")).lower() != "completed":
+        raise SystemExit(f"[{slug}] {shot_id} did not complete: "
+                         f"{json.dumps(status, default=str)[:600]}")
+
+    results = status.get("results") or []
+    rel = (results[0].get("frame_paths") or [None])[0] if results else None
+    if not rel:
+        raise SystemExit(f"[{slug}] completed but no file path in status")
+    src = os.path.join(status.get("output_dir") or
+                       os.path.join(GUAARDVARK_UPLOADS, batch), rel)
+    if not os.path.exists(src):
+        raise SystemExit(f"[{slug}] cannot find {src}")
+
+    stamp = time.strftime("%Y-%m-%d_%H%M%S")
+    take = os.path.join(raw_dir, f"{stamp}_{shot_id}.mp4")
+    shutil.copy2(src, take)
+    print(f"[{slug}] {round(time.time() - started, 1)}s -> "
+          f"{os.path.relpath(take, REPO_ROOT)}")
+
+    shot_meta_path = os.path.join(page_dir, "chroma.json")
+    shot_meta = (json.load(open(shot_meta_path, encoding="utf-8"))
+                 if os.path.exists(shot_meta_path) else {})
+    shot_meta.update({
+        "shot": shot_id, "page": story["id"], "name": slug,
+        "take": os.path.relpath(take, page_dir), "batch_id": batch,
+        "reference_frame": shot["reference_frame"],
+        "render": {k: PROFILE[k] for k in
+                   ("model", "width", "height", "fps", "duration_frames",
+                    "num_inference_steps", "speed_profile")},
+        "keying": shot.get("keying"),
+        "rendered_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        "seconds": round(time.time() - started, 1),
+    })
+    json.dump(shot_meta, open(shot_meta_path, "w", encoding="utf-8"), indent=2)
+
+    if promote:
+        shutil.copy2(take, os.path.join(page_dir, "clip.mp4"))
+        encode(slug)
+        print(f"[{slug}] promoted to clip.mp4 + clip.ogv")
+    else:
+        print(f"  next: python3 Scripts/chroma_key.py probe {os.path.relpath(take, REPO_ROOT)}"
+              f" --color {shot['keying']['color']}")
+    return take
+
+
 def encode(slug: str) -> None:
     """clip.mp4 -> clip.ogv (+ the replay duplicate). Reuses Scripts/to_ogv.py."""
     page_dir = os.path.join(OUT, slug)
@@ -182,12 +278,19 @@ def encode(slug: str) -> None:
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--page", help="slug, e.g. bath-time")
+    ap.add_argument("--shot", help="chroma_shots id, e.g. chroma_bath_splash")
+    ap.add_argument("--promote", action="store_true",
+                    help="with --shot: copy the take to clip.mp4 and encode it")
     ap.add_argument("--all-pending", action="store_true")
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--chroma", action="store_true",
                     help="render on flat #00B140 (then add the page to keyed_clips)")
     ap.add_argument("--timeout", type=int, default=1800)
     args = ap.parse_args(argv)
+
+    if args.shot:
+        render_shot(args.shot, args.timeout, args.promote)
+        return 0
 
     all_stories = stories()
     if args.list:

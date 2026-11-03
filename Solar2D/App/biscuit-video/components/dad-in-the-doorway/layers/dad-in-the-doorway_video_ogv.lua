@@ -19,6 +19,11 @@ M.properties = {
   volume   = 1,
   fps      = 16,   -- clip frame rate: paces the decoder's update()
   narration = "assets/audios/narration_p3.wav",
+  -- Theora has no alpha: key the flat field at runtime so the page
+  -- backdrop shows through.
+  chromaEffect = "custom.chromaKey",   -- effect defined by the ogv class
+  chromaColor = "#00B140",
+  chromaTolerance = 0.42,
   -- Theora has no alpha. To composite this clip over page art, set
   -- chromaEffect = "filter.chromaKey" (the runtime ships
   -- kernel_filter_chromaKey_gl) and bind the key colour per that filter.

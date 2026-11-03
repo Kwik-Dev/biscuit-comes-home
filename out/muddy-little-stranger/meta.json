@@ -1,9 +1,10 @@
 {
   "page": "p5",
   "name": "muddy-little-stranger",
-  "chosen": "raw/2026-11-02_202040.mp4",
+  "chosen": "raw/2026-11-03_100617_chroma_muddy_stranger.mp4",
   "takes": [
-    "raw/2026-11-02_202040.mp4"
+    "raw/2026-11-02_202040.mp4",
+    "raw/2026-11-03_100617_chroma_muddy_stranger.mp4"
   ],
   "batch_id": "VideoBatch_11-02-2026_061849_012",
   "render": {
@@ -15,7 +16,8 @@
     "num_inference_steps": 4,
     "speed_profile": "lightx2v-4"
   },
-  "keyed": null,
+  "keyed": "#00B140",
   "rendered_at": "2026-11-02T20:20:40",
-  "seconds": 110.8
+  "seconds": 110.8,
+  "note": "keyed page: flat #00B140 take from the sprite composite (chroma_muddy_stranger), key purity 1.000; the scenic plate take stays in raw/ and in out/_superseded/scenic_clips/"
 }

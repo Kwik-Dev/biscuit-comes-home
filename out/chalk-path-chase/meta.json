@@ -1,9 +1,10 @@
 {
   "page": "p4",
   "name": "chalk-path-chase",
-  "chosen": "raw/2026-11-02_201849.mp4",
+  "chosen": "raw/2026-11-03_100426_chroma_path_chase.mp4",
   "takes": [
-    "raw/2026-11-02_201849.mp4"
+    "raw/2026-11-02_201849.mp4",
+    "raw/2026-11-03_100426_chroma_path_chase.mp4"
   ],
   "batch_id": "VideoBatch_11-02-2026_061658_011",
   "render": {
@@ -15,7 +16,8 @@
     "num_inference_steps": 4,
     "speed_profile": "lightx2v-4"
   },
-  "keyed": null,
+  "keyed": "#00B140",
   "rendered_at": "2026-11-02T20:18:49",
-  "seconds": 110.7
+  "seconds": 110.7,
+  "note": "keyed page: flat #00B140 take from the sprite composite (chroma_path_chase), key purity 1.000; the scenic plate take stays in raw/ and in out/_superseded/scenic_clips/"
 }

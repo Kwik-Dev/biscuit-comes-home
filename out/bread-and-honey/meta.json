@@ -1,9 +1,10 @@
 {
   "page": "p7",
   "name": "bread-and-honey",
-  "chosen": "raw/2026-11-02_202413.mp4",
+  "chosen": "raw/2026-11-03_100808_chroma_bread_honey.mp4",
   "takes": [
-    "raw/2026-11-02_202413.mp4"
+    "raw/2026-11-02_202413.mp4",
+    "raw/2026-11-03_100808_chroma_bread_honey.mp4"
   ],
   "batch_id": "VideoBatch_11-02-2026_062222_014",
   "render": {
@@ -15,7 +16,8 @@
     "num_inference_steps": 4,
     "speed_profile": "lightx2v-4"
   },
-  "keyed": null,
+  "keyed": "#00B140",
   "rendered_at": "2026-11-02T20:24:13",
-  "seconds": 111.2
+  "seconds": 111.2,
+  "note": "keyed page: flat #00B140 take from the sprite composite (chroma_bread_honey), key purity 1.000; the scenic plate take stays in raw/ and in out/_superseded/scenic_clips/"
 }
