@@ -318,6 +318,12 @@ Consequences worth knowing:
   poster layer is positioned too (`px, py = display.contentCenterX + dx, …`);
   centre-positioning stacked all three layers on one spot (verified).
 
-Worth knowing: the class's transport bar renders once per video layer, so the
-three bars stack into one at the bottom of the page. That is expected on a test
-page; hide the controls (`controls = false` on the layer) if it ever ships.
+Worth knowing: the class's transport bar renders once per video layer, so a
+stacked page shows three of them, one under each character. `buildControls`
+sizes one row of four buttons, and it used to let that row overflow a narrow
+layer: on a 480-wide page take it always fit, but on a ~100-wide cropped layer
+the glyphs were drawn outside the plate — the single touch target — so buttons 1
+and 4 were visible and dead, and on a stacked page one layer's plate covered its
+neighbour's. The bar now shrinks to fit the layer's box (17.8–20.4 units here
+instead of 26), so every glyph sits inside its own hit area and the three bars
+no longer overlap.

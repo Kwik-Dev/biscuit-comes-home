@@ -165,7 +165,23 @@ end
 -- Built from shapes rather than glyphs: a system font is not guaranteed to carry
 -- media symbols on every platform, and a triangle never renders as a tofu box.
 local function buildControls(self, ref, w, h, group)
-    local barH = math.max(26, math.round(w * 0.075))
+    local btnW = math.max(26, math.round(w * 0.075))
+    local gap = btnW * 0.35
+    local total = btnW * 4 + gap * 3
+    -- One row of four buttons has to fit the layer's own box. On a page take
+    -- (480 wide) it always did; a split take is cropped to one character (~100
+    -- wide), and there the row overflowed the plate, which drew the glyphs
+    -- outside their own hit area: visible buttons that could not be tapped. It
+    -- also overflowed the *layer*, so on a stacked page one layer's plate
+    -- covered its neighbour's. Shrink the bar to fit the box; the plate is the
+    -- touch target, so it must contain every glyph.
+    local barH = btnW
+    if total > w then
+        barH = math.max(16, math.floor((w / 5.05) * 10) / 10)
+        btnW, gap = barH, barH * 0.35
+        total = btnW * 4 + gap * 3
+    end
+
     local bar = display.newGroup()
     -- every display object a page creates belongs to the page's sceneGroup; a
     -- parentless group lives on the stage and outlives the page turn
@@ -174,10 +190,8 @@ local function buildControls(self, ref, w, h, group)
 
     local plate = display.newRect(bar, 0, 0, w, barH)
     plate:setFillColor(0, 0, 0, 0.45)
+    plate.isHitTestable = true
 
-    local btnW = barH
-    local gap = barH * 0.35
-    local total = btnW * 4 + gap * 3
     local startX = -total * 0.5 + btnW * 0.5
 
     local slots = {}
