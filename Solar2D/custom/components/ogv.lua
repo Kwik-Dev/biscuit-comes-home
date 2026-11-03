@@ -588,13 +588,28 @@ function M.set(target)
         self._isVideo = true
     end
 
+    --- Is there a usable texture? If not, try to open one exactly once.
+    -- play() and restart() both rebuild from nothing, so each used to call the
+    -- other; with no plugin or no file that recursed until the stack overflowed.
+    function target:_ensureVideo()
+        local m = self.movie
+        if m and m.texture then return true end
+        if self._opening then return false end
+        self._opening = true
+        self:_spawnVideo()
+        self._opening = false
+        m = self.movie
+        return (m ~= nil and m.texture ~= nil)
+    end
+
     function target:play()
         local m = self.movie
         if not m then
             -- stopped/never started: rebuild rather than call play() on a freed
-            -- texture, which is a hard crash
-            self:restart()
-            return
+            -- texture, which is a hard crash. If it cannot be opened (no plugin,
+            -- missing file) the layer simply keeps its still.
+            if not self:_ensureVideo() then return end
+            m = self.movie
         end
         if m.texture then
             pcall(function() m.texture:play() end)
@@ -646,11 +661,8 @@ function M.set(target)
     -- from a second copy of the file. Fixed in plugin_movie: stop() now reopens the
     -- stream in place and keeps the texture usable, so this is just stop + play.
     function target:restart()
+        if not self:_ensureVideo() then return end
         local m = self.movie
-        if not (m and m.texture) then
-            self:play()
-            return
-        end
         pcall(function() m.texture:stop() end)
         self._lastTime = nil
         self._acc = 0
