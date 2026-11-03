@@ -9,7 +9,6 @@ local model = {
     -- legacy "components.<page>.index" path.
     layers = {
       { ["chalk-path-chase_bg"] = { } },
-      { ["split-chalk-path-chase-biscuit_video"] = { class = { "ogv" } } },
       { ["split-chalk-path-chase-ellie_video"] = { class = { "ogv" } } },
     },
     audios = { },

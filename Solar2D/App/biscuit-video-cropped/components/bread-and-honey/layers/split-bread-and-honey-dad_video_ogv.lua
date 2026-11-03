@@ -19,6 +19,7 @@ M.properties = {
   volume   = 1,
   compactControls = true,   -- the plate is the buttons, not the layer
   fps      = 16,   -- clip frame rate: paces the decoder's update()
+  narration = "assets/audios/narration_p7.wav",
   aspect   = 0.589,   -- encoded crop is not 16:9
   -- Theora has no alpha: key the flat field at runtime so the page
   -- backdrop shows through.

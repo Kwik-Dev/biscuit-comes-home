@@ -679,6 +679,10 @@ cropped_book:
   # only its own clip, plates laid out by _bar_layout so they never overlap);
   # `per_page` puts a single bar on the first layer that drives the whole stack.
   controls: per_layer
+  # A layer can be switched off with `enabled: false`; identity_check.py flags the
+  # takes where the model invented cast next to the character (extra puppies, an
+  # extra man). Those layers are not emitted, and a page left with no layer is not
+  # a page of this book.
   pages:
     - page: biscuit-comes-home
       from_story: cover
@@ -696,27 +700,27 @@ cropped_book:
       label: "p2 — the puppy bounds out of the grass"
       layers:
         - {slug: split-biscuit-bounds-out-biscuit, shot: chroma_split_biscuit-bounds-out_biscuit}
-        - {slug: split-biscuit-bounds-out-ellie, shot: chroma_split_biscuit-bounds-out_ellie}
+        - {slug: split-biscuit-bounds-out-ellie, shot: chroma_split_biscuit-bounds-out_ellie, enabled: false}   # identity_check: invented cast in the take
     - page: dad-in-the-doorway
       from_story: p3
       label: "p3 — Dad appears in the doorway"
       layers:
-        - {slug: split-dad-in-the-doorway-biscuit, shot: chroma_split_dad-in-the-doorway_biscuit}
+        - {slug: split-dad-in-the-doorway-biscuit, shot: chroma_split_dad-in-the-doorway_biscuit, enabled: false}   # identity_check: invented cast in the take
         - {slug: split-dad-in-the-doorway-dad, shot: chroma_split_dad-in-the-doorway_dad}
-        - {slug: split-dad-in-the-doorway-ellie, shot: chroma_split_dad-in-the-doorway_ellie}
+        - {slug: split-dad-in-the-doorway-ellie, shot: chroma_split_dad-in-the-doorway_ellie, enabled: false}   # identity_check: invented cast in the take
     - page: chalk-path-chase
       from_story: p4
       label: "p4 — the chase along the chalk path"
       layers:
-        - {slug: split-chalk-path-chase-biscuit, shot: chroma_split_chalk-path-chase_biscuit}
+        - {slug: split-chalk-path-chase-biscuit, shot: chroma_split_chalk-path-chase_biscuit, enabled: false}   # identity_check: invented cast in the take
         - {slug: split-chalk-path-chase-ellie, shot: chroma_split_chalk-path-chase_ellie}
     - page: muddy-little-stranger
       from_story: p5
       label: "p5 — the muddy stranger is examined"
       layers:
-        - {slug: split-muddy-little-stranger-biscuit, shot: chroma_split_muddy-little-stranger_biscuit}
-        - {slug: split-muddy-little-stranger-dad, shot: chroma_split_muddy-little-stranger_dad}
-        - {slug: split-muddy-little-stranger-ellie, shot: chroma_split_muddy-little-stranger_ellie}
+        - {slug: split-muddy-little-stranger-biscuit, shot: chroma_split_muddy-little-stranger_biscuit, enabled: false}   # identity_check: invented cast in the take
+        - {slug: split-muddy-little-stranger-dad, shot: chroma_split_muddy-little-stranger_dad, enabled: false}   # identity_check: invented cast in the take
+        - {slug: split-muddy-little-stranger-ellie, shot: chroma_split_muddy-little-stranger_ellie, enabled: false}   # identity_check: invented cast in the take
     - page: bath-time
       from_story: p6
       label: "p6 — the bath"
@@ -728,9 +732,9 @@ cropped_book:
       from_story: p7
       label: "p7 — bread and honey, a tired puppy"
       layers:
-        - {slug: split-bread-and-honey-biscuit, shot: chroma_split_bread-and-honey_biscuit}
+        - {slug: split-bread-and-honey-biscuit, shot: chroma_split_bread-and-honey_biscuit, enabled: false}   # identity_check: invented cast in the take
         - {slug: split-bread-and-honey-dad, shot: chroma_split_bread-and-honey_dad}
-        - {slug: split-bread-and-honey-ellie, shot: chroma_split_bread-and-honey_ellie}
+        - {slug: split-bread-and-honey-ellie, shot: chroma_split_bread-and-honey_ellie, enabled: false}   # identity_check: invented cast in the take
     - page: asleep-at-the-foot
       from_story: p8
       label: "p8 — asleep at the foot of the bed"

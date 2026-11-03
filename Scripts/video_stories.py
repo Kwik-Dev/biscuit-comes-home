@@ -1184,6 +1184,12 @@ def _cropped_book_files(built) -> dict[str, str]:
     key_color = built["chroma"]["color"]
     shots = {sh["id"]: sh for sh in built.get("chroma_shots") or []}
     pages = [p["page"] for p in spec["pages"]]
+    # `enabled: false` drops a layer: identity_check.py rejects the takes where the
+    # model invented cast beside the character, and a rejected take must not ship.
+    for pg in spec["pages"]:
+        pg["layers"] = [l for l in pg.get("layers", []) if l.get("enabled", True)]
+    pages = [p["page"] for p in spec["pages"] if p.get("layers")]
+    spec["pages"] = [p for p in spec["pages"] if p.get("layers")]
     files[os.path.join(book, "index.lua")] = _index_lua(pages)
 
     # `controls: per_layer` puts a transport under every character (each drives
@@ -1290,6 +1296,18 @@ def emit_cropped_book(built, copy_assets: bool = True) -> list[str]:
             dst = os.path.join(vid_root, f"{slug}.ogv")
             shutil.copy2(clip, dst)
             written.append(dst)
+
+    # Drop what this run no longer emits: a layer switched off with `enabled: false`
+    # (identity_check rejected its take) must not leave its scene, component, video
+    # or poster behind — the tree has to say what the book is.
+    keep = {os.path.abspath(p) for p in written}
+    for root, dirs, files in os.walk(book, topdown=False):
+        for f in files:
+            path = os.path.abspath(os.path.join(root, f))
+            if path not in keep:
+                os.remove(path)
+        if not os.listdir(root):
+            os.rmdir(root) if root != book else None
     return written
 
 

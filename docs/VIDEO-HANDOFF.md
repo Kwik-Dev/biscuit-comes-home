@@ -358,8 +358,11 @@ Scripts/video_stories.py --app           # emits BOTH books
 
 Captures: `docs/evidence/video-book/cropped/*.jpg`.
 Layers, geometry and controls follow §11: `aspect` is the crop's own w/h, the
-movie takes its box from the poster layer, and only the page's first layer
-carries a transport bar (the rest are emitted with `controls = false`).
+movie takes its box from the poster layer, and **every layer carries its own
+four-button transport bar** (emitted with `compactControls = true`, so the plate
+hugs the button row instead of spanning the layer). Under `controls: per_page`
+only the first layer carries one, with `stackSync = true`, and the rest are
+emitted with `controls = false`.
 
 **Texture memory, measured (`w*h*4` per layer):**
 
@@ -441,7 +444,7 @@ Fix if you need `kwik run` specifically: declare `plugin.movie` in
 Simulator install the 2022 marketplace build over the fixed local one, which
 crashes on rewind.
 
-#### One transport per page, driving the whole stack
+#### One transport per page, driving the whole stack *(superseded by `per_layer`)*
 
 A stacked page builds the transport bar on its first layer only; layers 2..n are
 emitted with `controls = false`. That is deliberate — three bars on one page sit
@@ -464,10 +467,13 @@ tap stop       biscuit ct=0.000      dad ct=0.000      ellie ct=0.000
 
 Log: `docs/evidence/video-book/cropped/stack-transport.log`.
 
-If you *want* one bar per character (each clip independently scrubbable), change
-the emitter's `controls=(i == 0)` to `controls=True` in
-`_cropped_book_files()`; `buildControls` already sizes each bar to its own layer,
-so they no longer overlap. The default stays one per page.
+**This is no longer the default** — `cropped_book.controls` in
+`Scripts/book.video.yaml` selects the scheme, and it now ships `per_layer` (one
+bar per character, each driving only its own clip). Opt back into the page-wide
+behaviour above by setting `controls: per_page`, which re-emits the stack with
+`stackSync = true` so that one bar fans out across the page's siblings. The stale
+instruction that used to live here (`controls=(i == 0)` → `controls=True` in
+`_cropped_book_files()`) described the now-superseded emitter and is gone.
 
 #### Transport: one bar per character is the default
 
@@ -523,6 +529,10 @@ should play as one beat.
 | 3 | `■` | stop | to frame 0 | no (stays paused) |
 | 4 | `◉` / `◉̸` | visibility | no | unchanged |
 
+Both schemes use this same four-button bar: under `per_layer` each bar drives its
+own clip, under `per_page` the one bar drives every layer on the page
+(`stackSync`). Nothing in the row changes between them — only the fan-out does.
+
 There *were* five. Button 1 and button 4 (a second rewind glyph) ran the same
 `restart()` — two buttons, one action — so the duplicate is gone and the eye moved
 from slot 5 to slot 4. Pause and stop are genuinely different: pause freezes where
@@ -548,3 +558,60 @@ page; the bar itself stays visible so it can be brought back.
 Four buttons also restore the original row width (4 x button + 3 x 0.35 =
 5.05 x button), which is what `_bar_layout()` in `video_stories.py` mirrors: 21
 bars over 9 pages, 0 overlapping pairs.
+### Identity: a take is only usable if its cast is the cast
+
+The split takes are i2v from an approved sprite on a flat field, and the model uses
+that freedom to invent people: `split-chalk-path-chase-biscuit` draws a redheaded
+girl beside the puppy, `split-muddy-little-stranger-biscuit` draws two men in
+modern clothes at the frame edges, `split-bread-and-honey-biscuit` draws two or
+three puppies. The chroma probe cannot see any of it — the field is clean, the
+*content* is wrong.
+
+`Scripts/identity_check.py` compares each take with the plate it was rendered from
+(`chroma.json` → `reference_frame`), over nine decoded frames:
+
+| signal | what it catches |
+|---|---|
+| `2nd` — biggest other connected blob, relative to the character | two puppies drawn side by side (0.51) |
+| `far` — same, for a blob standing away from the body (≥0.30 of the width) | an invented person at the frame edge (0.81–0.98) |
+| `fill` — bbox fill ratio against the plate | a pose or species that is not the plate's |
+| `colour` — 4×4×4 RGB histogram against the plate | the wrong character entirely |
+
+A detached hand or boot is ~0.20 of the body and hugs it, so it passes; a second
+character of 0.35 or more fails even when adjacent. Verdicts: `ok`, `extra-cast`,
+`shape-drift`, `colour-drift`, `empty`, `no-clip`.
+
+```bash
+.venv/bin/python Scripts/identity_check.py          # table, exit 1 if anything fails
+.venv/bin/python Scripts/identity_check.py --json   # {"takes": [...], "bad": [...]}
+```
+
+Measured on this branch: **12 of 21 takes ok, 9 rejected** — all nine rejected for
+`extra-cast`, every one confirmed by eye
+(`docs/evidence/video-book/cropped/identity-check.log`):
+
+| rejected take | 2nd | far | what is in frame |
+|---|---|---|---|
+| split-biscuit-bounds-out-ellie | 0.98 | 0.94 | Ellie + a puppy at the right edge |
+| split-chalk-path-chase-biscuit | 0.92 | 0.92 | puppy + an invented redheaded girl |
+| split-muddy-little-stranger-biscuit | 0.93 | 0.93 | puppy + two men at the edges |
+| split-muddy-little-stranger-ellie | 0.81 | 0.81 | Ellie + a man with a dog |
+| split-muddy-little-stranger-dad | 0.49 | 0.48 | Dad + a puppy + a kneeling figure |
+| split-bread-and-honey-ellie | 0.53 | 0.53 | Ellie + an invented man |
+| split-bread-and-honey-biscuit | 0.51 | 0.00 | two puppies side by side |
+| split-dad-in-the-doorway-ellie | 0.41 | 0.41 | Ellie + a man at the left edge |
+| split-dad-in-the-doorway-biscuit | 0.21 | 0.21 | puppy + a woman in red at the edge |
+
+Rejected layers are switched off in `book.video.yaml`:
+
+```yaml
+- {slug: split-chalk-path-chase-biscuit, shot: chroma_split_chalk-path-chase_biscuit, enabled: false}
+```
+
+`video_stories.py` skips any layer with `enabled: false`, drops a page left with no
+layer, and **prunes** whatever the run no longer emits (scene, component, poster,
+video) so the tree cannot keep serving a rejected take. The cropped book is now 8
+pages: `muddy-little-stranger` has no usable take at all.
+
+The source takes are not deleted — `out/<slug>/` still holds every one, so a
+re-render replaces them rather than adding to them.

@@ -10,7 +10,6 @@ local model = {
     layers = {
       { ["biscuit-bounds-out_bg"] = { } },
       { ["split-biscuit-bounds-out-biscuit_video"] = { class = { "ogv" } } },
-      { ["split-biscuit-bounds-out-ellie_video"] = { class = { "ogv" } } },
     },
     audios = { },
     groups = { },

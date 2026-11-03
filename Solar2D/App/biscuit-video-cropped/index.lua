@@ -6,7 +6,6 @@ local scenes = {
   "biscuit-bounds-out",
   "dad-in-the-doorway",
   "chalk-path-chase",
-  "muddy-little-stranger",
   "bath-time",
   "bread-and-honey",
   "asleep-at-the-foot",
