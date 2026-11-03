@@ -84,16 +84,32 @@ def parse_model(page: str) -> dict[str, Any]:
     if chars:
         subject_ids = sorted({int(m) for m in re.findall(r"- Cast:\s*(\d+)", chars.group(1))})
 
+    # A layered page ships a *plate* prompt: the plate is the setting with no
+    # characters on it. Character LoRA ids must not be sent with it (the triggers
+    # draw the cast into the plate, and every composited sprite then duplicates a
+    # figure), so the plate request carries no subject ids at all.
+    plate = re.search(
+        r"## Plate Prompt\n+\s*(?:<!--.*?-->\n+)?```text\n(.*?)\n```", text, re.S
+    )
+
     negative_match = re.search(r"^- negative:\s*(.+)$", text, re.M)
     model_match = re.search(r"model:\s*([^\s·]+)", text)
     style_match = re.search(r"style:\s*([^\s·]+)", text)
+    negative = negative_match.group(1).strip() if negative_match else ""
+    if plate:
+        prompt = plate.group(1).strip()
+        subject_ids = []
+        negative = ", ".join(
+            x for x in (negative, "people, person, characters, figures, crowd, child, animal") if x
+        )
+
     return {
         "page": page,
         "prompt": prompt,
         "subject_ids": subject_ids,
         "model": model_match.group(1) if model_match else "zimage-turbo",
         "style": style_match.group(1) if style_match else "artistic",
-        "negative_prompt": negative_match.group(1).strip() if negative_match else "",
+        "negative_prompt": negative,
         "source": os.path.relpath(path, REPO_ROOT),
     }
 
