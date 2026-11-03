@@ -399,3 +399,44 @@ scale or mute per character — not for memory.
   without cutting into the character. The remaining 18 of 21 layers are 1.000/1.000.
 * `split-asleep-at-the-foot_ellie` was missing from the 18-shot batch (no FAILED
   line — it simply never queued) and was rendered separately.
+
+#### Running it: `kwik run` does not load `plugin.movie`
+
+`kwik run .` launches the Simulator as
+
+```
+Corona Simulator  -no-console YES  ./Solar2D/main.lua
+```
+
+— a *file* argument, not the project directory. Under that launch the flat
+`~/Library/Application Support/Corona/Simulator/Plugins/plugin_movie.dylib` is not
+picked up, so `require("plugin.movie")` fails and every page falls back to its
+still:
+
+```
+init.lua:941  WARNING: plugin.movie is not configured in build.settings
+```
+
+Launching the same project the documented way does load it:
+
+```bash
+"/Applications/Corona/Corona Simulator.app/Contents/MacOS/Corona Simulator" "$PWD/Solar2D"
+```
+
+Measured on `biscuit-video-cropped` (production, three pages):
+
+| launch | `plugin=` | texture | currentTime |
+|---|---|---|---|
+| `kwik run .` | false | none (still shown) | — |
+| Simulator on `Solar2D/` | true | `_spawnVideo OK` | 1.488–1.55 |
+
+The `Cannot create path for resource file 'assets/videos/<slug>.ogv'` warnings in
+the same log are `resolveAsset`'s first candidate (the bare path); the
+`App/<book>/…` candidate resolves and the video plays. They are noise, not a
+missing file — `video_stories.py --app` copies every layer's `.ogv`, and a check
+of every `video`/`still` path referenced by the cropped book finds zero missing.
+
+Fix if you need `kwik run` specifically: declare `plugin.movie` in
+`Solar2D/build.settings` — but read §6 first, because declaring it makes the
+Simulator install the 2022 marketplace build over the fixed local one, which
+crashes on rewind.

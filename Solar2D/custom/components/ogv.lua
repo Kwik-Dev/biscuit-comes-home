@@ -277,16 +277,6 @@ local function buildControls(self, ref, w, h, group)
         slots = slots,
     }
 
-    --- Reflect the transport state on the toggle button.
-    function self:_setPlaying(playing)
-        local g = self._controls and self._controls.glyphs
-        if not g then return end
-        if g.play then g.play.isVisible = not playing end
-        if g.pause then
-            g.pause[1].isVisible = playing
-            g.pause[2].isVisible = playing
-        end
-    end
     -- the initial glyph has to match reality: with autoplay off nothing is playing
     self:_setPlaying(props(self).autoplay ~= false)
     return bar
@@ -725,6 +715,20 @@ function M.set(target)
             self.poster = nil
         end
         self._isVideo = false
+    end
+
+    --- Reflect transport state on the toggle glyph. Defined for every instance,
+    -- not just pages that build a transport bar: play/pause/stop and the debug
+    -- trace all call it, and a cropped layer with `controls = false` never runs
+    -- buildControls, so the method used to be nil and every play() errored.
+    function target:_setPlaying(playing)
+        local g = self._controls and self._controls.glyphs
+        if not g then return end
+        if g.play then g.play.isVisible = not playing end
+        if g.pause then
+            g.pause[1].isVisible = playing
+            g.pause[2].isVisible = playing
+        end
     end
 
     function target:isVideo()
