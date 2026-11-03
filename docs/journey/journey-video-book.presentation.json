@@ -2,7 +2,7 @@
   "page": "/tmp/jr/page_en.png",
   "html": "docs/journey-video-book.html",
   "out": "docs/journey-video-book.mp4",
-  "content_end": 19406,
+  "content_end": 21438,
   "lang": "en",
   "intro": {
     "title": "Nine renders to a book that plays",
@@ -24,19 +24,19 @@
     "rows": [
       [
         "LANDED",
-        "Nine clips, 100.5-111.3 s each, no retry; ten of ten pages play."
+        "Nine renders plus eight keyed takes: ten of ten pages play, no retry."
       ],
       [
         "PROVED",
         "Pause froze at 1.612 s, stop returned 0.000, rewind restarted the decoder."
       ],
       [
-        "LIMIT",
-        "1.56 s of motion against 4-6 s beats: the clips are an animatic."
+        "FIXED",
+        "Objects live in the page's sceneGroup; narration stops on hide, restarts on show."
       ],
       [
         "OPEN",
-        "plugin.movie is still undeclared, and but has no project in this repo."
+        "Clips are 1.56 s animatics, plugin.movie is undeclared, but has no project here."
       ]
     ],
     "tag": "docs/VIDEO-HANDOFF.md carries the procedure; docs/journey-video-book.html carries the evidence"
@@ -105,6 +105,10 @@
     {
       "index": 16,
       "caption": "Nine pages keyed on paper. The green crosshair was the editor's guide."
+    },
+    {
+      "index": 17,
+      "caption": "A page turn now takes its objects with it — and stops the narration."
     }
   ]
 }

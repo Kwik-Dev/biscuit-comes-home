@@ -36,7 +36,7 @@
       "引き継ぎ書のゲート"
     ],
     [
-      "4",
+      "11",
       "コミット（plain git）"
     ]
   ],
@@ -136,7 +136,7 @@
         {
           "type": "img",
           "src": "renders_contact_sheet.jpg",
-          "caption": "各 clip.mp4 の12フレーム目。タイル下の数字は 128×72 縮小でのユニークRGB数と実測レンダー時間。空白やノイズのテイクは数百に落ちる。"
+          "caption": "out/_superseded/scenic_clips/<slug>.mp4 の12フレーム目。キーイング前、これらのページが再生していた情景テイクで、いま再生しているキー済みクリップではない。タイル下の数字は 128×72 縮小でのユニークRGB数と実測レンダー時間。空白やノイズのテイクは数百に落ちる。"
         },
         {
           "type": "img",
@@ -193,7 +193,7 @@
       "t": "11-02 20:30",
       "phase": "検証",
       "title": "十回起動して十枚キャプチャ、緑が出たページは無い",
-      "body": "このマシンでは画面収録がブロックされるので、<code>env.page</code> を各スラッグに向けて起動し、クラス自身に +1.5 秒でキャプチャさせた。フレーム内の緑の割合は 0.008〜0.010。同じ数値が表紙でも出る。表紙は緑テイクそのものなので、これはクロマキーが効いている証拠であって、抜けている証拠ではない。",
+      "body": "このマシンでは画面収録がブロックされるので、<code>env.page</code> を各スラッグに向けて起動し、クラス自身に +1.5 秒でキャプチャさせた。開発モードでのフレーム内の緑の割合は 0.008〜0.010 で、そのすべてがエディタのガイド。同じ数値が表紙でも出る。表紙は緑テイクそのものなので、これはクロマキーが効いている証拠であって、抜けている証拠ではない。",
       "evidence": [
         {
           "type": "img",
@@ -236,7 +236,7 @@
     {
       "t": "11-02 20:33",
       "phase": "出荷",
-      "title": "このリポジトリに but のプロジェクトは無いので、4コミットは plain git",
+      "title": "このリポジトリに but のプロジェクトは無いので、最初の4コミットは plain git",
       "body": "引き継ぎ書はコミットを <code>but</code> 経由で、と言っている。<code>but status</code> の返答は <code>No GitButler project found at .</code>、ブランチは <code>gitbutler/workspace</code> ではなく <code>feat/panel-thumbnails</code>。AGENTS.md がその規則を適用するのは前者のケース。誰も頼んでいない GitButler の状態を作る <code>but setup</code> は実行せず、plain git でコミットし、その旨を最初のコミットメッセージに明記した。",
       "evidence": [
         {
@@ -294,17 +294,35 @@
       "t": "11-03 10:10",
       "phase": "キーイング",
       "title": "Simulator で十ページを再確認：キー済み・再生中・十字線の正体",
-      "body": "十ページすべてを、クラス自身にキャプチャさせて再起動した。9ページが <code>effectSet= true</code> で、以前の背景があった場所が紙になっている。<code>the-empty-path</code> だけは登場人物がいないためキーしていない（キーすると空の緑矩形になる）。キャプチャ内の緑の割合は 0.008〜0.010 で、キー前と同じ値。画面にあるのは紙の上の人物だからだ。ひやりとしたのは、キー済みページの中央に出た明るい緑の十字線。これは Kwik エディタの中央ガイドが、透明になったビデオ層を通して見えているだけで、<code>env.mode = \"production\"</code> のキャプチャでは中央の緑画素は <strong>0</strong> だった。",
+      "body": "十ページすべてを、クラス自身にキャプチャさせて再起動した。9ページが <code>effectSet= true</code> で、以前の背景があった場所が紙になっている。<code>the-empty-path</code> だけは登場人物がいないためキーしていない（キーすると空の緑矩形になる）。開発モードではフレームの 0.008〜0.010 が緑で、それはすべてエディタのガイド。このツリーでの本番モードのスイープは十ページすべて 0.0000 だった。ひやりとしたのは、キー済みページの中央に出た明るい緑の十字線。これは Kwik エディタの中央ガイドが、透明になったビデオ層を通して見えているだけで、<code>env.mode = \"production\"</code> のキャプチャでは中央の緑画素は <strong>0</strong> だった。",
       "evidence": [
         {
           "type": "img",
           "src": "simulator_keyed_sheet.jpg",
-          "caption": "キー後の十ページ（開発モード、+1.5秒でクラスが保存）。緑の十字はエディタのガイドで、クリップではない。"
+          "caption": "キー後の十ページ（本番モード、+1.5秒）。どのページにも緑は無い（フレーム内緑 0.0000）。エディタのガイドも写らない。"
         },
         {
           "type": "term",
-          "text": "create: name= ellie-picks-wildflowers_video video= assets/videos/ellie-picks-wildflowers.ogv ... plugin= true\n  +1.5s visible= true  alpha= 1  w= 480  h= 270  currentTime= 1.55  effectSet= true  posterVisible= false\n...\ncreate: name= the-empty-path_video video= assets/videos/the-empty-path.ogv ... plugin= true\n  +1.5s visible= true  alpha= 1  w= 480  h= 270  currentTime= 1.488  effectSet= ERR  posterVisible= false\n\ndev mode, bath-time, centre 160x80 px:  156 green px\nproduction, bath-time, same crop:        0 green px",
+          "text": "create: name= ellie-picks-wildflowers_video video= assets/videos/ellie-picks-wildflowers.ogv ... plugin= true\n  +1.5s visible= true  alpha= 1  w= 480  h= 270  currentTime= 1.55  effectSet= true  posterVisible= false\n...\ncreate: name= the-empty-path_video video= assets/videos/the-empty-path.ogv ... plugin= true\n  +1.5s visible= true  alpha= 1  w= 480  h= 270  currentTime= 1.488  effectSet= ERR  posterVisible= false\n\ndev mode, bath-time, centre 160x80 px:  156 green px   (the editor guide)\nproduction sweep, all ten pages:  frame-green 0.0000, centre-green 0",
           "caption": "スイープ時の /tmp/ogv.log と、十字線を特定した開発／本番の中央比較。"
+        }
+      ]
+    },
+    {
+      "t": "11-03 11:20",
+      "phase": "キーイング",
+      "title": "ページ送りは自分の表示物を連れていき、しゃべるのを止める",
+      "body": "キー済みの本になって初めて見えた二つの不具合。一つ目、動画の矩形とトランスポートバーが親無しで生成されていて、ステージ上＝ページの外に置かれていた。ページ送りで取り残されうる状態だった。どちらも <code>UI.sceneGroup</code> に入れ（<code>3840e25</code>）、動画オブジェクトは <code>&lt;layer&gt;_movie</code> と改名してポスターの名前を奪わないようにした。二つ目、<code>didHide</code> は再生を止めるだけで、ナレーションを止めていたのは <code>destroy</code>。ページ送りでは <code>destroy</code> が走らないため、4〜9秒のトラックが次のページに被っていた。<code>didHide</code> で停止し <code>didShow</code> で再開するようにした（<code>4fbb719</code>）。<code>didHide</code> でテクスチャを解放する案は先に試して Simulator がセグフォルトしたので、その実測はファイル内のコメントとして残してある。",
+      "evidence": [
+        {
+          "type": "img",
+          "src": "page_turn_sheet.jpg",
+          "caption": "このツリーでの最終スイープ。全ページが inSceneGroup=true・controlsInSceneGroup=true、ポスター非表示、メディア時間が進行、Lua エラーなし。"
+        },
+        {
+          "type": "term",
+          "text": "create: name= bath-time_video ... plugin= true\nnarration started\ndidShow\ndidHide\nnarration stopped\ndidShow\nnarration started\ndidHide\nnarration stopped\ncreate: name= bread-and-honey_video ... plugin= true\nnarration started",
+          "caption": "docs/evidence/video-book/page-turn-probe.log。ページ送りで止まり、戻ると再開する。"
         }
       ]
     }
@@ -333,7 +351,7 @@
         "mark": "✓",
         "id": "task-3",
         "title": "Simulator で十ページすべてが再生しトランスポートが反応することを検証する",
-        "evidence": "キャプチャ10枚すべて緑の割合 0.008〜0.010、posterVisible=false、currentTime 1.488〜1.55；pause 1.612→1.612、restart→0.620、stop→0.000、rewind→0.868；/tmp/kwik_probe.log は空"
+        "evidence": "キャプチャ10枚: inSceneGroup=true, controlsInSceneGroup=true, posterVisible=false, currentTime 1.488-1.55。pause 1.612→1.612、restart→0.620、stop→0.000、rewind→0.868、Lua エラーなし。キー後の本番モードでは緑 0.0000（開発モードの 0.008〜0.010 はエディタのガイド）"
       },
       {
         "mark": "✓",
@@ -345,7 +363,7 @@
         "mark": "✓",
         "id": "task-5",
         "title": "but 経由で論理的なコミットに分けて記録する",
-        "evidence": "4コミット（2a2d409, e500217, 76c0f70, e05468e）、ツリーはクリーン。but は使用不可（プロジェクト未設定）、ブランチは gitbutler/workspace ではないため plain git を使い、その旨を明記"
+        "evidence": "作業がまとまるたびにコミット: task-5 を閉じた4本（2a2d409 … e05468e）に、キーイング、slug 参照の修正、sceneGroup への親子付け、ナレーション修正が続く — HEAD 4fbb719。but は使用不可（GitButler プロジェクト未設定、ブランチは feat/panel-thumbnails で gitbutler/workspace ではない）"
       },
       {
         "mark": "→",
@@ -369,8 +387,8 @@
         "<strong>九本のクリップ、各1テイク、リトライなし。</strong>512×288、<code>wan22-14b-i2v</code> + Lightning、4ステップ、1本 100.5〜111.3 秒、合計 968.1 秒。",
         "<strong>十ページすべてが再生する。</strong>各ページが MovieTexture を生成し、ポスターを隠し、Simulator 上でメディア時間が進む。",
         "<strong>トランスポートバーは本物。</strong>再スタート・一時停止・停止・巻き戻しを、プレート自身のタップハンドラ経由で、プレート・ページとキー済み表紙の両方で確認。Lua エラーなし。",
-        "<strong>クロマ経路も生存。</strong>緑テイクの表紙はキャプチャ上 0.009 の緑。プレート九ページと同じ数値。",
-        "<strong>ゲートと来歴。</strong>三ゲート緑、各ページに <code>meta.json</code>、4コミット、ブックは <code>book.video.yaml</code> だけで再生成可能。"
+        "クロマ経路も生存。表紙の緑テイクはきれいに抜け、8ページのテイクは本番モードで緑 0.0000。表紙と同じ結果。",
+        "<strong>ページ送りがきれいになった。</strong>クラスが作る表示オブジェクトはすべて sceneGroup の子で、ナレーションは hide で止まり show で再開する（検証ログは docs/evidence/video-book/）。"
       ]
     },
     {
@@ -385,7 +403,7 @@
       ]
     }
   ],
-  "footer": "出典：<code>.pi/goals/active_goal_2026110220111938_mvz5rx3p-wrgmv4.md</code> · <code>/tmp/vidbook/render.log</code> · <code>/tmp/ogv.log</code> · <code>/tmp/ogv_transport.log</code> · <code>out/&lt;slug&gt;/meta.json</code> · <code>docs/VIDEO-HANDOFF.md</code> · 図は <code>docs/journey/figures/make_figures.py</code> で再生成",
+  "footer": "出典：<code>.pi/goals/active_goal_2026110220111938_mvz5rx3p-wrgmv4.md</code> · <code>/tmp/vidbook/render.log</code> · <code>/tmp/ogv.log</code> · <code>/tmp/ogv_transport.log</code> · <code>out/&lt;slug&gt;/meta.json</code> · <code>docs/VIDEO-HANDOFF.md</code> · 検証ログ docs/evidence/video-book/ · 図は <code>docs/journey/figures/make_figures.py</code> で再生成",
   "headings": {
     "pipeline": "このランが証明したパイプライン",
     "timeline": "タイムライン",

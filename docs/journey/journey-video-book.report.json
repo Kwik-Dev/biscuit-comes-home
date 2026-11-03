@@ -36,7 +36,7 @@
       "handoff gates green"
     ],
     [
-      "4",
+      "11",
       "commits, plain git"
     ]
   ],
@@ -136,7 +136,7 @@
         {
           "type": "img",
           "src": "renders_contact_sheet.jpg",
-          "caption": "Frame 12 of every clip.mp4. The number under each tile is the unique RGB count of a 128×72 reduction plus the measured render time: blank and noise takes land in the low hundreds."
+          "caption": "Frame 12 of out/_superseded/scenic_clips/<slug>.mp4 — the scenic takes these pages played before the keying pass, not the keyed clips they play now. The number under each tile is the unique RGB count of a 128×72 reduction plus the measured render time; blank and noise takes land in the low hundreds."
         },
         {
           "type": "img",
@@ -193,7 +193,7 @@
       "t": "11-02 20:30",
       "phase": "Verify",
       "title": "Ten relaunches, ten captures, no page showing green",
-      "body": "Screen recording is blocked on this machine, so every page was launched by pointing <code>env.page</code> at its slug and letting the class capture itself at +1.5 s. Green fraction per capture: 0.008–0.010 of the frame. That is the same number on the cover, which <em>is</em> a green take — proof the chroma key is doing its job rather than proof it is missing.",
+      "body": "Screen recording is blocked on this machine, so every page was launched by pointing <code>env.page</code> at its slug and letting the class capture itself at +1.5 s. Green fraction per capture: 0.008–0.010 of the frame in development mode — the editor's own guide, not the clip. That is the same number on the cover, which <em>is</em> a green take — proof the chroma key is doing its job rather than proof it is missing.",
       "evidence": [
         {
           "type": "img",
@@ -236,7 +236,7 @@
     {
       "t": "11-02 20:33",
       "phase": "Ship",
-      "title": "but has no project here, so the four commits are plain git",
+      "title": "but has no project here, so the first four commits are plain git",
       "body": "The handoff says commits go through <code>but</code>. <code>but status</code> answers <code>No GitButler project found at .</code>, and the branch is <code>feat/panel-thumbnails</code>, not <code>gitbutler/workspace</code> — the case AGENTS.md actually scopes the rule to. Running <code>but setup</code> would have created GitButler state nobody asked for, so the commits are plain git and the first message says so out loud.",
       "evidence": [
         {
@@ -294,17 +294,35 @@
       "t": "11-03 10:10",
       "phase": "Keying",
       "title": "Ten pages re-checked in the Simulator: keyed, playing, and the crosshair explained",
-      "body": "All ten pages were relaunched with the class capturing itself. Nine show <code>effectSet= true</code> and paper where the backdrop used to be; <code>the-empty-path</code> stays unkeyed because it has no cast — a keyed take there would be an empty green rectangle. Green fraction in the captures: 0.008–0.010, the same number as before keying, because what is on screen is characters on cream. One scare: a bright green crosshair appeared dead centre on the keyed pages. It is the Kwik editor's centre guide showing through the now-transparent video layer — in <code>env.mode = \"production\"</code> the capture has <strong>0</strong> centre-green pixels.",
+      "body": "All ten pages were relaunched with the class capturing itself. Nine show <code>effectSet= true</code> and paper where the backdrop used to be; <code>the-empty-path</code> stays unkeyed because it has no cast — a keyed take there would be an empty green rectangle. In development mode the frame still measures 0.008–0.010 green, all of it the editor guide; the production sweep at this tree measures 0.0000 green on all ten pages. One scare: a bright green crosshair appeared dead centre on the keyed pages. It is the Kwik editor's centre guide showing through the now-transparent video layer — in <code>env.mode = \"production\"</code> the capture has <strong>0</strong> centre-green pixels.",
       "evidence": [
         {
           "type": "img",
           "src": "simulator_keyed_sheet.jpg",
-          "caption": "The ten pages after keying, captured by the class at +1.5 s in development mode. The green crosshair is the editor guide, not the clip."
+          "caption": "The ten pages after keying, captured in production mode at +1.5 s. No green in any of them: frame-green 0.0000, and no editor guide in the way."
         },
         {
           "type": "term",
-          "text": "create: name= ellie-picks-wildflowers_video video= assets/videos/ellie-picks-wildflowers.ogv ... plugin= true\n  +1.5s visible= true  alpha= 1  w= 480  h= 270  currentTime= 1.55  effectSet= true  posterVisible= false\n...\ncreate: name= the-empty-path_video video= assets/videos/the-empty-path.ogv ... plugin= true\n  +1.5s visible= true  alpha= 1  w= 480  h= 270  currentTime= 1.488  effectSet= ERR  posterVisible= false\n\ndev mode, bath-time, centre 160x80 px:  156 green px\nproduction, bath-time, same crop:        0 green px",
+          "text": "create: name= ellie-picks-wildflowers_video video= assets/videos/ellie-picks-wildflowers.ogv ... plugin= true\n  +1.5s visible= true  alpha= 1  w= 480  h= 270  currentTime= 1.55  effectSet= true  posterVisible= false\n...\ncreate: name= the-empty-path_video video= assets/videos/the-empty-path.ogv ... plugin= true\n  +1.5s visible= true  alpha= 1  w= 480  h= 270  currentTime= 1.488  effectSet= ERR  posterVisible= false\n\ndev mode, bath-time, centre 160x80 px:  156 green px   (the editor guide)\nproduction sweep, all ten pages:  frame-green 0.0000, centre-green 0",
           "caption": "/tmp/ogv.log for the sweep, then the dev-vs-production centre check that identified the crosshair."
+        }
+      ]
+    },
+    {
+      "t": "11-03 11:20",
+      "phase": "Keying",
+      "title": "A page turn now takes its objects with it, and stops talking",
+      "body": "Two defects the keyed book made visible. First, the movie rectangle and the transport bar were created without a parent, which puts them on the stage — outside the page — so a page turn could leave them behind. Both now go into <code>UI.sceneGroup</code> (<code>3840e25</code>), and the movie object is renamed <code>&lt;layer&gt;_movie</code> so it never shadows the poster. Second, <code>didHide</code> only paused the clip: narration was stopped in <code>destroy</code>, which does not run on a page turn, so a 4–9 s track kept playing over the next page. <code>didHide</code> now stops the track (<code>4fbb719</code>) and <code>didShow</code> restarts it. Tearing the texture down in <code>didHide</code> instead was tried first and segfaulted the Simulator — that measurement is now a comment in the file so nobody re-derives it.",
+      "evidence": [
+        {
+          "type": "img",
+          "src": "page_turn_sheet.jpg",
+          "caption": "The final ten-page sweep at this tree: every page reports inSceneGroup=true and controlsInSceneGroup=true, poster hidden, media time running, and no Lua error."
+        },
+        {
+          "type": "term",
+          "text": "create: name= bath-time_video ... plugin= true\nnarration started\ndidShow\ndidHide\nnarration stopped\ndidShow\nnarration started\ndidHide\nnarration stopped\ncreate: name= bread-and-honey_video ... plugin= true\nnarration started",
+          "caption": "docs/evidence/video-book/page-turn-probe.log: a page turn stops the track, the way back starts it again."
         }
       ]
     }
@@ -333,7 +351,7 @@
         "mark": "✓",
         "id": "task-3",
         "title": "Verify in the Simulator that all ten pages play and the transport reacts",
-        "evidence": "10 captures with green fraction 0.008–0.010, posterVisible=false, currentTime 1.488–1.55; pause frozen 1.612→1.612, restart→0.620, stop→0.000, rewind→0.868; /tmp/kwik_probe.log empty"
+        "evidence": "10 captures: inSceneGroup=true, controlsInSceneGroup=true, posterVisible=false, currentTime 1.488-1.55; pause 1.612->1.612, restart->0.620, stop->0.000, rewind->0.868; no Lua errors. Keyed pass, production mode: green 0.0000 on all ten (dev mode 0.008-0.010 is the editor guide)"
       },
       {
         "mark": "✓",
@@ -345,7 +363,7 @@
         "mark": "✓",
         "id": "task-5",
         "title": "Commit the work through but, split into logical commits",
-        "evidence": "4 commits (2a2d409, e500217, 76c0f70, e05468e), tree clean. but unusable: no GitButler project; branch is feat/panel-thumbnails, not gitbutler/workspace — plain git used and disclosed"
+        "evidence": "commits as the work landed: the four that closed task-5 (2a2d409 … e05468e), then the keying pass, the slug-lookup fix, the sceneGroup parenting and the narration fix — HEAD 4fbb719 (11 commits since 4dd7f2e at the time of writing). `but` unusable (no GitButler project; branch is feat/panel-thumbnails, not gitbutler/workspace)"
       },
       {
         "mark": "→",
@@ -368,9 +386,9 @@
         "<strong>Every page with cast is keyed.</strong> Eight new flat-field takes, probe purity 1.000 (gate 0.90), composited from the approved sprites onto #00B140.",
         "<strong>Nine clips, one take each, no retry.</strong> 512×288, <code>wan22-14b-i2v</code> + Lightning, 4 steps, 100.5–111.3 s per page, 968.1 s total.",
         "<strong>Ten of ten pages play.</strong> Every page spawns a MovieTexture, hides its poster, and advances media time in the Simulator.",
-        "<strong>The transport bar is real.</strong> Restart, pause, stop and rewind driven through the plate's own tap handler, on a plate page and on the keyed cover, with no Lua errors.",
-        "<strong>The chroma path survived.</strong> The green cover take keys to 0.009 green in the capture — the same number as the nine plate pages.",
-        "<strong>Gates and provenance.</strong> Three gates green; <code>meta.json</code> in every page folder; four commits; the book regenerated from <code>book.video.yaml</code> alone."
+        "<strong>Gates and provenance.</strong> Three gates green; <code>meta.json</code> and <code>chroma.json</code> in every page folder; commits split by concern, HEAD 4fbb719.",
+        "The chroma path survived. The green cover take keys clean, and the eight page takes measure 0.0000 green in production — the same result the cover pages show.",
+        "<strong>A clean page turn.</strong> Every object the class builds is a sceneGroup child; narration stops on hide and restarts on show (probe log in docs/evidence/video-book/)."
       ]
     },
     {
@@ -385,5 +403,5 @@
       ]
     }
   ],
-  "footer": "Sources: <code>.pi/goals/active_goal_2026110220111938_mvz5rx3p-wrgmv4.md</code> · <code>/tmp/vidbook/render.log</code> · <code>/tmp/ogv.log</code> · <code>/tmp/ogv_transport.log</code> · <code>out/&lt;slug&gt;/meta.json</code> · <code>docs/VIDEO-HANDOFF.md</code> · chroma.json + probe output · figures regenerated by <code>docs/journey/figures/make_figures.py</code>"
+  "footer": "Sources: <code>.pi/goals/active_goal_2026110220111938_mvz5rx3p-wrgmv4.md</code> · <code>/tmp/vidbook/render.log</code> · <code>/tmp/ogv.log</code> · <code>/tmp/ogv_transport.log</code> · <code>out/&lt;slug&gt;/meta.json</code> · <code>docs/VIDEO-HANDOFF.md</code> · chroma.json + probe output + docs/evidence/video-book/ · figures regenerated by <code>docs/journey/figures/make_figures.py</code>"
 }
