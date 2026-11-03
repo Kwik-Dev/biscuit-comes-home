@@ -178,7 +178,8 @@ def chroma_shots() -> list[dict]:
         return yaml.safe_load(fh).get("chroma_shots") or []
 
 
-def render_shot(shot_id: str, timeout_s: int, promote: bool) -> str:
+def render_shot(shot_id: str, timeout_s: int, promote: bool,
+                autocrop: bool = False) -> str:
     """Render one chroma_shots entry (a sprite composite on a flat field).
 
     These are *not* page i2v: the reference frame is the approved sprite already
@@ -260,14 +261,62 @@ def render_shot(shot_id: str, timeout_s: int, promote: bool) -> str:
     })
     json.dump(shot_meta, open(shot_meta_path, "w", encoding="utf-8"), indent=2)
 
+    crop = shot.get("crop")
+    if autocrop and not crop:
+        crop = measure_crop(take, (shot.get("keying") or {}).get("color", "#00B140"))
+        print(f"[{slug}] autocrop -> {crop}")
+        shot_meta["crop"] = crop
+        json.dump(shot_meta, open(shot_meta_path, "w", encoding="utf-8"), indent=2)
+
     if promote:
         shutil.copy2(take, os.path.join(page_dir, "clip.mp4"))
-        encode(slug, shot.get("crop"))
+        encode(slug, crop)
         print(f"[{slug}] promoted to clip.mp4 + clip.ogv")
     else:
         print(f"  next: python3 Scripts/chroma_key.py probe {os.path.relpath(take, REPO_ROOT)}"
               f" --color {shot['keying']['color']}")
     return take
+
+
+def measure_crop(mp4: str, key_color: str = "#00B140", margin: int = 10,
+                 tol: int = 60) -> dict:
+    """The motion-safe box of the character on a chroma take.
+
+    Union of every frame's non-key pixels, grown by `margin` (the probe samples
+    an 8 px border band, so a box flush with the character would fail purity),
+    then aligned to even origin/size for 4:2:0. Measured, never guessed: the
+    character moves, and a hand-authored box goes stale the moment a take is
+    re-rendered.
+    """
+    import numpy as np
+    probe = subprocess.run(
+        ["ffprobe", "-v", "error", "-select_streams", "v:0",
+         "-show_entries", "stream=width,height", "-of", "csv=p=0:s=x", mp4],
+        capture_output=True, text=True).stdout.strip()
+    w, h = (int(n) for n in probe.split("x")[:2])
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", mp4, "-f", "rawvideo",
+                          "-pix_fmt", "rgb24", "-"], capture_output=True).stdout
+    fsz = w * h * 3
+    key = np.array([int(key_color[1:3], 16), int(key_color[3:5], 16),
+                    int(key_color[5:7], 16)], dtype=int)
+    x0 = y0 = 10 ** 9
+    x1 = y1 = -1
+    for i in range(len(raw) // fsz):
+        f = np.frombuffer(raw[i * fsz:(i + 1) * fsz], np.uint8).reshape(h, w, 3)
+        mask = np.abs(f.astype(int) - key).sum(2) > tol
+        if not mask.any():
+            continue
+        ys, xs = np.where(mask)
+        x0, y0 = min(x0, int(xs.min())), min(y0, int(ys.min()))
+        x1, y1 = max(x1, int(xs.max())), max(y1, int(ys.max()))
+    if x1 < 0:
+        raise SystemExit(f"{mp4}: no non-key pixels found")
+    x0 = max(0, x0 - margin); y0 = max(0, y0 - margin)
+    x1 = min(w - 1, x1 + margin); y1 = min(h - 1, y1 + margin)
+    x0 -= x0 % 2; y0 -= y0 % 2
+    cw = x1 - x0 + 1; ch = y1 - y0 + 1
+    cw -= cw % 2; ch -= ch % 2
+    return {"x": x0, "y": y0, "w": cw, "h": ch}
 
 
 def encode(slug: str, crop: dict | None = None) -> None:
@@ -293,6 +342,9 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--shot", help="chroma_shots id, e.g. chroma_bath_splash")
     ap.add_argument("--promote", action="store_true",
                     help="with --shot: copy the take to clip.mp4 and encode it")
+    ap.add_argument("--autocrop", action="store_true",
+                    help="with --shot: measure the character's box on the take and "
+                         "encode the .ogv down to it (stored in chroma.json)")
     ap.add_argument("--reencode", action="store_true",
                     help="with --shot: skip the render, just re-encode clip.mp4 "
                          "with the shot's crop into clip.ogv")
@@ -311,10 +363,19 @@ def main(argv: list[str]) -> int:
                 raise SystemExit(f"unknown chroma shot {args.shot!r}")
             stories_by_id = {s["id"]: s for s in stories()}
             slug = shot.get("out_slug") or stories_by_id[shot["for_story"]]["name"]
-            encode(slug, shot.get("crop"))
-            print(f"[{slug}] re-encoded clip.ogv (crop={shot.get('crop')})")
+            crop = shot.get("crop")
+            if autocrop and not crop:
+                crop = measure_crop(os.path.join(OUT, slug, "clip.mp4"),
+                                    (shot.get("keying") or {}).get("color", "#00B140"))
+                cj = os.path.join(OUT, slug, "chroma.json")
+                meta = json.load(open(cj, encoding="utf-8")) if os.path.exists(cj) else {}
+                meta["crop"] = crop
+                json.dump(meta, open(cj, "w", encoding="utf-8"), indent=2)
+                print(f"[{slug}] autocrop -> {crop}")
+            encode(slug, crop)
+            print(f"[{slug}] re-encoded clip.ogv (crop={crop})")
             return 0
-        render_shot(args.shot, args.timeout, args.promote)
+        render_shot(args.shot, args.timeout, args.promote, args.autocrop)
         return 0
 
     all_stories = stories()

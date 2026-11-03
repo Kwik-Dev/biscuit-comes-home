@@ -327,3 +327,75 @@ and 4 were visible and dead, and on a stacked page one layer's plate covered its
 neighbour's. The bar now shrinks to fit the layer's box (17.8–20.4 units here
 instead of 26), so every glyph sits inside its own hit area and the three bars
 no longer overlap.
+
+### The cropped book: `biscuit-video-cropped`
+
+`biscuit-video` stays the full-canvas build (one take per page). The split work
+also emits a second Kwik book of the same pages, each page a stack of
+per-character layers encoded down to that character's box:
+
+```
+Solar2D/App/biscuit-video-cropped/
+  index.lua                      9 pages (the-empty-path has no cast → no layers)
+  <page>.lua                     bg + one layer per character in the page
+  components/<page>/layers/<slug>_video_ogv.lua   geometry + aspect per layer
+  assets/videos/<slug>.ogv       one .ogv per layer
+  assets/images/<slug>/<slug>_video.png           keyed poster at the crop aspect
+```
+
+Run it the same way as the other book — only `env.book` changes:
+
+```lua
+env.book = "biscuit-video-cropped"
+env.page = "bath-time"          -- any page from its index.lua
+env.mode = "production"
+```
+
+```bash
+Scripts/video_stories.py --app           # emits BOTH books
+"$HOME/workspace/kwik/kwik-visual-code-CLI/kwik5-CLI/kwik" run .   # Simulator
+```
+
+Captures: `docs/evidence/video-book/cropped/*.jpg`.
+Layers, geometry and controls follow §11: `aspect` is the crop's own w/h, the
+movie takes its box from the poster layer, and only the page's first layer
+carries a transport bar (the rest are emitted with `controls = false`).
+
+**Texture memory, measured (`w*h*4` per layer):**
+
+| page | layers | cropped | vs one 512×288 take (0.56 MB) |
+|---|---|---|---|
+| ellie-picks-wildflowers | 1 | 0.041 MB | 14× less |
+| asleep-at-the-foot | 2 | 0.088 MB | 6× less |
+| bath-time | 3 | 0.190 MB | 3× less |
+| biscuit-comes-home | 2 | 0.332 MB | 1.7× less |
+| biscuit-bounds-out | 2 | 0.375 MB | 1.5× less |
+| bread-and-honey | 3 | 0.452 MB | 1.2× less |
+| dad-in-the-doorway | 3 | 0.690 MB | 1.2× **more** |
+| chalk-path-chase | 2 | 0.735 MB | 1.3× **more** |
+| muddy-little-stranger | 3 | 1.246 MB | 2.2× **more** |
+
+Book total **4.15 MB** against **1.69 MB** for three full-canvas 512×288 layers
+(2.46×). The crop only pays where the characters are small and far apart; when
+three characters each cover most of the canvas (muddy-little-stranger), three
+crops cost more than three full frames. Crop for independence — different timing,
+scale or mute per character — not for memory.
+
+**Known defects in this build (reported, not papered over):**
+
+* `bread-and-honey`: the per-character takes re-invented siblings. The biscuit
+  take draws two or three puppies and the ellie take draws an extra man, so the
+  page shows duplicated cast (`docs/evidence/video-book/cropped/bread-and-honey.jpg`).
+  Purity is 1.000 — the field is clean — the *content* is wrong. Fix by
+  re-rendering `chroma_split_bread-and-honey_{biscuit,dad,ellie}` (the duplicate
+  clause is already in `negative_prompt`); do not ship this page as is.
+* Three takes sit under the purity gate on `purity_min` while their median is
+  1.000: `split-dad-in-the-doorway-ellie` 0.823, `split-muddy-little-stranger-ellie`
+  0.875, `split-muddy-little-stranger-biscuit` 0.740. Cause is geometric, not a
+  green fringe: those characters fill their crop, and the probe samples an 8 px
+  border band which then lands on the character (and, for the biscuit take, on a
+  small stray fragment the model painted at the right edge). Re-measuring with a
+  larger margin, a dense-motion box and a seed+grow box all failed to clear 0.90
+  without cutting into the character. The remaining 18 of 21 layers are 1.000/1.000.
+* `split-asleep-at-the-foot_ellie` was missing from the 18-shot batch (no FAILED
+  line — it simply never queued) and was rendered separately.

@@ -1,0 +1,33 @@
+{
+  "shot": "chroma_split_muddy-little-stranger_dad",
+  "for_story": "p5",
+  "endpoint": "POST /api/batch-video/generate/image",
+  "body": {
+    "model": "wan22-5b",
+    "width": 1280,
+    "height": 720,
+    "fps": 24,
+    "duration_frames": 121,
+    "num_inference_steps": 30,
+    "interpolation_multiplier": 2,
+    "prompt_style": "hand_drawn",
+    "enhance_prompt": false,
+    "negative_prompt": "text, lettering, subtitles, watermark, signature, logo, frame border, blur, low resolution, jpeg artifacts, extra limbs, extra fingers, duplicate character, second puppy, style drift, photorealistic, 3D render, glossy mascot look, face morphing, melting features, flicker, camera shake, colour shift",
+    "image_paths": [
+      "/Users/ymmtny/workspace/kwik/biscuit-comes-home/Photoshop/biscuit/video/frames/chroma_split_muddy-little-stranger_dad.png"
+    ],
+    "prompt": "Hand-painted children's picture-book illustration in gouache and coloured pencil on textured paper: muted earthy palette of mustard, terracotta, sage and cream, simple flat shapes with visible brush edges, gentle paper grain, warm afternoon light. No 3D render, no photorealism, no glossy mascot look, no text, no lettering, no watermarks.\n\nCharacter (keep every detail identical):\n- Dad: a tall lean farmer with a short grey beard, a soft green flat cap, a rust-coloured wool jumper with patched elbows, dark brown corduroy trousers and muddy boots\n\nScene: Only the dad is in frame; no other character is present. the man kneels and lifts one of the puppy's paws to look at it; the puppy sits very still and very small, only his eyes and tail-tip moving; the girl crouches closer, hands on her knees, hopeful.\n\nCamera: locked off, full body head to toe, no cropping, no zoom\n\nFull body, head to toe, completely inside the frame, nothing cropped. The background is one perfectly flat, uniform, unshaded chroma-key green (#00B140) covering the whole frame: no gradient, no vignette, no floor plane, no scenery, no props the character does not need, no cast shadow, no rim light. No green anywhere on the character, in the costume or the hair. 5 s at 24 fps."
+  },
+  "expect": {
+    "keying": {
+      "color": "#00B140",
+      "similarity": 0.14,
+      "blend": 0.06,
+      "despill": "mixed",
+      "despill_mix": 0.55,
+      "min_key_purity": 0.9,
+      "margin_px": 8
+    },
+    "post": "python3 Scripts/chroma_key.py probe <clip.mp4> --color #00B140"
+  }
+}

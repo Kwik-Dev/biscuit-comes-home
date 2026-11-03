@@ -61,3 +61,6 @@ Photoshop/biscuit/video/frames/
 # assets/audios from Solar2D/App/biscuit/assets/audios — all re-emitted by
 # `Scripts/video_stories.py --app`. The book's .lua files ARE tracked.
 Solar2D/App/biscuit-video/assets/
+
+# same rule for the cropped book: its assets are re-emitted by --app, the .lua is source
+Solar2D/App/biscuit-video-cropped/assets/

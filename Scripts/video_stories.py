@@ -354,7 +354,8 @@ def build() -> dict[str, Any]:
     return {"master": master, "stories": stories, "chroma_shots": shots, "fmt": fmt,
             "chroma": direction["chroma"], "negative": master["negative_prompt"],
             "keyed": direction.get("keyed_clips") or {},
-            "test_pages": direction.get("test_pages") or []}
+            "test_pages": direction.get("test_pages") or [],
+            "cropped_book": direction.get("cropped_book") or {}}
 
 
 def request_for(story: dict[str, Any], built: dict[str, Any]) -> dict[str, Any]:
@@ -573,7 +574,8 @@ return require('controller.scene').new(sceneName, model)
 
 def _layer_lua(page: str, name: str, image: str, comment: str,
                size: tuple[float, float] | None = None,
-               pos: tuple[float, float] | None = None) -> str:
+               pos: tuple[float, float] | None = None,
+               book: str | None = None) -> str:
     """A layer that owns its own image loading.
 
     Deliberately not using components.kwik.layer_image's createImage(): that path
@@ -600,7 +602,7 @@ def _layer_lua(page: str, name: str, image: str, comment: str,
             .replace("__OVERRIDE__", override)
             .replace("__COMMENT__", comment)
             .replace("__NAME__", name)
-            .replace("__BOOK__", BOOK_NAME)
+            .replace("__BOOK__", book or BOOK_NAME)
             .replace("__IMAGE__", image)
             .replace("__IS_VIDEO__", "true" if "video" in name else "false")
             .replace("__PAGE_W__", "1920")
@@ -679,7 +681,9 @@ return M
 
 def _class_lua(page: str, story: dict, has_video: bool, narration: str | None,
                key_color: str | None = None,
-               geom: tuple[float, float, float, float] | None = None) -> str:
+               geom: tuple[float, float, float, float] | None = None,
+               controls: bool = True,
+               book: str | None = None) -> str:
     """The ogv class instance for one layer.
 
     `geom` = (x, y, w, h) overrides the default full-page placement. A split
@@ -698,7 +702,7 @@ def _class_lua(page: str, story: dict, has_video: bool, narration: str | None,
         "",
         "M.properties = {",
         f'  name     = "{layer}",',
-        f'  book     = "{BOOK_NAME}",   -- folder under App/ (Simulator/editor layout)',
+        f'  book     = "{book or BOOK_NAME}",   -- folder under App/ (Simulator/editor layout)',
     ]
     if has_video:
         lines.append(f'  video    = "assets/videos/{page}.ogv",')
@@ -726,6 +730,12 @@ def _class_lua(page: str, story: dict, has_video: bool, narration: str | None,
         "  loop     = false,",
         "  channel  = 3,",
         "  volume   = 1,",
+    ]
+    if not controls:
+        # A stacked page draws one transport per video layer; only the page's own
+        # (first) layer carries it, or the page gets three overlapping bars.
+        lines.append("  controls = false,   -- this page's transport lives on its first layer")
+    lines += [
         "  fps      = 16,   -- clip frame rate: paces the decoder's update()",
     ]
     if narration:
@@ -789,11 +799,11 @@ def _crop_geometry(built, crop) -> tuple[float, float, float, float] | None:
     """
     if not crop:
         return None
-    k = 1280 / float(_canvas_size(built)[0])
-    return ((crop["x"] + crop["w"] / 2) * k,
-            (crop["y"] + crop["h"] / 2) * k,
-            crop["w"] * k,
-            crop["h"] * k)
+    # Content units, offset from the content centre — the same space the poster
+    # layer places itself in. (The old form returned page pixels, 4x too large,
+    # so a layer whose poster failed to resolve filled the stage.)
+    w, h, dx, dy = _display_box(built, crop)
+    return (dx, dy, w, h)
 
 
 #: Content width of a page's video frame: the 1280-wide authored frame x Kwik's
@@ -1089,6 +1099,145 @@ def _stale_clips(built) -> list[str]:
     return stale
 
 
+
+# --- the cropped book -------------------------------------------------------
+# A second Kwik book, same ten pages, but each page is a stack of per-character
+# layers encoded down to their character's box. `biscuit-video` stays the
+# full-canvas single-take build, so the two can be compared on the same source.
+
+
+def _shot_crop(built, shot_id: str, slug: str):
+    """The crop box for a take.
+
+    `crop:` is authored on the bath-time splits, but the 18 autocropped splits get
+    their box measured at render time and stored in out/<slug>/chroma.json. Read
+    it from there as well, so the layer geometry matches the encoded pixels.
+    """
+    shots = {sh["id"]: sh for sh in built.get("chroma_shots") or []}
+    crop = (shots.get(shot_id) or {}).get("crop")
+    if crop is None and slug:
+        meta = os.path.join(REPO_ROOT, "out", slug, "chroma.json")
+        if os.path.exists(meta):
+            with open(meta, encoding="utf-8") as fh:
+                crop = json.load(fh).get("crop")
+    return crop
+
+def cropped_book(built) -> dict:
+    spec = built.get("cropped_book") or {}
+    if not spec or not spec.get("pages"):
+        return {}
+    return spec
+
+
+def _cropped_book_files(built) -> dict[str, str]:
+    spec = cropped_book(built)
+    if not spec:
+        return {}
+    book = os.path.join(APP_DIR, spec["id"])
+    files: dict[str, str] = {}
+    key_color = built["chroma"]["color"]
+    shots = {sh["id"]: sh for sh in built.get("chroma_shots") or []}
+    pages = [p["page"] for p in spec["pages"]]
+    files[os.path.join(book, "index.lua")] = _index_lua(pages)
+
+    stories = {st["name"]: st for st in built["stories"]}
+    for pg in spec["pages"]:
+        page, layers = pg["page"], pg["layers"]
+        story = stories.get(page) or {}
+        narration = ((story.get("audio") or {}).get("narration") or None)
+        if narration:
+            src = os.path.join(REPO_ROOT, "Solar2D", "App", "biscuit", "assets",
+                               "audios", narration)
+            if not os.path.exists(src):
+                narration = None
+        files[os.path.join(book, f"{page}.lua")] = _test_scene_lua(
+            page, pg.get("label") or page, page, layers)
+        comp = os.path.join(book, "components", page, "layers")
+        files[os.path.join(comp, f"{page}_bg.lua")] = _layer_lua(
+            page, f"{page}_bg", f"assets/images/{page}/{page}_bg.png",
+            f"background plate for {page} (shared with biscuit-video)",
+            book=spec["id"])
+        for i, lay in enumerate(layers):
+            slug = lay["slug"]
+            crop = _shot_crop(built, lay.get("shot"), slug)
+            box = _display_box(built, crop)
+            geom = _crop_geometry(built, crop)
+            files[os.path.join(comp, f"{slug}_video.lua")] = _layer_lua(
+                page, f"{slug}_video", f"assets/images/{slug}/{slug}_video.png",
+                f"poster still for the {slug} layer of {page}",
+                size=(box[0], box[1]) if box else None,
+                pos=(box[2], box[3]) if box else None,
+                book=spec["id"])
+            files[os.path.join(comp, f"{slug}_video_ogv.lua")] = _class_lua(
+                slug, {"frame_size": [1280, 720], "id": page},
+                _clip_path(slug) is not None,
+                # the page narrates once, from its first layer
+                narration if i == 0 else None,
+                key_color, geom, controls=(i == 0), book=spec["id"])
+    return files
+
+
+def emit_cropped_book(built, copy_assets: bool = True) -> list[str]:
+    spec = cropped_book(built)
+    if not spec:
+        return []
+    book = os.path.join(APP_DIR, spec["id"])
+    written: list[str] = []
+    for path, text in _cropped_book_files(built).items():
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(text)
+        written.append(path)
+    if not copy_assets:
+        return written
+
+    img_root = os.path.join(book, "assets", "images")
+    vid_root = os.path.join(book, "assets", "videos")
+    os.makedirs(img_root, exist_ok=True)
+    os.makedirs(vid_root, exist_ok=True)
+    tol = float(built["chroma"].get("similarity", 0.14)) * 3.0
+    keyed = built["chroma"]["color"]
+    for pg in spec["pages"]:
+        page = pg["page"]
+        # the page backdrop ladder is the same art as the full-canvas book
+        src_dir = os.path.join(APP_DIR, BOOK_NAME, "assets", "images", page)
+        dst_dir = os.path.join(img_root, page)
+        os.makedirs(dst_dir, exist_ok=True)
+        for f in os.listdir(src_dir) if os.path.isdir(src_dir) else []:
+            if f.startswith(f"{page}_bg"):
+                shutil.copy2(os.path.join(src_dir, f), os.path.join(dst_dir, f))
+                written.append(os.path.join(dst_dir, f))
+        story = {st["name"]: st for st in built["stories"]}.get(page) or {}
+        narration = ((story.get("audio") or {}).get("narration") or None)
+        if narration:
+            src = os.path.join(REPO_ROOT, "Solar2D", "App", "biscuit", "assets",
+                               "audios", narration)
+            if os.path.exists(src):
+                aud_dir = os.path.join(book, "assets", "audios")
+                os.makedirs(aud_dir, exist_ok=True)
+                shutil.copy2(src, os.path.join(aud_dir, narration))
+                written.append(os.path.join(aud_dir, narration))
+        for i, lay in enumerate(pg["layers"]):
+            slug = lay["slug"]
+            clip = _clip_path(slug)
+            if not clip:
+                raise SystemExit(
+                    f"cropped book: no clip for {slug} — render it with "
+                    f"Scripts/render_local.py --shot <id> --promote --autocrop")
+            lay_dir = os.path.join(img_root, slug)
+            os.makedirs(lay_dir, exist_ok=True)
+            crop = _shot_crop(built, lay.get("shot"), slug)
+            geom = _crop_geometry(built, crop)
+            psize = (round(geom[2] * 0.75), round(geom[3] * 0.75)) if geom else (960, 540)
+            poster = _write_poster(slug, lay_dir, keyed, tol, psize)
+            if poster:
+                written.append(poster)
+            dst = os.path.join(vid_root, f"{slug}.ogv")
+            shutil.copy2(clip, dst)
+            written.append(dst)
+    return written
+
+
 def emit_app(built, copy_assets: bool = True) -> list[str]:
     """Write the Kwik book (+ its assets) from the story plan."""
     written: list[str] = []
@@ -1233,6 +1382,10 @@ def main(argv: list[str]) -> int:
     print(f"wrote {len(written)} files under {os.path.relpath(VIDEO_DIR, REPO_ROOT)}/")
     if args.app:
         app_files = emit_app(built)
+        cropped = emit_cropped_book(built)
+        if cropped:
+            print(f"wrote {len(cropped)} files under {os.path.relpath(APP_DIR, REPO_ROOT)}/"
+                  f"{cropped_book(built)['id']}/")
         ready = sum(1 for st in built["stories"] if _clip_path(st["name"]))
         print(f"wrote {len(app_files)} files under {os.path.relpath(APP_DIR, REPO_ROOT)}/{BOOK_NAME}/ "
               f"({ready}/{len(built['stories'])} pages have an .ogv; the rest show their still)")

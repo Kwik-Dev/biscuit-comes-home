@@ -413,6 +413,244 @@ chroma_shots:
       the man keeps rubbing the puppy dry with the towel, shoulders shaking with the
       effort, then glances down at him and grins.
 
+  # --- per-character split shots, derived from each page's together-take ------
+  # Generated from the `sprites` of the shot each page actually shipped;
+  # placement fractions are copied verbatim, so a split take lands exactly
+  # where its character sits in the together-take. `out_slug` keeps each take
+  # in its own out/ dir; render_local.py --autocrop crops the encode to the
+  # character's motion-safe box (docs/VIDEO-HANDOFF.md §11).
+  - id: chroma_split_biscuit-comes-home_ellie
+    for_story: cover
+    out_slug: split-biscuit-comes-home-ellie
+    subject: ellie
+    duration_s: 5.0
+    sprites:
+      - {subject: ellie, x: 0.62, y: 0.55, h: 0.92}
+    camera: "locked off, full body head to toe, no cropping, no zoom"
+    motion: >-
+      Only the ellie is in frame; no other character is present. the girl laughs and
+      lifts the puppy a little closer to her chest, turning her head toward him; the
+      puppy's ears and tail flick and one paw paddles in the air; both stay exactly in
+      place otherwise.
+  - id: chroma_split_biscuit-comes-home_biscuit
+    for_story: cover
+    out_slug: split-biscuit-comes-home-biscuit
+    subject: biscuit
+    duration_s: 5.0
+    sprites:
+      - {subject: biscuit, x: 0.33, y: 0.66, h: 0.44}
+    camera: "locked off, full body head to toe, no cropping, no zoom"
+    motion: >-
+      Only the biscuit is in frame; no other character is present. the girl laughs and
+      lifts the puppy a little closer to her chest, turning her head toward him; the
+      puppy's ears and tail flick and one paw paddles in the air; both stay exactly in
+      place otherwise.
+  - id: chroma_split_ellie-picks-wildflowers_ellie
+    for_story: p1
+    out_slug: split-ellie-picks-wildflowers-ellie
+    subject: ellie
+    duration_s: 5.0
+    sprites:
+      - {subject: ellie, x: 0.66, y: 0.47, h: 0.4}
+    camera: "locked off, full body head to toe, no cropping, no zoom"
+    motion: >-
+      Only the ellie is in frame; no other character is present. the girl walks two
+      steps in place, bends to pick one flower and lifts it to the small bunch in her
+      other hand, then straightens and smiles; her curls and the shoulder of her
+      pinafore shift with the movement.
+  - id: chroma_split_biscuit-bounds-out_biscuit
+    for_story: p2
+    out_slug: split-biscuit-bounds-out-biscuit
+    subject: biscuit
+    duration_s: 4.0
+    sprites:
+      - {subject: biscuit, x: 0.8, y: 0.6, h: 0.2}
+    camera: "locked off, full body head to toe, no cropping, no zoom"
+    motion: >-
+      Only the biscuit is in frame; no other character is present. the puppy bounds in
+      three strides toward the left, ears flying and tail wagging hard, and skids to a
+      stop; the girl lifts her head and her smile widens, one hand still on her
+      pinafore.
+  - id: chroma_split_biscuit-bounds-out_ellie
+    for_story: p2
+    out_slug: split-biscuit-bounds-out-ellie
+    subject: ellie
+    duration_s: 4.0
+    sprites:
+      - {subject: ellie, x: 0.4, y: 0.47, h: 0.4}
+    camera: "locked off, full body head to toe, no cropping, no zoom"
+    motion: >-
+      Only the ellie is in frame; no other character is present. the puppy bounds in
+      three strides toward the left, ears flying and tail wagging hard, and skids to a
+      stop; the girl lifts her head and her smile widens, one hand still on her
+      pinafore.
+  - id: chroma_split_dad-in-the-doorway_biscuit
+    for_story: p3
+    out_slug: split-dad-in-the-doorway-biscuit
+    subject: biscuit
+    duration_s: 5.0
+    sprites:
+      - {subject: biscuit, x: 0.83, y: 0.62, h: 0.16}
+    camera: "locked off, full body head to toe, no cropping, no zoom"
+    motion: >-
+      Only the biscuit is in frame; no other character is present. the man steps
+      forward once and settles, one hand still raised as if on a door frame, pleased;
+      the girl and the puppy turn their heads toward him and keep playing, the puppy's
+      tail never stopping.
+  - id: chroma_split_dad-in-the-doorway_dad
+    for_story: p3
+    out_slug: split-dad-in-the-doorway-dad
+    subject: dad
+    duration_s: 5.0
+    sprites:
+      - {subject: dad, x: 0.44, y: 0.45, h: 0.48}
+    camera: "locked off, full body head to toe, no cropping, no zoom"
+    motion: >-
+      Only the dad is in frame; no other character is present. the man steps forward
+      once and settles, one hand still raised as if on a door frame, pleased; the girl
+      and the puppy turn their heads toward him and keep playing, the puppy's tail
+      never stopping.
+  - id: chroma_split_dad-in-the-doorway_ellie
+    for_story: p3
+    out_slug: split-dad-in-the-doorway-ellie
+    subject: ellie
+    duration_s: 5.0
+    sprites:
+      - {subject: ellie, x: 0.7, y: 0.5, h: 0.34}
+    camera: "locked off, full body head to toe, no cropping, no zoom"
+    motion: >-
+      Only the ellie is in frame; no other character is present. the man steps forward
+      once and settles, one hand still raised as if on a door frame, pleased; the girl
+      and the puppy turn their heads toward him and keep playing, the puppy's tail
+      never stopping.
+  - id: chroma_split_chalk-path-chase_biscuit
+    for_story: p4
+    out_slug: split-chalk-path-chase-biscuit
+    subject: biscuit
+    duration_s: 5.0
+    sprites:
+      - {subject: biscuit, x: 0.33, y: 0.48, h: 0.36}
+    camera: "locked off, full body head to toe, no cropping, no zoom"
+    motion: >-
+      Only the biscuit is in frame; no other character is present. the girl runs in
+      place at a full sprint, laughing and looking back over her shoulder, pinafore
+      and curls swinging and boots lifting high; the puppy races after her low to the
+      ground, ears flat, front paws kicking forward.
+  - id: chroma_split_chalk-path-chase_ellie
+    for_story: p4
+    out_slug: split-chalk-path-chase-ellie
+    subject: ellie
+    duration_s: 5.0
+    sprites:
+      - {subject: ellie, x: 0.8, y: 0.42, h: 0.62}
+    camera: "locked off, full body head to toe, no cropping, no zoom"
+    motion: >-
+      Only the ellie is in frame; no other character is present. the girl runs in
+      place at a full sprint, laughing and looking back over her shoulder, pinafore
+      and curls swinging and boots lifting high; the puppy races after her low to the
+      ground, ears flat, front paws kicking forward.
+  - id: chroma_split_muddy-little-stranger_biscuit
+    for_story: p5
+    out_slug: split-muddy-little-stranger-biscuit
+    subject: biscuit
+    duration_s: 5.0
+    sprites:
+      - {subject: biscuit, x: 0.44, y: 0.72, h: 0.28}
+    camera: "locked off, full body head to toe, no cropping, no zoom"
+    motion: >-
+      Only the biscuit is in frame; no other character is present. the man kneels and
+      lifts one of the puppy's paws to look at it; the puppy sits very still and very
+      small, only his eyes and tail-tip moving; the girl crouches closer, hands on her
+      knees, hopeful.
+  - id: chroma_split_muddy-little-stranger_dad
+    for_story: p5
+    out_slug: split-muddy-little-stranger-dad
+    subject: dad
+    duration_s: 5.0
+    sprites:
+      - {subject: dad, x: 0.52, y: 0.55, h: 0.58}
+    camera: "locked off, full body head to toe, no cropping, no zoom"
+    motion: >-
+      Only the dad is in frame; no other character is present. the man kneels and
+      lifts one of the puppy's paws to look at it; the puppy sits very still and very
+      small, only his eyes and tail-tip moving; the girl crouches closer, hands on her
+      knees, hopeful.
+  - id: chroma_split_muddy-little-stranger_ellie
+    for_story: p5
+    out_slug: split-muddy-little-stranger-ellie
+    subject: ellie
+    duration_s: 5.0
+    sprites:
+      - {subject: ellie, x: 0.2, y: 0.52, h: 0.52}
+    camera: "locked off, full body head to toe, no cropping, no zoom"
+    motion: >-
+      Only the ellie is in frame; no other character is present. the man kneels and
+      lifts one of the puppy's paws to look at it; the puppy sits very still and very
+      small, only his eyes and tail-tip moving; the girl crouches closer, hands on her
+      knees, hopeful.
+  - id: chroma_split_bread-and-honey_biscuit
+    for_story: p7
+    out_slug: split-bread-and-honey-biscuit
+    subject: biscuit
+    duration_s: 5.0
+    sprites:
+      - {subject: biscuit, x: 0.72, y: 0.86, h: 0.22}
+    camera: "locked off, full body head to toe, no cropping, no zoom"
+    motion: >-
+      Only the biscuit is in frame; no other character is present. the man lifts his
+      cup and drinks; the girl reaches across for the honey and smiles at him; the
+      puppy asleep at their feet twitches one ear and his flank rises and falls.
+  - id: chroma_split_bread-and-honey_dad
+    for_story: p7
+    out_slug: split-bread-and-honey-dad
+    subject: dad
+    duration_s: 5.0
+    sprites:
+      - {subject: dad, x: 0.55, y: 0.48, h: 0.5}
+    camera: "locked off, full body head to toe, no cropping, no zoom"
+    motion: >-
+      Only the dad is in frame; no other character is present. the man lifts his cup
+      and drinks; the girl reaches across for the honey and smiles at him; the puppy
+      asleep at their feet twitches one ear and his flank rises and falls.
+  - id: chroma_split_bread-and-honey_ellie
+    for_story: p7
+    out_slug: split-bread-and-honey-ellie
+    subject: ellie
+    duration_s: 5.0
+    sprites:
+      - {subject: ellie, x: 0.26, y: 0.55, h: 0.42}
+    camera: "locked off, full body head to toe, no cropping, no zoom"
+    motion: >-
+      Only the ellie is in frame; no other character is present. the man lifts his cup
+      and drinks; the girl reaches across for the honey and smiles at him; the puppy
+      asleep at their feet twitches one ear and his flank rises and falls.
+  - id: chroma_split_asleep-at-the-foot_biscuit
+    for_story: p8
+    out_slug: split-asleep-at-the-foot-biscuit
+    subject: biscuit
+    duration_s: 5.0
+    sprites:
+      - {subject: biscuit, x: 0.35, y: 0.4, h: 0.22}
+    camera: "locked off, full body head to toe, no cropping, no zoom"
+    motion: >-
+      Only the biscuit is in frame; no other character is present. the girl stands
+      still and yawns behind her hand, then lowers it and looks down at the bed; the
+      puppy curls tighter at the foot of the bed, one ear twitching, and his flank
+      rises and falls.
+  - id: chroma_split_asleep-at-the-foot_ellie
+    for_story: p8
+    out_slug: split-asleep-at-the-foot-ellie
+    subject: ellie
+    duration_s: 5.0
+    sprites:
+      - {subject: ellie, x: 0.8, y: 0.5, h: 0.55}
+    camera: "locked off, full body head to toe, no cropping, no zoom"
+    motion: >-
+      Only the ellie is in frame; no other character is present. the girl stands still
+      and yawns behind her hand, then lowers it and looks down at the bed; the puppy
+      curls tighter at the foot of the bed, one ear twitching, and his flank rises and
+      falls.
+
 # --- test pages -------------------------------------------------------------
 # A page that stacks several keyed flat-field takes instead of one. This is how a
 # page is cut into one layer per character: each layer is a full-canvas chroma
@@ -428,3 +666,70 @@ test_pages:
       - {slug: bath-biscuit, shot: chroma_bath_biscuit}   # back
       - {slug: bath-ellie,   shot: chroma_bath_ellie}
       - {slug: bath-dad,     shot: chroma_bath_dad}       # front
+
+# --- the cropped book -------------------------------------------------------
+# The same ten pages as biscuit-video, but each page is a stack of
+# per-character layers, each encoded down to its character's box.
+# biscuit-video stays the full-canvas single-take build; this is the
+# cropped/layered build, so the two can be compared on the same book.
+cropped_book:
+  id: biscuit-video-cropped
+  label: "biscuit-video — cropped per-character build"
+  pages:
+    - page: biscuit-comes-home
+      from_story: cover
+      label: "Cover — together at last"
+      layers:
+        - {slug: split-biscuit-comes-home-ellie, shot: chroma_split_biscuit-comes-home_ellie}
+        - {slug: split-biscuit-comes-home-biscuit, shot: chroma_split_biscuit-comes-home_biscuit}
+    - page: ellie-picks-wildflowers
+      from_story: p1
+      label: "p1 — Ellie gathers wildflowers"
+      layers:
+        - {slug: split-ellie-picks-wildflowers-ellie, shot: chroma_split_ellie-picks-wildflowers_ellie}
+    - page: biscuit-bounds-out
+      from_story: p2
+      label: "p2 — the puppy bounds out of the grass"
+      layers:
+        - {slug: split-biscuit-bounds-out-biscuit, shot: chroma_split_biscuit-bounds-out_biscuit}
+        - {slug: split-biscuit-bounds-out-ellie, shot: chroma_split_biscuit-bounds-out_ellie}
+    - page: dad-in-the-doorway
+      from_story: p3
+      label: "p3 — Dad appears in the doorway"
+      layers:
+        - {slug: split-dad-in-the-doorway-biscuit, shot: chroma_split_dad-in-the-doorway_biscuit}
+        - {slug: split-dad-in-the-doorway-dad, shot: chroma_split_dad-in-the-doorway_dad}
+        - {slug: split-dad-in-the-doorway-ellie, shot: chroma_split_dad-in-the-doorway_ellie}
+    - page: chalk-path-chase
+      from_story: p4
+      label: "p4 — the chase along the chalk path"
+      layers:
+        - {slug: split-chalk-path-chase-biscuit, shot: chroma_split_chalk-path-chase_biscuit}
+        - {slug: split-chalk-path-chase-ellie, shot: chroma_split_chalk-path-chase_ellie}
+    - page: muddy-little-stranger
+      from_story: p5
+      label: "p5 — the muddy stranger is examined"
+      layers:
+        - {slug: split-muddy-little-stranger-biscuit, shot: chroma_split_muddy-little-stranger_biscuit}
+        - {slug: split-muddy-little-stranger-dad, shot: chroma_split_muddy-little-stranger_dad}
+        - {slug: split-muddy-little-stranger-ellie, shot: chroma_split_muddy-little-stranger_ellie}
+    - page: bath-time
+      from_story: p6
+      label: "p6 — the bath"
+      layers:
+        - {slug: bath-biscuit, shot: chroma_bath_biscuit}
+        - {slug: bath-ellie, shot: chroma_bath_ellie}
+        - {slug: bath-dad, shot: chroma_bath_dad}
+    - page: bread-and-honey
+      from_story: p7
+      label: "p7 — bread and honey, a tired puppy"
+      layers:
+        - {slug: split-bread-and-honey-biscuit, shot: chroma_split_bread-and-honey_biscuit}
+        - {slug: split-bread-and-honey-dad, shot: chroma_split_bread-and-honey_dad}
+        - {slug: split-bread-and-honey-ellie, shot: chroma_split_bread-and-honey_ellie}
+    - page: asleep-at-the-foot
+      from_story: p8
+      label: "p8 — asleep at the foot of the bed"
+      layers:
+        - {slug: split-asleep-at-the-foot-biscuit, shot: chroma_split_asleep-at-the-foot_biscuit}
+        - {slug: split-asleep-at-the-foot-ellie, shot: chroma_split_asleep-at-the-foot_ellie}

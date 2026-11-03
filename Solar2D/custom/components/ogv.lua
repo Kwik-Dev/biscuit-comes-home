@@ -361,8 +361,14 @@ function M.set(target)
         end
         trace(self, "  videoPath=", videoPath)
 
-        local ref = poster or { x = display.contentCenterX, y = display.contentCenterY,
-                                width = p.width or 1280, height = p.height or 720 }
+        -- Without a poster object the layer's own geometry is the only source:
+        -- x/y are offsets from the content centre and width/height are already in
+        -- content units (a cropped layer's box), so both have to be applied here
+        -- rather than used raw as page pixels.
+        local ref = poster or {
+            x = display.contentCenterX + (tonumber(p.x) or 0),
+            y = display.contentCenterY + (tonumber(p.y) or 0),
+            width = p.width or 1280, height = p.height or 720 }
         -- Geometry comes from the poster layer, which is already in content units
         -- (1920x1280 page frame x 0.25 = 480x320, Kwik's scale convention). The
         -- clip is 16:9 inside that 3:2 page.
