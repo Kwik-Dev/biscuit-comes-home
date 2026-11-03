@@ -163,9 +163,12 @@ end
 --
 -- Built from shapes rather than glyphs: a system font is not guaranteed to carry
 -- media symbols on every platform, and a triangle never renders as a tofu box.
-local function buildControls(self, ref, w, h)
+local function buildControls(self, ref, w, h, group)
     local barH = math.max(26, math.round(w * 0.075))
     local bar = display.newGroup()
+    -- every display object a page creates belongs to the page's sceneGroup; a
+    -- parentless group lives on the stage and outlives the page turn
+    if group then pcall(function() group:insert(bar) end) end
     bar.x, bar.y = ref.x, ref.y + h * 0.5 + barH * 0.75
 
     local plate = display.newRect(bar, 0, 0, w, barH)
@@ -320,6 +323,9 @@ function M.set(target)
 
     function target:create(UI)
         local p = props(self)
+        -- the page's own group: every object this class builds goes in here, so a
+        -- page turn takes them with it even if destroy() never runs
+        self._sceneGroup = UI and UI.sceneGroup or nil
         local poster, name = posterObject(self, UI)
         self.poster = poster
         self.layerName = name
@@ -348,7 +354,8 @@ function M.set(target)
         self:_spawnVideo()
 
         if p.controls ~= false and self._size then
-            buildControls(self, { x = ref.x, y = ref.y }, self._size[1], self._size[2])
+            buildControls(self, { x = ref.x, y = ref.y }, self._size[1], self._size[2],
+                          self._sceneGroup)
         end
 
         if p.narration then
@@ -407,6 +414,11 @@ function M.set(target)
                         { filename = p.capture, baseDir = system.DocumentsDirectory })
                     trace(self, "  capture ", p.capture, " ok=", okSave, " ", errSave)
                 end
+                local inPage = (self._sceneGroup ~= nil and m.parent == self._sceneGroup)
+                trace(self, "  +1.5s inSceneGroup=", inPage,
+                      " controlsInSceneGroup=",
+                      (self._controls ~= nil and self._sceneGroup ~= nil
+                       and self._controls.group.parent == self._sceneGroup))
                 trace(self, "  +1.5s visible=", m.isVisible, " alpha=", m.alpha,
                       " w=", m.width, " h=", m.height,
                       " currentTime=", okct and ct or "ERR",
@@ -470,8 +482,16 @@ function M.set(target)
                 filename = videoPath, channel = p.channel or 3,
             })
             if okTex and texture and texture.filename then
-                local okRect, made = pcall(display.newImageRect, texture.filename,
-                                           texture.baseDir, w, h)
+                -- parent it: an ImageRect created without a parent sits on the
+                -- stage, outside the page, and survives the page turn
+                local okRect, made
+                if self._sceneGroup then
+                    okRect, made = pcall(display.newImageRect, self._sceneGroup,
+                                         texture.filename, texture.baseDir, w, h)
+                else
+                    okRect, made = pcall(display.newImageRect, texture.filename,
+                                         texture.baseDir, w, h)
+                end
                 if okRect and made then
                     made.texture = texture
                     made.x, made.y = ref.x, ref.y
@@ -487,6 +507,12 @@ function M.set(target)
             print("[ogv] could not open '" .. tostring(videoPath) .. "' — keeping the still")
             return
         end
+
+        -- the plugin's wrapper builds its own object; adopt it into the page group
+        if self._sceneGroup and rect.parent ~= self._sceneGroup then
+            pcall(function() self._sceneGroup:insert(rect) end)
+        end
+        rect.name = tostring(p.name or "video") .. "_movie"
 
         self.movie = rect
         self._isVideo = true
@@ -623,6 +649,11 @@ function M.set(target)
         trace(self, "didHide")
         cancelTimer(self)
         self:pause()
+        -- Do NOT tear the texture down here. Release/removeSelf on a live
+        -- MovieTexture while the plugin's decode thread still holds it is a
+        -- use-after-free: it segfaulted the Simulator on a page turn (measured).
+        -- The objects this class builds are sceneGroup children, so the page turn
+        -- takes them with the scene; destroying a texture is the plugin's job.
     end
 
     function target:destroy(UI)
