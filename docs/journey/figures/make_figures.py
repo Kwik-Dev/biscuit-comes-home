@@ -22,7 +22,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(
 OUT = os.path.join(ROOT, "out")
 HERE = os.path.dirname(os.path.abspath(__file__))
 SIM = "/tmp/vidbook/sim"
-SIM_KEYED = "/tmp/vidbook/sim_keyed"
+SIM_KEYED = "/tmp/vidbook/sim_keyed_prod"   # production mode: no editor chrome
 FFMPEG = "/opt/homebrew/Cellar/ffmpeg-full/9.0.2/bin/ffmpeg"
 
 ORDER = ["biscuit-comes-home", "ellie-picks-wildflowers", "biscuit-bounds-out",
@@ -219,9 +219,8 @@ def fig_simulator_keyed():
         green = sum(1 for r, g, b in px if g > 90 and g - r > 40 and g - b > 40) / len(px)
         tiles.append((im, slug, f"green {green:.4f} of frame"))
     contact_sheet(tiles, 5, 380, 34, os.path.join(HERE, "simulator_keyed_sheet.jpg"),
-                  "After keying: nine pages of characters on paper, one page with no cast",
-                  "display.save() at +1.5 s in development mode. The green crosshair is the Kwik editor's "
-                  "centre guide showing through the transparent video; production mode has none.")
+                  "After keying, in production mode: nine pages of characters on paper, one page with no cast",
+                  "display.save() at +1.5 s with env.mode = production. Green in the whole frame: 0.0000 on all ten pages.")
 
 
 
