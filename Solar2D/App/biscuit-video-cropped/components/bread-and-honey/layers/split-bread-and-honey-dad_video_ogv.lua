@@ -17,7 +17,7 @@ M.properties = {
   loop     = false,
   channel  = 3,
   volume   = 1,
-  controls = false,   -- this page's transport lives on its first layer
+  compactControls = true,   -- the plate is the buttons, not the layer
   fps      = 16,   -- clip frame rate: paces the decoder's update()
   aspect   = 0.589,   -- encoded crop is not 16:9
   -- Theora has no alpha: key the flat field at runtime so the page

@@ -675,6 +675,10 @@ test_pages:
 cropped_book:
   id: biscuit-video-cropped
   label: "biscuit-video — cropped per-character build"
+  # Transport per page: `per_layer` gives every character its own bar (each drives
+  # only its own clip, plates laid out by _bar_layout so they never overlap);
+  # `per_page` puts a single bar on the first layer that drives the whole stack.
+  controls: per_layer
   pages:
     - page: biscuit-comes-home
       from_story: cover

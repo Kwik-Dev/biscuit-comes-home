@@ -37,6 +37,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -683,7 +684,9 @@ def _class_lua(page: str, story: dict, has_video: bool, narration: str | None,
                key_color: str | None = None,
                geom: tuple[float, float, float, float] | None = None,
                controls: bool = True,
-               book: str | None = None) -> str:
+               book: str | None = None,
+               sync: bool = False,
+               controls_offset: float = 0.0) -> str:
     """The ogv class instance for one layer.
 
     `geom` = (x, y, w, h) overrides the default full-page placement. A split
@@ -732,9 +735,15 @@ def _class_lua(page: str, story: dict, has_video: bool, narration: str | None,
         "  volume   = 1,",
     ]
     if not controls:
-        # A stacked page draws one transport per video layer; only the page's own
-        # (first) layer carries it, or the page gets three overlapping bars.
-        lines.append("  controls = false,   -- this page's transport lives on its first layer")
+        # `controls: per_page` — the page's first layer carries the only bar.
+        lines.append("  controls = false,   -- this page's single transport lives on its first layer")
+    elif not sync:
+        # one bar per character: hug the buttons so plates cannot cover each other
+        lines.append("  compactControls = true,   -- the plate is the buttons, not the layer")
+    elif sync:
+        lines.append("  stackSync = true,   -- this bar drives every layer on the page")
+    if controls and controls_offset:
+        lines.append(f"  controlsOffset = {round(controls_offset, 2)},   -- keep stacked bars apart")
     lines += [
         "  fps      = 16,   -- clip frame rate: paces the decoder's update()",
     ]
@@ -1122,6 +1131,41 @@ def _shot_crop(built, shot_id: str, slug: str):
                 crop = json.load(fh).get("crop")
     return crop
 
+
+def _bar_layout(geoms):
+    """Per-layer vertical offsets that keep each transport bar clear of the others.
+
+    Mirrors buildControls: a button row of 4 x max(26, round(w*0.075)) with 0.35
+    gaps; in compact mode the plate is that row + 10, and the bar sits at
+    dy + h/2 + barH*0.75. Several layers can share a ground line (their crops span
+    the page), so bars are placed in layer order and any collision is pushed down
+    one bar height at a time.
+    """
+    placed = []
+    offsets = []
+    for dx, dy, w, h in geoms:
+        btn = max(26, round(w * 0.075))
+        gap = btn * 0.35
+        total = btn * 4 + gap * 3
+        bar_h = btn
+        if total > w:
+            bar_h = max(16, math.floor((w / 5.05) * 10) / 10)
+        plate_w = total + 10
+        y = dy + h * 0.5 + bar_h * 0.75
+        off = 0.0
+        for _ in range(len(geoms) + 1):
+            x0, x1 = dx - plate_w / 2, dx + plate_w / 2
+            y0, y1 = y + off - bar_h / 2, y + off + bar_h / 2
+            clash = any(x0 < r[1] and r[0] < x1 and y0 < r[3] and r[2] < y1
+                        for r in placed)
+            if not clash:
+                break
+            off += bar_h + 4
+        x0, x1 = dx - plate_w / 2, dx + plate_w / 2
+        placed.append((x0, x1, y + off - bar_h / 2, y + off + bar_h / 2))
+        offsets.append(off)
+    return offsets
+
 def cropped_book(built) -> dict:
     spec = built.get("cropped_book") or {}
     if not spec or not spec.get("pages"):
@@ -1140,6 +1184,9 @@ def _cropped_book_files(built) -> dict[str, str]:
     pages = [p["page"] for p in spec["pages"]]
     files[os.path.join(book, "index.lua")] = _index_lua(pages)
 
+    # `controls: per_layer` puts a transport under every character (each drives
+    # only its own clip); `per_page` puts one on the first layer and syncs it.
+    per_layer = str(spec.get("controls", "per_layer")).lower() != "per_page"
     stories = {st["name"]: st for st in built["stories"]}
     for pg in spec["pages"]:
         page, layers = pg["page"], pg["layers"]
@@ -1157,6 +1204,9 @@ def _cropped_book_files(built) -> dict[str, str]:
             page, f"{page}_bg", f"assets/images/{page}/{page}_bg.png",
             f"background plate for {page} (shared with biscuit-video)",
             book=spec["id"])
+        geoms = [_crop_geometry(built, _shot_crop(built, l.get("shot"), l["slug"]))
+                 for l in layers]
+        offsets = _bar_layout([g for g in geoms if g] or []) if per_layer else [0.0] * len(layers)
         for i, lay in enumerate(layers):
             slug = lay["slug"]
             crop = _shot_crop(built, lay.get("shot"), slug)
@@ -1173,7 +1223,10 @@ def _cropped_book_files(built) -> dict[str, str]:
                 _clip_path(slug) is not None,
                 # the page narrates once, from its first layer
                 narration if i == 0 else None,
-                key_color, geom, controls=(i == 0), book=spec["id"])
+                key_color, geom, book=spec["id"],
+                controls=(per_layer or i == 0),
+                sync=(not per_layer and i == 0),
+                controls_offset=(offsets[i] if i < len(offsets) else 0.0))
     return files
 
 

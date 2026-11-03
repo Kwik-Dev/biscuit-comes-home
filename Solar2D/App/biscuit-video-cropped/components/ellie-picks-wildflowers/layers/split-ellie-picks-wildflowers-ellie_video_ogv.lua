@@ -17,6 +17,7 @@ M.properties = {
   loop     = false,
   channel  = 3,
   volume   = 1,
+  compactControls = true,   -- the plate is the buttons, not the layer
   fps      = 16,   -- clip frame rate: paces the decoder's update()
   narration = "assets/audios/narration_p1.wav",
   aspect   = 0.7213,   -- encoded crop is not 16:9

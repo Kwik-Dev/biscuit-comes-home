@@ -44,6 +44,9 @@ local defaults = {
     controls = true,     -- transport bar: restart / play-pause / stop / rewind
     fps = 16,            -- clip frame rate; paces the decoder's update()
     aspect = nil,        -- w/h of the clip's box; nil = the page's 16:9
+    stackSync = false,   -- this bar drives every layer on the page
+    controlsOffset = 0,  -- nudge the bar down, to keep stacked bars apart
+    compactControls = false, -- plate hugs the buttons instead of the whole layer
     capture = nil,       -- debug: display.save() this filename into Documents
     debug = false,       -- writes /tmp/ogv.log
 }
@@ -187,8 +190,15 @@ local function buildControls(self, ref, w, h, group)
     -- parentless group lives on the stage and outlives the page turn
     if group then pcall(function() group:insert(bar) end) end
     bar.x, bar.y = ref.x, ref.y + h * 0.5 + barH * 0.75
+    local off = tonumber(props(self).controlsOffset) or 0
+    if off ~= 0 then bar.y = bar.y + off end
 
-    local plate = display.newRect(bar, 0, 0, w, barH)
+    -- A per-character bar must not span its whole layer: two full-width plates on
+    -- one page sit on top of each other. `compactControls` hugs the buttons so
+    -- each character's bar stays its own touch target.
+    local plateW = w
+    if props(self).compactControls then plateW = total + 10 end
+    local plate = display.newRect(bar, 0, 0, plateW, barH)
     plate:setFillColor(0, 0, 0, 0.45)
     plate.isHitTestable = true
 
@@ -624,6 +634,9 @@ function M.set(target)
 
     --- Apply `fn` to every instance on this page (the transport is per page).
     function target:_eachOnPage(fn)
+        -- per-layer bars stay independent: only a page transport (stackSync) fans
+        -- out to its siblings, so pausing one character leaves the others running
+        if not props(self).stackSync then return end
         local list = stacks[self._pageKey or "?"]
         if not list then fn(self) return end
         for i = 1, #list do

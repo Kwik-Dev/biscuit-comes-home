@@ -17,6 +17,7 @@ M.properties = {
   loop     = false,
   channel  = 3,
   volume   = 1,
+  compactControls = true,   -- the plate is the buttons, not the layer
   fps      = 16,   -- clip frame rate: paces the decoder's update()
   -- Theora has no alpha. To composite this clip over page art, set
   -- chromaEffect = "filter.chromaKey" (the runtime ships

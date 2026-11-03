@@ -468,3 +468,43 @@ If you *want* one bar per character (each clip independently scrubbable), change
 the emitter's `controls=(i == 0)` to `controls=True` in
 `_cropped_book_files()`; `buildControls` already sizes each bar to its own layer,
 so they no longer overlap. The default stays one per page.
+
+#### Transport: one bar per character is the default
+
+`cropped_book.controls` in `Scripts/book.video.yaml` picks the scheme:
+
+| value | bars per page | behaviour |
+|---|---|---|
+| `per_layer` (default) | one per layer | each bar drives only its own clip |
+| `per_page` | one, on the first layer | that bar drives every layer on the page (`stackSync = true`) |
+
+`per_layer` bars are emitted with `compactControls = true`, so the plate is the
+button row (~141–192 units) rather than the whole layer: two full-width plates on
+one page sat on top of each other. `_bar_layout()` in `video_stories.py` then
+mirrors the class's own geometry and pushes any bar that would collide down one
+bar height at a time — measured, 0 overlapping pairs across all 9 pages.
+
+```
+page                    bars   plate      overlaps
+bath-time                3    141x18        0
+biscuit-bounds-out       2    141x26        0
+dad-in-the-doorway       3    172x32        0
+muddy-little-stranger    3    192x36        0
+...                     (9 pages, 21 bars, 0 overlaps)
+```
+
+Each bar is independent. Measured on `bath-time`, tapping each bar's own plate:
+
+```
+start          biscuit playing=true   dad playing=true   ellie playing=true
+pause biscuit  biscuit playing=false  dad playing=true   ellie playing=true
+pause dad      biscuit playing=false  dad playing=false  ellie playing=true
+restart ellie  biscuit ct=1.612       dad ct=1.612       ellie ct=0.868 playing=true
+```
+
+Log: `docs/evidence/video-book/cropped/per-layer-transport.log`; capture:
+`docs/evidence/video-book/cropped/bath-time-per-layer-bars.jpg`.
+
+One consequence worth knowing: with independent bars the characters can drift out
+of sync (pause one, the others keep running). Switch to `per_page` when the page
+should play as one beat.
