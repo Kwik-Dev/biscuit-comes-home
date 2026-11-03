@@ -586,32 +586,37 @@ character of 0.35 or more fails even when adjacent. Verdicts: `ok`, `extra-cast`
 .venv/bin/python Scripts/identity_check.py --json   # {"takes": [...], "bad": [...]}
 ```
 
-Measured on this branch: **12 of 21 takes ok, 9 rejected** — all nine rejected for
-`extra-cast`, every one confirmed by eye
-(`docs/evidence/video-book/cropped/identity-check.log`):
+### The cause was the prompt, not the model
 
-| rejected take | 2nd | far | what is in frame |
-|---|---|---|---|
-| split-biscuit-bounds-out-ellie | 0.98 | 0.94 | Ellie + a puppy at the right edge |
-| split-chalk-path-chase-biscuit | 0.92 | 0.92 | puppy + an invented redheaded girl |
-| split-muddy-little-stranger-biscuit | 0.93 | 0.93 | puppy + two men at the edges |
-| split-muddy-little-stranger-ellie | 0.81 | 0.81 | Ellie + a man with a dog |
-| split-muddy-little-stranger-dad | 0.49 | 0.48 | Dad + a puppy + a kneeling figure |
-| split-bread-and-honey-ellie | 0.53 | 0.53 | Ellie + an invented man |
-| split-bread-and-honey-biscuit | 0.51 | 0.00 | two puppies side by side |
-| split-dad-in-the-doorway-ellie | 0.41 | 0.41 | Ellie + a man at the left edge |
-| split-dad-in-the-doorway-biscuit | 0.21 | 0.21 | puppy + a woman in red at the edge |
+All nine rejected takes shared one thing: their `motion` text had been copied from
+the together-take, so it described the *other* characters —
 
-Rejected layers are switched off in `book.video.yaml`:
-
-```yaml
-- {slug: split-chalk-path-chase-biscuit, shot: chroma_split_chalk-path-chase_biscuit, enabled: false}
+```
+Scene: Only the ellie is in frame; no other character is present. the girl laughs
+and lifts the puppy a little closer to her chest ... the puppy's ears and tail flick
 ```
 
-`video_stories.py` skips any layer with `enabled: false`, drops a page left with no
-layer, and **prunes** whatever the run no longer emits (scene, component, poster,
-video) so the tree cannot keep serving a rejected take. The cropped book is now 8
-pages: `muddy-little-stranger` has no usable take at all.
+— and the model drew what the prompt described. Rewriting every `chroma_split_*`
+motion so it describes only its own subject (and nothing else) fixed all of them:
+re-rendering the 12 flagged shots took identity_check from **9 ok / 12 rejected** to
+**21 ok / 0 rejected**, with `second` and `far` at 0.00 on every take:
+
+```
+split-biscuit-comes-home-ellie   2nd 0.22 far 0.00  ->  0.00 / 0.00   (the white puppy is gone)
+split-dad-in-the-doorway-dad     2nd 0.20 far 0.00  ->  0.00 / 0.00   (the pale creature is gone)
+split-dad-in-the-doorway-ellie   2nd 0.41 far 0.41  ->  0.00 / 0.00
+split-chalk-path-chase-biscuit   2nd 0.92 far 0.92  ->  0.00 / 0.00   (the redheaded girl is gone)
+split-muddy-little-stranger-*    0.49-0.93          ->  0.00-0.01 / 0.00
+split-bread-and-honey-*          0.51-0.53          ->  0.00 / 0.00
+```
+
+The cropped book is back to **9 pages, 21 layers**; `bread-and-honey` shows Ellie,
+Dad and Biscuit again (`docs/evidence/video-book/cropped/bread-and-honey-restored.jpg`)
+and the re-rendered takes are in `rerendered-takes.jpg`. Re-rendering is ~110 s a
+shot; the twelve took 24 minutes.
+
+Rule for any future split shot: **the motion text names only the character in the
+take.** A sibling mentioned in the prose is a sibling drawn in the frame.
 
 The source takes are not deleted — `out/<slug>/` still holds every one, so a
 re-render replaces them rather than adding to them.

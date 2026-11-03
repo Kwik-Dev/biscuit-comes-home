@@ -2,8 +2,8 @@
   "shot": "chroma_split_muddy-little-stranger_ellie",
   "page": "p5",
   "name": "split-muddy-little-stranger-ellie",
-  "take": "raw/2026-11-03_145928_chroma_split_muddy-little-stranger_ellie.mp4",
-  "batch_id": "VideoBatch_11-03-2026_005728_041",
+  "take": "raw/2026-11-03_165927_chroma_split_muddy-little-stranger_ellie.mp4",
+  "batch_id": "VideoBatch_11-03-2026_025737_053",
   "reference_frame": "Photoshop/biscuit/video/frames/chroma_split_muddy-little-stranger_ellie.png",
   "render": {
     "model": "wan22-14b-i2v",
@@ -23,12 +23,12 @@
     "min_key_purity": 0.9,
     "margin_px": 8
   },
-  "rendered_at": "2026-11-03T14:59:28",
-  "seconds": 120.7,
+  "rendered_at": "2026-11-03T16:59:27",
+  "seconds": 110.6,
   "crop": {
-    "x": 48,
-    "y": 0,
-    "w": 464,
-    "h": 236
+    "x": 56,
+    "y": 76,
+    "w": 96,
+    "h": 150
   }
 }

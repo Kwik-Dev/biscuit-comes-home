@@ -44,9 +44,11 @@ SAMPLES = 9
 BINS = 4
 EXTRA = 0.15        # a second blob this big, relative to the largest, is candidate cast
 FAR = 0.30          # ... and its centre this far away (fraction of width) makes it so
-CLOSE = 0.35        # a neighbour this big next to the body is a second character too
-                    # (two puppies drawn side by side); a detached hand or boot is
-                    # ~0.20 and hugs the body
+CLOSE = 0.10        # a neighbour this big is a second character, adjacent or not.
+                    # Measured: the invented companions are 0.11-0.53 of the body
+                    # (a white puppy beside Ellie 0.22, a pale creature beside Dad
+                    # 0.20, a creature beside running Ellie 0.11). Nothing legitimate
+                    # in these takes is above 0.04.
 SHAPE_TOL = 0.90       # fill-ratio drift against the reference plate
 COLOUR_TOL = 0.90      # L1 distance between coarse histograms
 

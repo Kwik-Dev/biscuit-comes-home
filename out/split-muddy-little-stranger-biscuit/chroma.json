@@ -2,8 +2,8 @@
   "shot": "chroma_split_muddy-little-stranger_biscuit",
   "page": "p5",
   "name": "split-muddy-little-stranger-biscuit",
-  "take": "raw/2026-11-03_145536_chroma_split_muddy-little-stranger_biscuit.mp4",
-  "batch_id": "VideoBatch_11-03-2026_005345_039",
+  "take": "raw/2026-11-03_165535_chroma_split_muddy-little-stranger_biscuit.mp4",
+  "batch_id": "VideoBatch_11-03-2026_025334_051",
   "reference_frame": "Photoshop/biscuit/video/frames/chroma_split_muddy-little-stranger_biscuit.png",
   "render": {
     "model": "wan22-14b-i2v",
@@ -23,12 +23,12 @@
     "min_key_purity": 0.9,
     "margin_px": 8
   },
-  "rendered_at": "2026-11-03T14:55:36",
-  "seconds": 110.6,
+  "rendered_at": "2026-11-03T16:55:35",
+  "seconds": 120.5,
   "crop": {
-    "x": 0,
-    "y": 0,
-    "w": 512,
-    "h": 256
+    "x": 182,
+    "y": 164,
+    "w": 82,
+    "h": 88
   }
 }

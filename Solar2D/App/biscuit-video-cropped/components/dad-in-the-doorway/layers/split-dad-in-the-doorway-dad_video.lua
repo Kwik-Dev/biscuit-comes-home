@@ -40,9 +40,9 @@ function M:create(UI)
     h = w * 9 / 16            -- the clip is 16:9, inside the 3:2 page
   end
   local px, py = display.contentCenterX, display.contentCenterY
-  w, h = 191.25, 136.88   -- cropped layer: its own box, not 16:9 of the page
-  px = display.contentCenterX + (11.25)
-  py = display.contentCenterY + (-10.31)
+  w, h = 112.5, 161.25   -- cropped layer: its own box, not 16:9 of the page
+  px = display.contentCenterX + (-11.25)
+  py = display.contentCenterY + (-3.75)
   local ok, obj = pcall(display.newImageRect, UI.sceneGroup, file,
                         system.ResourceDirectory, w, h)
   if not ok or not obj then

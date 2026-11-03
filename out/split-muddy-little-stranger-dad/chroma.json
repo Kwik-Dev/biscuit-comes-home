@@ -2,8 +2,8 @@
   "shot": "chroma_split_muddy-little-stranger_dad",
   "page": "p5",
   "name": "split-muddy-little-stranger-dad",
-  "take": "raw/2026-11-03_145727_chroma_split_muddy-little-stranger_dad.mp4",
-  "batch_id": "VideoBatch_11-03-2026_005536_040",
+  "take": "raw/2026-11-03_165736_chroma_split_muddy-little-stranger_dad.mp4",
+  "batch_id": "VideoBatch_11-03-2026_025536_052",
   "reference_frame": "Photoshop/biscuit/video/frames/chroma_split_muddy-little-stranger_dad.png",
   "render": {
     "model": "wan22-14b-i2v",
@@ -23,12 +23,12 @@
     "min_key_purity": 0.9,
     "margin_px": 8
   },
-  "rendered_at": "2026-11-03T14:57:27",
-  "seconds": 110.5,
+  "rendered_at": "2026-11-03T16:57:36",
+  "seconds": 120.7,
   "crop": {
-    "x": 0,
+    "x": 210,
     "y": 76,
-    "w": 512,
-    "h": 168
+    "w": 120,
+    "h": 166
   }
 }

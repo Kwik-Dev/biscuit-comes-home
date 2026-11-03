@@ -2,8 +2,8 @@
   "shot": "chroma_split_chalk-path-chase_biscuit",
   "page": "p4",
   "name": "split-chalk-path-chase-biscuit",
-  "take": "raw/2026-11-03_145153_chroma_split_chalk-path-chase_biscuit.mp4",
-  "batch_id": "VideoBatch_11-03-2026_004953_037",
+  "take": "raw/2026-11-03_165334_chroma_split_chalk-path-chase_biscuit.mp4",
+  "batch_id": "VideoBatch_11-03-2026_025133_050",
   "reference_frame": "Photoshop/biscuit/video/frames/chroma_split_chalk-path-chase_biscuit.png",
   "render": {
     "model": "wan22-14b-i2v",
@@ -23,12 +23,12 @@
     "min_key_purity": 0.9,
     "margin_px": 8
   },
-  "rendered_at": "2026-11-03T14:51:53",
-  "seconds": 120.7,
+  "rendered_at": "2026-11-03T16:53:34",
+  "seconds": 120.6,
   "crop": {
-    "x": 36,
-    "y": 58,
-    "w": 476,
-    "h": 198
+    "x": 128,
+    "y": 88,
+    "w": 94,
+    "h": 104
   }
 }

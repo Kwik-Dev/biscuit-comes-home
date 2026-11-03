@@ -2,8 +2,8 @@
   "shot": "chroma_split_bread-and-honey_biscuit",
   "page": "p7",
   "name": "split-bread-and-honey-biscuit",
-  "take": "raw/2026-11-03_150120_chroma_split_bread-and-honey_biscuit.mp4",
-  "batch_id": "VideoBatch_11-03-2026_005929_042",
+  "take": "raw/2026-11-03_170129_chroma_split_bread-and-honey_biscuit.mp4",
+  "batch_id": "VideoBatch_11-03-2026_025928_054",
   "reference_frame": "Photoshop/biscuit/video/frames/chroma_split_bread-and-honey_biscuit.png",
   "render": {
     "model": "wan22-14b-i2v",
@@ -23,12 +23,12 @@
     "min_key_purity": 0.9,
     "margin_px": 8
   },
-  "rendered_at": "2026-11-03T15:01:20",
-  "seconds": 110.6,
+  "rendered_at": "2026-11-03T17:01:29",
+  "seconds": 120.6,
   "crop": {
-    "x": 242,
+    "x": 342,
     "y": 212,
-    "w": 160,
+    "w": 66,
     "h": 72
   }
 }

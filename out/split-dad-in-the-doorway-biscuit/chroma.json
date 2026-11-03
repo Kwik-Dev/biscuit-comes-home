@@ -2,8 +2,8 @@
   "shot": "chroma_split_dad-in-the-doorway_biscuit",
   "page": "p3",
   "name": "split-dad-in-the-doorway-biscuit",
-  "take": "raw/2026-11-03_144609_chroma_split_dad-in-the-doorway_biscuit.mp4",
-  "batch_id": "VideoBatch_11-03-2026_004419_034",
+  "take": "raw/2026-11-03_164941_chroma_split_dad-in-the-doorway_biscuit.mp4",
+  "batch_id": "VideoBatch_11-03-2026_024741_048",
   "reference_frame": "Photoshop/biscuit/video/frames/chroma_split_dad-in-the-doorway_biscuit.png",
   "render": {
     "model": "wan22-14b-i2v",
@@ -23,12 +23,12 @@
     "min_key_purity": 0.9,
     "margin_px": 8
   },
-  "rendered_at": "2026-11-03T14:46:09",
-  "seconds": 110.7,
+  "rendered_at": "2026-11-03T16:49:41",
+  "seconds": 120.6,
   "crop": {
-    "x": 0,
-    "y": 72,
-    "w": 452,
-    "h": 138
+    "x": 396,
+    "y": 146,
+    "w": 56,
+    "h": 66
   }
 }

@@ -9,7 +9,9 @@ local model = {
     -- legacy "components.<page>.index" path.
     layers = {
       { ["dad-in-the-doorway_bg"] = { } },
+      { ["split-dad-in-the-doorway-biscuit_video"] = { class = { "ogv" } } },
       { ["split-dad-in-the-doorway-dad_video"] = { class = { "ogv" } } },
+      { ["split-dad-in-the-doorway-ellie_video"] = { class = { "ogv" } } },
     },
     audios = { },
     groups = { },

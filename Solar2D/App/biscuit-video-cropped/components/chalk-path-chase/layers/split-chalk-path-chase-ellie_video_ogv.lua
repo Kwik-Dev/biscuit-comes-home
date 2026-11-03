@@ -9,18 +9,17 @@ M.properties = {
   book     = "biscuit-video-cropped",   -- folder under App/ (Simulator/editor layout)
   video    = "assets/videos/split-chalk-path-chase-ellie.ogv",
   still    = "assets/images/split-chalk-path-chase-ellie/split-chalk-path-chase-ellie_video.png",
-  width    = 408.75,
-  height   = 211.88,
-  x        = 3.75,
-  y        = -8.44,
+  width    = 279.38,
+  height   = 196.88,
+  x        = 70.31,
+  y        = -2.81,
   autoplay = true,
   loop     = false,
   channel  = 3,
   volume   = 1,
   compactControls = true,   -- the plate is the buttons, not the layer
   fps      = 16,   -- clip frame rate: paces the decoder's update()
-  narration = "assets/audios/narration_p4.wav",
-  aspect   = 1.9292,   -- encoded crop is not 16:9
+  aspect   = 1.419,   -- encoded crop is not 16:9
   -- Theora has no alpha: key the flat field at runtime so the page
   -- backdrop shows through.
   chromaEffect = "custom.chromaKey",   -- effect defined by the ogv class
