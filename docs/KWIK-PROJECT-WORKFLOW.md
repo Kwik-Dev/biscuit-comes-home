@@ -1,5 +1,8 @@
 # Kwik project workflow — five books from one repo
 
+> 日本語版: [`KWIK-PROJECT-WORKFLOW_jp.md`](KWIK-PROJECT-WORKFLOW_jp.md) — the prose is
+> translated; every command, path, gate line and prompt is kept verbatim in both editions.
+
 ![one page from each of the five books](figures/book-thumbnails.jpg)
 
 *One rendered page from each book, in the order §9 builds them: `biscuit` (10 pages) ·
