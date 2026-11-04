@@ -93,7 +93,7 @@
    "t": "11-04 09:47",
    "phase": "Plates",
    "title": "Measured the ground line of every plate before moving a single still",
-   "body": "Overlaid an 80 px grid on each plate and read it off. The caption scrim owns the bottom of the page: transparent at y=1000, fully opaque by y≈1078. That single number decides every placement in the book — feet land at y ≤ ~1030 or they disappear under the caption. Nine of the first ten still placements were wrong before this measurement.",
+   "body": "Overlaid an 80 px grid on each plate and read it off. The caption scrim owns the bottom of the page: transparent at y=1000, fully opaque by y≈1078. That single number decides every placement in the book — feet land at y ≤ ~1030 or they disappear under the caption. Every placement in the tree before this measurement was a guess, and the ones that guessed high float.",
    "evidence": [
     {
      "type": "img",
