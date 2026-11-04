@@ -25,6 +25,12 @@ Photoshop/biscuit/<page>/page.audios.yaml            narration + sfx declaration
         └── Scripts/frame_proof.py ─────────▶ docs/evidence/frame_*.png, final_*.png
 ```
 
+## Start here if you are building another project
+
+[`KWIK-PROJECT-WORKFLOW.md`](KWIK-PROJECT-WORKFLOW.md) is the project-level procedure: the five
+books in this repo, the seven stages from scaffold to gate, and the `kwik` / `guaardvark`
+commands an agent should use at each one. This document is the reference for one book's tree.
+
 ## Where the files live
 
 The page tree root is decided in exactly one place, `Scripts/paths.py`, and every

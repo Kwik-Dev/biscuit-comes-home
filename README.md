@@ -87,6 +87,11 @@ Full spec, constraints and failure modes: [`docs/VIDEO-PRODUCTION.md`](docs/VIDE
 
 ## Docs
 
+- [`docs/KWIK-PROJECT-WORKFLOW.md`](docs/KWIK-PROJECT-WORKFLOW.md) — **start here to build a new
+  project**: the five books this repo ships (`biscuit`, `biscuit_sprites`, `biscuit_design`,
+  `biscuit-video`, `biscuit-video-cropped`), the seven stages that make them from nothing, and how
+  an agent drives the `kwik` CLI and the `guaardvark` backend. Diagram:
+  [`docs/figures/kwik-project-workflow.png`](docs/figures/kwik-project-workflow.png).
 - [`docs/PAGE-GENERATION-PROCESS.md`](docs/PAGE-GENERATION-PROCESS.md) — the general procedure,
   written so it transfers to another book: contracts, stages, failure modes, invariants.
 - [`docs/PAGE-GENERATION-PLAN.md`](docs/PAGE-GENERATION-PLAN.md) — this book's design record;
