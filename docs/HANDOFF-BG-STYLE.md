@@ -81,6 +81,35 @@ Current plate metrics (all eight, after this pass) — the family is consistent:
   content-centre X, feet Y, content height)* into the YAML box, using the measured content
   fractions of the keyed sprites (ellie feet at 0.947 of box height, etc.). Layer sizes must be
   **even** — `create_layered_psd.py --check` rejects odd ones (bilinear).
+- **A page names one still per character, and that choice sticks.** Poses and motion belong to
+  the video tracks (`biscuit-video*`); a book page is always a still. The book currently uses one
+  static PNG per character (`_sprites/<name>.png`, the only static character art in the repo) on
+  every page, and `placement_for()` now carries the layer's **image path** through instead of
+  assuming it, so pointing a page at a different still under `_sprites/` survives
+  `fountain2pages.py`:
+
+  ```yaml
+  - name: ellie                              # must stay the character name
+    image: Photoshop/biscuit/_sprites/ellie/standing.png   # any still under _sprites/
+    x: 975   y: 708   width: 540   height: 720   fit: contain
+    transparent_color: auto   transparent_tolerance: 40
+  ```
+
+  (Before this the generator rewrote every sprite path back to `_sprites/<name>.png` and silently
+  undid the swap.) The model records the resolved file per page under `## Characters → Sprite:`.
+
+| page | stills used |
+|---|---|
+| p1 | ellie |
+| p2 | ellie, biscuit |
+| p3 | dad, ellie, biscuit |
+| p4 | ellie, biscuit |
+| p5 | dad, biscuit, ellie |
+| p6 | ellie, biscuit, dad |
+| p7 | dad, ellie, biscuit |
+| p8 | ellie, biscuit |
+| cover | baked group (no stills) |
+| back | none |
 
 ## 4. Current art state
 
@@ -161,9 +190,11 @@ earlier plate (`git show HEAD:Photoshop/biscuit/<page>/art/bg.png` also works).
 
 ## 8. Not done / open
 
-- **The sprite set is one standing pose per character.** Anything the prose asks a body to do
-  (kneel, sleep, run, crouch) is currently faked by placement. A second pose per character is the
-  next real art investment.
+- **The sprite set is one still per character, and that is the decision, not a gap.** Anything
+  the prose asks a body to do (kneel, sleep, run, crouch) is currently faked by placement, because
+  the book stages one standing still per character. Poses and motion are developed in the video
+  tracks; if the book ever wants a real pose it is a new still under `_sprites/` plus a one-line
+  image path on the pages that use it — no Python edit (see §3).
 - **The p4 gate renders closed** though the brief says open; p4's `View:` does name it, the model
   ignored it. Same class of problem as p3's door — worth one retry with the gate described in the
   environment text instead.
