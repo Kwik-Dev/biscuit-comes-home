@@ -448,7 +448,14 @@ def render_layer(layer: dict, base: str, canvas: dict | None = None) -> Image.Im
             img = apply_crop(im, layer.get("crop")).convert("RGBA")
         # Key the flat backdrop BEFORE resampling: fitting first would blend the
         # figure's edge pixels with the backdrop and leave a halo.
-        if layer.get("transparent_color"):
+        #
+        # Never key an image that is already a cut-out. A generated sprite has alpha
+        # of its own, and keying it again keys the *artwork*: muddy.png's border is
+        # transparent but still carries mud-brown RGB, so `auto` resolves to
+        # (120,80,48) and removes half the figure — the whole muddy body, leaving the
+        # head. Keying is for flat backdrops on opaque stills, nothing else.
+        already_cut_out = img.getchannel("A").getextrema()[0] == 0
+        if layer.get("transparent_color") and not already_cut_out:
             img = chroma_key(
                 img,
                 layer["transparent_color"],
