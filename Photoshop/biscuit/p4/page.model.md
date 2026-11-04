@@ -19,13 +19,13 @@
 - Cast: 16 · Trigger: biscuit_v1 · Mode: layered
 - Description: a small scruffy terracotta-coloured puppy with one white ear, a knotted teal bandana, short legs and a feathery tail
 - State: as briefed in the action line
-- Sprite: `Photoshop/biscuit/_sprites/biscuit.png` · Placement: centre (867, 880), 316x420 PSD px · chroma-key auto
+- Sprite: `Photoshop/biscuit/_sprites/biscuit/running.png` · Placement: centre (875, 896), 288x384 PSD px · chroma-key auto · flip horizontal
 
 ### ellie
 - Cast: 15 · Trigger: ellie_v1 · Mode: layered
 - Description: a seven-year-old girl with warm brown skin and short springy dark curls held back by a mustard-yellow ribbon, round gold-rimmed glasses, a sage-green pinafore dress with a patch pocket over a cream long-sleeve shirt, cream tights and little red leather boots
 - State: as briefed in the action line
-- Sprite: `Photoshop/biscuit/_sprites/ellie.png` · Placement: centre (1274, 689), 522x696 PSD px · chroma-key auto
+- Sprite: `Photoshop/biscuit/_sprites/ellie/running.png` · Placement: centre (1246, 694), 518x690 PSD px · chroma-key auto
 
 ## Assets
 - Photoshop/biscuit/p4/art/bg.png (rendered source: background plate, characters removed)
@@ -38,8 +38,8 @@
     overscan: crop-from-larger-source (source 2776x1852, page 1920x1280 centre, bleed 2776x1440 centre, no reflection);
     this is the plate both the PSD `bg` layer and `bg.lua` carry (the `Solar2D/App/biscuit/assets/images/p4/bg.png` the Simulator loads).
   - `Scripts/asset_gate.py` proves the chain: the PSD bg layer and the installed PNG must both hash to png/bg.png.
-- Photoshop/biscuit/_sprites/ellie.png (character sprite, flat backdrop keyed out)
-- Photoshop/biscuit/_sprites/biscuit.png (character sprite, flat backdrop keyed out)
+- Photoshop/biscuit/_sprites/ellie/running.png (character sprite, flat backdrop keyed out)
+- Photoshop/biscuit/_sprites/biscuit/running.png (character sprite, flat backdrop keyed out)
 - Photoshop/biscuit/p4/png/*.png (per-layer, from page.layers.yaml)
 - Photoshop/biscuit/p4/page.psd
 - Solar2D/App/biscuit/components/p4/layers/*.lua (emitted)

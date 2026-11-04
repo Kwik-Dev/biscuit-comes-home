@@ -498,8 +498,8 @@ def bg_layer(page: str) -> dict[str, Any]:
     return bg
 
 
-def placement_for(page: str) -> list[tuple[str, int, int, int, int, str]]:
-    """Where the cast sits on a page, and which static PNG it is, in PSD px.
+def placement_for(page: str) -> list[dict[str, Any]]:
+    """Where the cast sits on a page, which static PNG it is, and how it is mirrored.
 
     ``page.layers.yaml`` is where a page's geometry already lives: the PSD build
     (``create_layered_psd.py``) and the Lua emitter (``layers2lua.py``) both read
@@ -508,12 +508,12 @@ def placement_for(page: str) -> list[tuple[str, int, int, int, int, str]]:
     the cast on its own layers instead of baked into the plate, and it needs no
     edit here.
 
-    The image is carried through rather than assumed: the book uses one static PNG
-    per character per page, and a page may name a different one. Point the layer at
-    any file under ``_sprites/`` and this keeps it — without that, the generator
-    would rewrite every sprite path back to ``_sprites/<name>.png`` and silently
-    undo the choice. Poses and motion are the video tracks' problem; a page only
-    ever names a still.
+    Everything the page authored about the still is carried through rather than
+    assumed: the image (one static PNG per character per page, chosen from the
+    page's own action line) and ``flip`` (a puppy racing after a child has to run
+    the way she runs). Without this the generator rewrote every sprite path back to
+    ``_sprites/<name>.png`` and dropped the mirror, silently undoing both. Poses
+    and motion belong to the video tracks; a page only ever names a still.
 
     ``PLACEMENT`` is only the bootstrap for a page whose YAML does not exist yet
     or lists no sprites (a fresh page, or one still being composed).
@@ -525,7 +525,7 @@ def placement_for(page: str) -> list[tuple[str, int, int, int, int, str]]:
                 data = yaml.safe_load(fh) or {}
         except (yaml.YAMLError, OSError):
             data = {}
-        found: list[tuple[str, int, int, int, int, str]] = []
+        found: list[dict[str, Any]] = []
         for layer in data.get("layers") or []:
             name = str(layer.get("name") or "")
             image = str(layer.get("image") or "")
@@ -535,22 +535,30 @@ def placement_for(page: str) -> list[tuple[str, int, int, int, int, str]]:
             if "_sprites" not in image and "transparent_color" not in layer:
                 continue
             try:
-                found.append(
-                    (
-                        name,
-                        int(layer["x"]),
-                        int(layer["y"]),
-                        int(layer["width"]),
-                        int(layer["height"]),
-                        image if "_sprites" in image else f"{SPRITE_DIR}/{name}.png",
-                    )
-                )
+                placed = {
+                    "name": name,
+                    "image": image if "_sprites" in image else f"{SPRITE_DIR}/{name}.png",
+                    "x": int(layer["x"]),
+                    "y": int(layer["y"]),
+                    "width": int(layer["width"]),
+                    "height": int(layer["height"]),
+                }
             except (KeyError, TypeError, ValueError):
                 continue
+            if layer.get("flip"):
+                placed["flip"] = str(layer["flip"])
+            found.append(placed)
         if found:
             return found
     return [
-        (*entry, f"{SPRITE_DIR}/{entry[0]}.png")  # type: ignore[misc]
+        {
+            "name": entry[0],
+            "image": f"{SPRITE_DIR}/{entry[0]}.png",
+            "x": entry[1],
+            "y": entry[2],
+            "width": entry[3],
+            "height": entry[4],
+        }
         for entry in PLACEMENT.get(page, [])
     ]
 
@@ -559,20 +567,21 @@ def build_layers(page: str, caption: str, title: str) -> dict[str, Any]:
     _image, provenance = art_for(page)
     bg = bg_layer(page)
     layers: list[dict[str, Any]] = [bg]
-    for character, x, y, w, h, image in placement_for(page):
-        layers.append(
-            {
-                "name": character,
-                "image": image,
-                "x": x,
-                "y": y,
-                "width": w,
-                "height": h,
-                "fit": "contain",
-                "transparent_color": "auto",
-                "transparent_tolerance": 40,
-            }
-        )
+    for placed in placement_for(page):
+        layer: dict[str, Any] = {
+            "name": placed["name"],
+            "image": placed["image"],
+            "x": placed["x"],
+            "y": placed["y"],
+            "width": placed["width"],
+            "height": placed["height"],
+            "fit": "contain",
+            "transparent_color": "auto",
+            "transparent_tolerance": 40,
+        }
+        if placed.get("flip"):
+            layer["flip"] = placed["flip"]
+        layers.append(layer)
     layers += caption_layers(page, caption, title)
     return {
         "canvas": dict(CANVAS),
@@ -727,7 +736,7 @@ def build_model(page: str, scene: dict[str, Any]) -> str:
     )
     out.append("")
     out.append("## Characters")
-    placement = {name: (x, y, w, h, image) for name, x, y, w, h, image in placement_for(page)}
+    placement = {p["name"]: p for p in placement_for(page)}
     if characters:
         for tag in characters:
             entry = CAST[tag]
@@ -739,10 +748,11 @@ def build_model(page: str, scene: dict[str, Any]) -> str:
             out.append(f"- Description: {entry['description']}")
             out.append("- State: as briefed in the action line")
             if tag in placement:
-                x, y, w, h, image = placement[tag]
+                p = placement[tag]
+                mirror = f" · flip {p['flip']}" if p.get("flip") else ""
                 out.append(
-                    f"- Sprite: `{image}` · Placement: centre ({x}, {y}), "
-                    f"{w}x{h} PSD px · chroma-key auto"
+                    f"- Sprite: `{p['image']}` · Placement: centre ({p['x']}, {p['y']}), "
+                    f"{p['width']}x{p['height']} PSD px · chroma-key auto{mirror}"
                 )
             else:
                 out.append("- Placement: baked into the bg plate")
@@ -757,8 +767,8 @@ def build_model(page: str, scene: dict[str, Any]) -> str:
         + ")"
     )
     out.extend(bg_provenance(page, bg_layer(page)))
-    for name, (_x, _y, _w, _h, image) in placement.items():
-        out.append(f"- {image} (character sprite, flat backdrop keyed out)")
+    for p in placement.values():
+        out.append(f"- {p['image']} (character sprite, flat backdrop keyed out)")
     out.append(f"- {PAGES_REL}/{page}/png/*.png (per-layer, from page.layers.yaml)")
     out.append(f"- {PAGES_REL}/{page}/page.psd")
     out.append(

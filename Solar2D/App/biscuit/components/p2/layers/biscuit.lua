@@ -8,13 +8,13 @@ local M = require("components.kwik.layer_image").new()
 
 local layerProps = {
   blendMode = 'normal',
-  height    = 420,
-  width     = 316,
+  height    = 442,
+  width     = 332,
   kind      = 'pixel',
   name      = "biscuit",
   type      = "png",
-  x         = 1237,
-  y         = 860,
+  x         = 1224,
+  y         = 864,
   alpha     = 1,
   anchorX   = 0.5,
   anchorY   = 0.5,

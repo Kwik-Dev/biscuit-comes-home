@@ -14,29 +14,29 @@ layers:
     top: 206
     bottom: 206
 - name: dad
-  image: Photoshop/biscuit/_sprites/dad.png
-  x: 894
-  y: 634
-  width: 620
-  height: 826
+  image: Photoshop/biscuit/_sprites/dad/hand-on-frame.png
+  x: 1014
+  y: 604
+  width: 602
+  height: 802
   fit: contain
   transparent_color: auto
   transparent_tolerance: 40
 - name: ellie
-  image: Photoshop/biscuit/_sprites/ellie.png
-  x: 1275
-  y: 713
-  width: 540
-  height: 720
+  image: Photoshop/biscuit/_sprites/ellie/playing.png
+  x: 1247
+  y: 758
+  width: 496
+  height: 660
   fit: contain
   transparent_color: auto
   transparent_tolerance: 40
 - name: biscuit
-  image: Photoshop/biscuit/_sprites/biscuit.png
-  x: 1036
-  y: 875
-  width: 324
-  height: 432
+  image: Photoshop/biscuit/_sprites/biscuit/jumping-up.png
+  x: 803
+  y: 893
+  width: 274
+  height: 366
   fit: contain
   transparent_color: auto
   transparent_tolerance: 40

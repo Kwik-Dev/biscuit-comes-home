@@ -19,7 +19,7 @@
 - Cast: 15 · Trigger: ellie_v1 · Mode: layered
 - Description: a seven-year-old girl with warm brown skin and short springy dark curls held back by a mustard-yellow ribbon, round gold-rimmed glasses, a sage-green pinafore dress with a patch pocket over a cream long-sleeve shirt, cream tights and little red leather boots
 - State: as briefed in the action line
-- Sprite: `Photoshop/biscuit/_sprites/ellie.png` · Placement: centre (1173, 699), 506x674 PSD px · chroma-key auto
+- Sprite: `Photoshop/biscuit/_sprites/ellie/walking.png` · Placement: centre (1125, 704), 500x668 PSD px · chroma-key auto
 
 ## Assets
 - Photoshop/biscuit/p1/art/bg.png (rendered source: background plate, characters removed)
@@ -32,7 +32,7 @@
     overscan: crop-from-larger-source (source 2776x1852, page 1920x1280 centre, bleed 2776x1440 centre, no reflection);
     this is the plate both the PSD `bg` layer and `bg.lua` carry (the `Solar2D/App/biscuit/assets/images/p1/bg.png` the Simulator loads).
   - `Scripts/asset_gate.py` proves the chain: the PSD bg layer and the installed PNG must both hash to png/bg.png.
-- Photoshop/biscuit/_sprites/ellie.png (character sprite, flat backdrop keyed out)
+- Photoshop/biscuit/_sprites/ellie/walking.png (character sprite, flat backdrop keyed out)
 - Photoshop/biscuit/p1/png/*.png (per-layer, from page.layers.yaml)
 - Photoshop/biscuit/p1/page.psd
 - Solar2D/App/biscuit/components/p1/layers/*.lua (emitted)

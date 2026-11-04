@@ -19,19 +19,19 @@
 - Cast: 16 · Trigger: biscuit_v1 · Mode: layered
 - Description: a small scruffy terracotta-coloured puppy with one white ear, a knotted teal bandana, short legs and a feathery tail
 - State: as briefed in the action line
-- Sprite: `Photoshop/biscuit/_sprites/biscuit.png` · Placement: centre (1036, 875), 324x432 PSD px · chroma-key auto
+- Sprite: `Photoshop/biscuit/_sprites/biscuit/jumping-up.png` · Placement: centre (803, 893), 274x366 PSD px · chroma-key auto
 
 ### dad
 - Cast: 17 · Trigger: dadfarm_v1 · Mode: layered
 - Description: a tall lean farmer with a short grey beard, a soft green flat cap, a rust-coloured wool jumper with patched elbows, dark brown corduroy trousers and muddy boots
 - State: as briefed in the action line
-- Sprite: `Photoshop/biscuit/_sprites/dad.png` · Placement: centre (894, 634), 620x826 PSD px · chroma-key auto
+- Sprite: `Photoshop/biscuit/_sprites/dad/hand-on-frame.png` · Placement: centre (1014, 604), 602x802 PSD px · chroma-key auto
 
 ### ellie
 - Cast: 15 · Trigger: ellie_v1 · Mode: layered
 - Description: a seven-year-old girl with warm brown skin and short springy dark curls held back by a mustard-yellow ribbon, round gold-rimmed glasses, a sage-green pinafore dress with a patch pocket over a cream long-sleeve shirt, cream tights and little red leather boots
 - State: as briefed in the action line
-- Sprite: `Photoshop/biscuit/_sprites/ellie.png` · Placement: centre (1275, 713), 540x720 PSD px · chroma-key auto
+- Sprite: `Photoshop/biscuit/_sprites/ellie/playing.png` · Placement: centre (1247, 758), 496x660 PSD px · chroma-key auto
 
 ## Assets
 - Photoshop/biscuit/p3/art/bg.png (rendered source: background plate, characters removed)
@@ -44,9 +44,9 @@
     overscan: crop-from-larger-source (source 2776x1852, page 1920x1280 centre, bleed 2776x1440 centre, no reflection);
     this is the plate both the PSD `bg` layer and `bg.lua` carry (the `Solar2D/App/biscuit/assets/images/p3/bg.png` the Simulator loads).
   - `Scripts/asset_gate.py` proves the chain: the PSD bg layer and the installed PNG must both hash to png/bg.png.
-- Photoshop/biscuit/_sprites/dad.png (character sprite, flat backdrop keyed out)
-- Photoshop/biscuit/_sprites/ellie.png (character sprite, flat backdrop keyed out)
-- Photoshop/biscuit/_sprites/biscuit.png (character sprite, flat backdrop keyed out)
+- Photoshop/biscuit/_sprites/dad/hand-on-frame.png (character sprite, flat backdrop keyed out)
+- Photoshop/biscuit/_sprites/ellie/playing.png (character sprite, flat backdrop keyed out)
+- Photoshop/biscuit/_sprites/biscuit/jumping-up.png (character sprite, flat backdrop keyed out)
 - Photoshop/biscuit/p3/png/*.png (per-layer, from page.layers.yaml)
 - Photoshop/biscuit/p3/page.psd
 - Solar2D/App/biscuit/components/p3/layers/*.lua (emitted)

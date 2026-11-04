@@ -81,35 +81,61 @@ Current plate metrics (all eight, after this pass) — the family is consistent:
   content-centre X, feet Y, content height)* into the YAML box, using the measured content
   fractions of the keyed sprites (ellie feet at 0.947 of box height, etc.). Layer sizes must be
   **even** — `create_layered_psd.py --check` rejects odd ones (bilinear).
-- **A page names one still per character, and that choice sticks.** Poses and motion belong to
-  the video tracks (`biscuit-video*`); a book page is always a still. The book currently uses one
-  static PNG per character (`_sprites/<name>.png`, the only static character art in the repo) on
-  every page, and `placement_for()` now carries the layer's **image path** through instead of
-  assuming it, so pointing a page at a different still under `_sprites/` survives
+- **A page names one still per character, and the page's prose decides which one.** Motion belongs
+  to the video tracks; a book page is always a still — but it must be the *right* still, so the pose
+  library in `Scripts/render_layered.py` (`POSES`) provides one still per described action, keyed
+  `<character>/<pose>` under `_sprites/`. A page's `page.layers.yaml` names the file; `placement_for()`
+  carries the **image path and `flip:`** through instead of assuming them, so the choice survives
   `fountain2pages.py`:
 
   ```yaml
-  - name: ellie                              # must stay the character name
-    image: Photoshop/biscuit/_sprites/ellie/standing.png   # any still under _sprites/
-    x: 975   y: 708   width: 540   height: 720   fit: contain
+  - name: biscuit                              # must stay the character name
+    image: Photoshop/biscuit/_sprites/biscuit/running.png   # any still under _sprites/
+    flip: horizontal                                       # optional mirror
+    x: 875   y: 896   width: 288   height: 384   fit: contain
     transparent_color: auto   transparent_tolerance: 40
   ```
 
-  (Before this the generator rewrote every sprite path back to `_sprites/<name>.png` and silently
-  undid the swap.) The model records the resolved file per page under `## Characters → Sprite:`.
+  (Before this the generator rewrote every sprite path back to `_sprites/<name>.png` and dropped the
+  mirror, silently undoing both.) The model records the resolved file and mirror per page under
+  `## Characters → Sprite:`.
 
-| page | stills used |
-|---|---|
-| p1 | ellie |
-| p2 | ellie, biscuit |
-| p3 | dad, ellie, biscuit |
-| p4 | ellie, biscuit |
-| p5 | dad, biscuit, ellie |
-| p6 | ellie, biscuit, dad |
-| p7 | dad, ellie, biscuit |
-| p8 | ellie, biscuit |
-| cover | baked group (no stills) |
-| back | none |
+  Poses are rendered by identity + one pose clause only, so the face and clothes stay put:
+
+  ```bash
+  .venv/bin/python Scripts/render_layered.py --poses biscuit:sleeping ellie:crouching --force
+  ```
+
+  | character | poses |
+  |---|---|
+  | ellie | standing, walking, playing, running, crouching, washing, seated, sleeping |
+  | biscuit | standing, running, jumping-up, sitting, sleeping, wet-shake |
+  | dad | standing, hand-on-frame, kneeling, towel-hands, seated |
+
+  Page → still, read off the action line (§3 of `book.fountain` is the authority):
+
+  | page | stills |
+  |---|---|
+  | p1 | ellie/walking |
+  | p2 | ellie (standing), biscuit/running |
+  | p3 | dad/hand-on-frame, ellie/playing, biscuit/jumping-up |
+  | p4 | ellie/running, biscuit/running (flipped — it must chase the way she runs) |
+  | p5 | dad/kneeling, biscuit/sitting, ellie/crouching |
+  | p6 | ellie/washing, biscuit/wet-shake, dad/towel-hands |
+  | p7 | dad/seated, ellie/seated, biscuit/sleeping |
+  | p8 | ellie/sleeping, biscuit/sleeping (on the pillow) |
+  | cover | baked group (no stills) |
+  | back | none |
+
+  Boxes are derived, not typed: the still is chroma-keyed exactly as the compositor will key it, its
+  content bbox measured, and the layer box solved from *(content-centre X, feet Y, content height)*.
+  A curled or seated pose is a different height and a different ground contact, so hardcoded
+  fractions would float it.
+
+  Two prompt lessons, learned the hard way: **name the pose, not the scene** — "playing with a small
+  puppy" rendered a second puppy into the still, "over a stone sink" rendered its own basin, "sitting
+  on a wooden chair" rendered the chair, "hand on a door frame" rendered a door. Every one of those
+  props then duplicates something the plate already has. Say the body only, and negative the rest.
 
 ## 4. Current art state
 
@@ -190,11 +216,15 @@ earlier plate (`git show HEAD:Photoshop/biscuit/<page>/art/bg.png` also works).
 
 ## 8. Not done / open
 
-- **The sprite set is one still per character, and that is the decision, not a gap.** Anything
-  the prose asks a body to do (kneel, sleep, run, crouch) is currently faked by placement, because
-  the book stages one standing still per character. Poses and motion are developed in the video
-  tracks; if the book ever wants a real pose it is a new still under `_sprites/` plus a one-line
-  image path on the pages that use it — no Python edit (see §3).
+- **The pose set drifts a little, and the shadow pad travels with every still.** Each still is its
+  own render, so faces, fur markings and the exact sage of the pinafore vary slightly between poses
+  of the same character. Fixing that properly means re-posing from a reference image (the
+  `qwen-image-edit` pack, 28.55 GB, not installed) instead of re-prompting. The pale pencil shadow
+  under each figure also survives the key, which is invisible for a standing pose on open ground and
+  reads as a small white pad under the seated stills on p7.
+- **A pose library is now a maintenance surface**: `POSES` in `render_layered.py` and the page → still
+  table in §3 have to agree with `book.fountain`. Nothing checks that yet — a page whose action
+  changes needs its still re-chosen by hand.
 - **The p4 gate renders closed** though the brief says open; p4's `View:` does name it, the model
   ignored it. Same class of problem as p3's door — worth one retry with the gate described in the
   environment text instead.
