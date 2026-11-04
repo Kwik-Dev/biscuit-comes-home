@@ -1,0 +1,1 @@
+{"actions":[{"command":"audio.fadeOut","params":{"duration":2000,"target":"design_ambience"}}],"name":"go_fade"}

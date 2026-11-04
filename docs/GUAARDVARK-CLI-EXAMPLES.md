@@ -8,7 +8,7 @@ Shell aliases used in the sessions: `$K` = `kwik5-CLI/kwik`, `$G` = `~/.local/bi
 
 ---
 
-### Health and status — `guaardvark health`, `guaardvark status`
+## Health and status — `guaardvark health`, `guaardvark status`
 
 The first call in every session: is the backend up, which version, is the index loaded, are the Celery workers alive.
 
@@ -33,7 +33,7 @@ $ guaardvark health 2>&1 | head -20; echo "=== status ==="; guaardvark status 2>
 … (truncated)
 ```
 
-### Plugins — `guaardvark plugins list`
+## Plugins — `guaardvark plugins list`
 
 Every render and every training run is gated by plugin state (`comfyui`, `upscaling`, `lora_trainer`). `--json` piped through a filter is the usual form.
 
@@ -54,7 +54,7 @@ $ cd /Users/ymmtny/workspace/kwik/biscuit-comes-home && timeout 60 guaardvark pl
 … (truncated)
 ```
 
-### Enable a plugin — `guaardvark plugins enable`
+## Enable a plugin — `guaardvark plugins enable`
 
 Kept because it is instructive: `--yes` is not a valid option on this verb — it fails loudly instead of half-applying the change. Drop the flag and the same call returns `{message: Plugin enabled}`.
 
@@ -72,7 +72,7 @@ Try 'guaardvark plugins enable --help' for help.
 lora_trainer disabled False auto
 ```
 
-### Start / stop a plugin — `guaardvark plugins start`
+## Start / stop a plugin — `guaardvark plugins start`
 
 `comfyui` is started for renders and stopped when the GPU is needed for training.
 
@@ -87,7 +87,7 @@ $ sleep 8; ~/.local/bin/guaardvark -s http://localhost:5055 plugins start comfyu
 comfy up, free GB: 35.1
 ```
 
-### Cast: list, show, plan — `guaardvark cast …`
+## Cast: list, show, plan — `guaardvark cast …`
 
 `cast list` finds the subject ids (15 Ellie, 16 Biscuit, 17 Dad, 18 Farmhouse), `cast show <id>` dumps the bible and training settings, `cast plan <id>` runs the Casting Director.
 
@@ -106,7 +106,7 @@ trigger: ellie_v1 status: untrained
 samples: 0
 ```
 
-### Cast: train a LoRA — `guaardvark cast train`
+## Cast: train a LoRA — `guaardvark cast train`
 
 One subject at a time, base `zimage-turbo`. The 480-step local run takes ~31 minutes.
 
@@ -123,7 +123,7 @@ $ cd /tmp && ~/.local/bin/guaardvark -s http://localhost:5055 cast train 15 --ye
 }
 ```
 
-### Generate art — `guaardvark images generate`
+## Generate art — `guaardvark images generate`
 
 The prompt plus `--subject-ids` is the whole art contract: identity comes from the Cast LoRA, never from a trigger word in the prompt.
 
@@ -135,7 +135,7 @@ print(d.get("data",{}).get("batch_id") or d)'
 ImageBatch_10-23-2026_034449_014
 ```
 
-### Poll a render batch — `guaardvark images status`
+## Poll a render batch — `guaardvark images status`
 
 Batch ids look like `ImageBatch_10-26-2026_021342_030`; the agent polled these instead of sleeping blindly.
 
@@ -144,7 +144,7 @@ $ sleep 25; ~/.local/bin/guaardvark -s http://localhost:5055 images status Image
 running 1 / 8 None
 ```
 
-### Escape hatch — `guaardvark api request`
+## Escape hatch — `guaardvark api request`
 
 For anything the CLI has no verb for: raw REST with the same auth and base URL.
 
@@ -163,7 +163,7 @@ $ ~/.local/bin/guaardvark -s http://localhost:5055 api request GET /api/batch-im
 … (truncated)
 ```
 
-### Discover routes — `guaardvark api routes`
+## Discover routes — `guaardvark api routes`
 
 How the batch-image and cast-library endpoints were found before using them.
 
@@ -182,7 +182,7 @@ $ cd /tmp && ~/.local/bin/guaardvark images generate --help 2>&1 | grep -iE "sub
 … (truncated)
 ```
 
-### Upscale — `guaardvark upscale image` / `status`
+## Upscale — `guaardvark upscale image` / `status`
 
 Used during the bleed investigation. On this box the service is CPU-only, so these jobs never completed a full plate.
 
@@ -203,7 +203,7 @@ $ cd /Users/ymmtny/workspace/kwik/biscuit-comes-home && timeout 120 guaardvark u
 … (truncated)
 ```
 
-### Download an upscale model — `guaardvark upscale model-download`
+## Download an upscale model — `guaardvark upscale model-download`
 
 `RealESRGAN_x4plus` (67 MB) and `HAT-L_SRx4` (166 MB) both landed under `plugins/upscaling/models/`.
 
@@ -220,7 +220,7 @@ $ cd /Users/ymmtny/workspace/kwik/biscuit-comes-home && timeout 120 guaardvark p
 … (truncated)
 ```
 
-### Jobs and GPU — `guaardvark jobs list`, `guaardvark gpu status`
+## Jobs and GPU — `guaardvark jobs list`, `guaardvark gpu status`
 
 What is queued, and whether the card is free before starting another render.
 
@@ -231,7 +231,7 @@ for j in (json.load(sys.stdin)["data"].get("jobs") or []): print(j.get("id"),"|"
 ImageBatch_10-23-2026_034803_015 | processing | 87 | Generated image 7/8: A full body, front view of a fluffy light-golden 
 ```
 
-### Start the stack — `guaardvark start`
+## Start the stack — `guaardvark start`
 
 Also kept as an error example: `--full` does not exist in this build.
 

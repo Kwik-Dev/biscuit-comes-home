@@ -1,0 +1,1 @@
+{"actions":[{"command":"layer.showHide","params":{"delay":0,"hide":true,"target":"t_flash","time":120,"toggle":true}}],"name":"go_flash"}

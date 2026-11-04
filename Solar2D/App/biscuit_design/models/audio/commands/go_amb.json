@@ -1,0 +1,1 @@
+{"actions":[{"command":"audio.play","params":{"channel":2,"delay":0,"fadein":0,"listener":"","loops":-1,"target":"design_ambience","volume":5}}],"name":"go_amb"}

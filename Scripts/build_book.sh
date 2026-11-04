@@ -35,10 +35,10 @@ run() { if [[ "$MODE" == "--check" ]]; then "$@" --check; else "$@"; fi; }
 # It is derived (a near-lossless enlargement of the approved plate), so it is
 # rebuilt only when missing or the wrong size.
 if [[ "$MODE" == "--check" ]]; then
-  echo "== 1/8 large sources (crop basis for the bleed)"
+  echo "== 1/9 large sources (crop basis for the bleed)"
   "$PY" Scripts/upscale_plates.py --check | tail -1
 else
-  echo "== 1/8 large sources (crop basis for the bleed)"
+  echo "== 1/9 large sources (crop basis for the bleed)"
   if ! "$PY" Scripts/upscale_plates.py --check >/dev/null 2>&1; then
     "$PY" Scripts/upscale_plates.py --all | tail -1
   else
@@ -46,10 +46,10 @@ else
   fi
 fi
 
-echo "== 2/8 fountain -> models + YAML"
+echo "== 2/9 fountain -> models + YAML"
 run "$PY" Scripts/fountain2pages.py
 
-echo "== 3/8 YAML -> PSD + per-layer PNG"
+echo "== 3/9 YAML -> PSD + per-layer PNG"
 for yaml in "$BISCUIT_PAGES_DIR"/*/page.layers.yaml; do
   if [[ "$MODE" == "--check" ]]; then
     "$PY" Scripts/create_layered_psd.py "$yaml" --check >/dev/null
@@ -63,14 +63,22 @@ done
 # plate is written by step 2 — so re-run the model pass once the plates exist.
 # On a built tree this is a no-op diff; on a clean tree it settles in one run.
 if [[ "$MODE" != "--check" ]]; then
-  echo "== 3b/8 model pass (bg provenance md5s)"
+  echo "== 3b/9 model pass (bg provenance md5s)"
   "$PY" Scripts/fountain2pages.py | tail -1
 fi
 
-echo "== 4/8 YAML -> Solar2D layer Lua"
+# A PSD written by psd-tools carries no embedded thumbnail, so the exporter
+# panel's file list falls back to <page>/thumbnail.jpg. Cosmetic, hence skipped in
+# --check: a stale preview is worth nobody's build failure.
+if [[ "$MODE" != "--check" ]]; then
+  echo "== 3c/9 panel thumbnails"
+  "$PY" Scripts/psd_thumbnails.py | tail -1
+fi
+
+echo "== 4/9 YAML -> Solar2D layer Lua"
 run "$PY" Scripts/layers2lua.py --all
 
-echo "== 5/8 geometry proof (frame 480x320, bg bleed 107/20)"
+echo "== 5/9 geometry proof (frame 480x320, bg bleed 107/20)"
 if [[ "$MODE" == "--check" ]]; then
   "$PY" Scripts/frame_proof.py --all --skip-composite >/dev/null
   echo "   ok"
@@ -79,20 +87,30 @@ else
   echo "   docs/evidence/frame_*.png, docs/evidence/final_*.png"
 fi
 
-echo "== 6/8 narration assets"
+echo "== 6/9 narration assets"
 "$PY" Scripts/render_audio.py --check | tail -1
 
 # The last step is the proof, not a rebuild: every installed layer PNG must be
 # byte-identical to the processed source the build just wrote, and every PSD's
 # bg layer must hash to that same source.  Non-zero exit lists the offenders.
-echo "== 7/8 asset gate (installed PNGs vs sources, PSD bg)"
+echo "== 7/9 asset gate (installed PNGs vs sources, PSD bg)"
 "$PY" Scripts/asset_gate.py --quiet
 
 # The bleed is the only synthesised pixels in the book, so it is measured: the
 # invented band must be a reflection of the *adjacent* edge (continuous join),
 # never the opposite edge of the scene.
-echo "== 8/8 overscan (crop is real pixels, no reflection, seam interior-like)"
+echo "== 8/9 overscan (crop is real pixels, no reflection, seam interior-like)"
 "$PY" Scripts/overscan_check.py | tail -1
+
+# The video track is derived from the same Fountain plus book.video.yaml: ten
+# story records, their i2v request bodies, and the 16:9 reference frames. Not a
+# book page, so it runs last and never blocks the page gate on a missing frame.
+echo "== 9/9 video stories (book.video.yaml -> 10 stories + requests)"
+if [[ "$MODE" == "--check" ]]; then
+  "$PY" Scripts/video_stories.py --check
+else
+  "$PY" Scripts/video_stories.py --frames | tail -3
+fi
 
 echo
 if [[ "$MODE" == "--check" ]]; then

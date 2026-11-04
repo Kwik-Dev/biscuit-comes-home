@@ -42,3 +42,8 @@ __pycache__/
 
 # V1 project frozen copy: superseded, kept on disk only
 archive/V1/
+
+# 260 MB of layered PSDs stay on disk, not in git
+Photoshop/biscuit/cast/*.psd
+# agent scratch
+.pi/

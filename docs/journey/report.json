@@ -1,0 +1,719 @@
+{
+  "lang": "en",
+  "out": "docs/journey-design.html",
+  "imageDir": "docs/journey",
+  "kicker": "Goal journey · biscuit_design",
+  "title": "A design book, a landscape rebuild, and the eighteen issues it took to see the pages",
+  "subtitle": "On 2026-10-28 the biscuit-comes-home repo set out to add a second book - a catalogue of sprite-sheet, audio, video, animation and interaction benches - then to re-baseline it to a 1920x1280 landscape canvas. The goal finished 10/10 tasks and survived a disapproved audit; the pages still looked wrong. A per-page review queue, a reference-book control and one alpha = 0 finished the job two days later. Facts come from the goal ledger, the 18 review issues, the session transcript, runtime dumps and the artifacts on disk.",
+  "meta": [
+    "2026-10-28 17:49 -> 2026-10-30 20:55 JST",
+    "18 review issues, 16 closed",
+    "Times are JST (UTC+9)"
+  ],
+  "kpis": [
+    [
+      "16/18",
+      "review issues closed"
+    ],
+    [
+      "17",
+      "pages in the book"
+    ],
+    [
+      "1 -> 703",
+      "recorder colours, sprite page"
+    ],
+    [
+      "0.0 px",
+      "plate centre, all 17"
+    ],
+    [
+      "3 h",
+      "review campaign after the goal"
+    ],
+    [
+      "1h48m",
+      "goal run, 4.4M tokens"
+    ]
+  ],
+  "pipeline": [
+    [
+      "Design",
+      "17 pages, 3 option pairs"
+    ],
+    [
+      "Landscape",
+      "1920x1280 canvas"
+    ],
+    [
+      "Audit",
+      "disapproved, 8 findings"
+    ],
+    [
+      "Recovery",
+      "--force root cause fixed"
+    ],
+    [
+      "Review",
+      "18 issues, 16 closed"
+    ],
+    [
+      "Sprite fix",
+      "alpha = 0"
+    ]
+  ],
+  "phaseColours": {
+    "Foundation": "#3b6ea5",
+    "Design": "#7a4fb5",
+    "Goal": "#2a6f8f",
+    "Build": "#1f7a5c",
+    "Audit": "#a8602a",
+    "Failure hunt": "#a33b3b",
+    "Layout hunt": "#7a6a25",
+    "Close": "#555555"
+  },
+  "entries": [
+    {
+      "t": "10-28 17:49",
+      "phase": "Foundation",
+      "title": "A design book, not another story",
+      "body": "The brief was a catalogue rather than a narrative: sprite sheets from the casts, audio and video test assets, reusable layer classes, and a place to prototype animation and interaction. Plan first in markdown, implementation after review. <blockquote>cast folder have been moved to Photoshop/biscuit. I like to have another book in Solar2D/App by kwik CLI for preparing sprisheets from the casts, test assets like audio or video files, making a reuseable layer with classes etc, it is a kind of a design book.</blockquote>"
+    },
+    {
+      "t": "10-28 17:49",
+      "phase": "Foundation",
+      "title": "Two hours of reading the CLI before writing a page",
+      "body": "The run read <code>BOOK-BIBLE.md</code>, <code>HANDOFF.md</code>, the kwik <code>SPEC</code>, <code>scaffold.lua</code>, <code>layer_ops.lua</code>, <code>classes.lua</code> and the reference books, then measured the cast layers' real pixel sizes with PIL before choosing any geometry. Nothing was generated until the component/layer contract was understood — which is why the naming rules that followed were implementable rather than aspirational."
+    },
+    {
+      "t": "10-28 18:04",
+      "phase": "Foundation",
+      "title": "24 markdown tables that no renderer would accept",
+      "body": "The plan documents came back unreadable in review. All 24 tables across the two files were missing their GFM delimiter row (<code>|---|---|</code>), so they collapsed into paragraphs. Fixed in one pass — the first of several turns where the human caught something the agent had produced but not looked at."
+    },
+    {
+      "t": "10-28 18:14",
+      "phase": "Design",
+      "title": "Named for the component, not the story",
+      "body": "The book became <code>biscuit_design</code>; page names had to be kwik component or class names so a reader can tell what mechanism a page exercises. <blockquote>the book name: biscuit_design, page name should use a kwik component name or class name</blockquote>"
+    },
+    {
+      "t": "10-28 18:20",
+      "phase": "Design",
+      "title": "<code>rotation</code> was naming the mechanism, not the job",
+      "body": "The human asked what page 13 was actually for; <code>rotation</code> described how it worked, not what it demonstrated. Renamed to <code>record</code>, which then became the bench that produces the review MP4. <blockquote>the pgge 13 name  <code>rotation</code>  does not make sense, record or capture?</blockquote>"
+    },
+    {
+      "t": "10-28 18:24",
+      "phase": "Design",
+      "title": "The class-name rule relaxed on review",
+      "body": "The rule from 18:14 was too strict: a kwik-related name explains more than a class name does. The docs were changed to match, which is why the final index mixes both styles (<code>group_annotated</code>, <code>video_png</code>, <code>record</code>). <blockquote>the issue 4 is accepted, don't need to stick to use a class name, kwik related name is easier to underestand what is happening in a page</blockquote>"
+    },
+    {
+      "t": "10-28 18:30",
+      "phase": "Design",
+      "title": "Both sides of every question became a page",
+      "body": "Three open design questions — navigation style, frame scope, text palette — were not decided in prose. Each got two adjacent pages, both built, so the choice could be made by eye later. That is the origin of the O1/O2/O3 pairs and of six of the seventeen pages. <blockquote>for all the threee items, implement the both options as an option page</blockquote>"
+    },
+    {
+      "t": "10-28 19:03",
+      "phase": "Build",
+      "title": "Page 1 boots clean — sixteen to go",
+      "body": "<code>thumbnailNavigation</code> was implemented end to end and reported as the requested checkpoint: it boots with 0 Lua errors. By then the human had already offered sub-agents (18:53) and the work stayed in one session — the same session that later owned the goal, which matters for how the block was handled."
+    },
+    {
+      "t": "10-28 19:11",
+      "phase": "Goal",
+      "title": "Goal drafted: landscape, and the rest of the pages",
+      "body": "The topic typed into <code>/goal</code> carried two typos and one large demand — convert the portrait book to landscape and finish the remaining pages against it. <blockquote>implement the rest of biscuit-desging book pages, the current implemantion uses portrait layout, change it to landscape</blockquote>"
+    },
+    {
+      "t": "10-28 19:12",
+      "phase": "Goal",
+      "title": "Ten tasks, each with a contract it can be judged by",
+      "body": "The confirmed goal carried ten tasks, each with a <code>verificationContract</code> written before the work — a dispatch count, a pixel tolerance, an <code>ffprobe</code> duration. That structure is what later let an auditor reject the work on specifics instead of taste, and what forced the final state to be documented rather than declared."
+    },
+    {
+      "t": "10-28 19:42",
+      "phase": "Build",
+      "title": "The landscape re-baseline landed in thirty minutes",
+      "body": "<code>Scripts/design_build.sh</code>, the shared layer templates, <code>design_media.py</code> and <code>design_sheets.py</code> were all re-expressed against 1920×1280 with a 480×320 design box (card at 960,640; controls at y1010). The plan's D1 decision was rewritten to match, not the other way round.",
+      "evidence": [
+        {
+          "type": "term",
+          "text": "card 1920x1280 @960,640 · controls y1010 x510/810/1110/1410 · viewport 260-1660 x 220-900",
+          "caption": "The landscape grid recorded in the t1 evidence string — every later page is placed against it."
+        }
+      ]
+    },
+    {
+      "t": "10-28 19:42",
+      "phase": "Build",
+      "title": "Artwork re-cut at the new sizes",
+      "body": "Seventeen thumbnails were regenerated, 33 files hashed, and the three cast sheets packed as 3 × 8 frames at 1280×960 with the frames still 320×480. The media and sheet gates were written in the same pass, so the sizes were checkable from that moment on."
+    },
+    {
+      "t": "10-28 19:49",
+      "phase": "Build",
+      "title": "Page 1 proves the framing — and records an inconsistency nobody read yet",
+      "body": "The t3 evidence string is candid to the point of predicting the audit: content 960×590, pixel 590×960, design 480×320, page object 480×320 after <code>components/shared/framing.lua</code> cancels a double offset. Three different sizes on one page is exactly what the auditor later called self-inconsistent."
+    },
+    {
+      "t": "10-28 20:03",
+      "phase": "Build",
+      "title": "The three option pairs finished",
+      "body": "O2 (<code>group</code> / <code>group_annotated</code>) and O3 (<code>text</code> / <code>text_themed</code>) landed after <code>group_annotated</code> failed once on member names — the panels had to be created before the group that owns them. That ordering bug is the kind of thing the book exists to expose."
+    },
+    {
+      "t": "10-28 20:04",
+      "phase": "Build",
+      "title": "Cast and sprite benches: everything reports clean",
+      "body": "<code>image</code> placed three cast PNGs at 2:3 inside 300×450 layers so the aspect could not be argued about. The three <code>sprite*</code> pages were built on <code>graphics.newImageSheet</code>, returned 0 errors, and captured — the captures were black, and that fact sat in the evidence directory for a day before anyone treated it as a defect.",
+      "evidence": [
+        {
+          "type": "img",
+          "src": "sprite_black.jpg",
+          "caption": "The shipped evidence file for the sprite page: 480×295, 1 unique colour, mean 0.0. The page itself reports dispatch 200, obj.width=320, frame=3."
+        }
+      ]
+    },
+    {
+      "t": "10-28 20:10",
+      "phase": "Build",
+      "title": "Audio, sync and video benches in ten minutes",
+      "body": "<code>blip</code> (0.6 s), <code>ambience</code> (20.0 s) and <code>fade</code> (3.0 s) were generated and loaded; the slate video is 6.000 s of h264 with a burnt-in timecode. Every button returned HTTP 200 with 0 page errors — the level of proof the contracts asked for, and the level at which a broken audio path can still hide."
+    },
+    {
+      "t": "10-28 20:12",
+      "phase": "Build",
+      "title": "Paused by hand at 8/10",
+      "body": "The operator stopped the run mid-bench, before the animation and record tasks. The ledger records <code>goal_paused · user</code> — a clean pause, resumable, with the task list intact."
+    },
+    {
+      "t": "10-29 07:45",
+      "phase": "Build",
+      "title": "Twelve hours later, resumed",
+      "body": "The goal was resumed and completed its remaining tasks against the same contract. Nothing had to be re-derived: the ledger, the contracts and the artifacts were the state."
+    },
+    {
+      "t": "10-29 07:53",
+      "phase": "Build",
+      "title": "The last three benches in eight minutes",
+      "body": "Animation and interaction were verified by dispatching one action per page and reading the simulator log (0 errors, six-action command lists). The record bench produced <code>out/biscuit_design.mp4</code>: 90 frames at 15 fps, <code>ffprobe</code> duration 6.000 s, exactly two badge turns by frame differencing.",
+      "evidence": [
+        {
+          "type": "img",
+          "src": "record_frame.jpg",
+          "caption": "Frame at 1.5 s from out/biscuit_design.mp4. The page does render — kicker, illustration, caption — which is why the empty screenshots later in this page are a capture-path problem, not an empty page."
+        }
+      ]
+    },
+    {
+      "t": "10-29 07:56",
+      "phase": "Audit",
+      "title": "Completion requested, and an auditor dispatched",
+      "body": "With 10/10 tasks marked complete the run asked for completion review, which started an independent audit rather than a rubber stamp. Seven minutes later it had a verdict."
+    },
+    {
+      "t": "10-29 08:03",
+      "phase": "Audit",
+      "title": "Auditor: disapproved — on four specifics",
+      "body": "The audit reproduced the gates (all three exit 0) and then took the evidence apart: <strong>10 of 17 fresh captures came back all black</strong>; the <code>sync</code> page loaded <code>audios/sync/sync/…</code> because <code>sentenceDir</code> already carried a <code>sync/</code> prefix; <code>options.md</code> — a stated pass condition — did not exist; and the framing “fix” added an offset the layer transform had already applied, so it reported a centre it had just moved. Its closing line is the one that mattered: <em>“G4's defined condition (“all eight views visible, same order, no seam”) was downgraded to “pass (structure)”.”</em>"
+    },
+    {
+      "t": "10-29 08:33",
+      "phase": "Failure hunt",
+      "title": "The real cause of the empty builds: <code>--force</code>",
+      "body": "Every single-page rebuild had been replacing the other sixteen scenes with empty skeletons, because <code>kwik page add --force</code> overwrites each named page. Thirteen pages were shipping with <code>layers = { }</code> and capturing black for that reason alone. The build now creates only missing pages; all 17 pages dispatch 200 with 0 errors. <em>The framing “fix” recorded here was itself wrong — see 10-30 11:05.</em>",
+      "evidence": [
+        {
+          "type": "term",
+          "text": "framing.lua:79\t[framing:thumbnailNavigation] content 960x590 · page centre 720.0,455.0 -> 480.0,295.0 (want 480.0,295.0) PASS (0.0 px)",
+          "caption": "The line as it printed at the time. The 720,455 → 480,295 move is the bug, not the fix: the helper averaged the object's centre with centre+(w,h), then shifted the page by the difference. Corrected on 2026-10-30 (11:05 entry below)."
+        }
+      ]
+    },
+    {
+      "t": "10-29 08:35",
+      "phase": "Failure hunt",
+      "title": "Two vision models that were one model",
+      "body": "A note suggested using the local Gemma models for visual checks: 12b for coarse “did it render”, 26b for finer judgement. Checking the registry showed both tags pointing at one 26.2B nvfp4 model — same digest, same 17.5 GB, and running the second did not even reload. The “second opinion” was one opinion twice; the alias was removed and the correction recorded.",
+      "evidence": [
+        {
+          "type": "term",
+          "text": "NAME                       ID              SIZE      MODIFIED\ngemma4:12b                 c8656f50f0a6    17 GB     5 days ago\ngemma4:26b-mlx             c8656f50f0a6    17 GB     3 months ago",
+          "caption": "ollama list, 2026-10-29. Identical digest and size: gemma4:12b was an alias created with ollama cp, never a download."
+        }
+      ]
+    },
+    {
+      "t": "10-29 13:55",
+      "phase": "Failure hunt",
+      "title": "Even a 64×64 solid sheet renders black",
+      "body": "The last plausible book-side cause was construction timing — the sheet being built at module load, before the renderer is ready. Moving it into a create hook changed nothing, and a 1-frame 320×480 solid sheet and a 64×64 solid-colour sheet were both black. Six experiments, one page, no book-side variable left.",
+      "evidence": [
+        {
+          "type": "img",
+          "src": "probe_black.jpg",
+          "caption": "Frame from out/sprite_probe.mp4: 45 frames, 2,986 bytes, 1 unique colour, mean 0.0. Recording the page inside the app is black too — not just kwik screenshot."
+        }
+      ]
+    },
+    {
+      "t": "10-29 13:56",
+      "phase": "Failure hunt",
+      "title": "Blocked, with the evidence attached",
+      "body": "The goal was formally blocked rather than marked complete, because the objective says every page renders and three do not. The recorded reason is specific enough to be actionable by someone who has never seen the repo. <blockquote>Six experiments rule out every book-side cause: deleting the sheet PNG makes the page render normally (46 colours, mean 39.6); an opaque alpha-free sheet, a 1-frame 320×480 solid sheet and a 64×64 solid sheet are all black … This same blocker has now recurred on three consecutive goal turns.</blockquote>"
+    },
+    {
+      "t": "10-30 09:49",
+      "phase": "Close",
+      "title": "The blocked goal started answering itself every few seconds",
+      "body": "With the run blocked, automatic continuation kept waking it to restate the blocker, burning budget for nothing. Rather than let it loop, the run set the project's continuation allowance to zero — a configuration change made to stop itself, which is also why the final state is <code>paused (agent)</code> and not <code>running</code>.",
+      "evidence": [
+        {
+          "type": "term",
+          "text": "{\n  \"maxAutonomousRuns\": 0\n}",
+          "caption": ".pi/pi-goal-x-settings.json, written at 09:49 JST on 2026-10-30."
+        }
+      ]
+    },
+    {
+      "t": "10-30 10:23",
+      "phase": "Close",
+      "title": "Owner picks option 2 — do it differently",
+      "body": "The three offered routes were: diagnose the renderer, change the bench implementation, or accept and label the defect. The owner chose the middle one, and deferred the decision about whether it counts. <blockquote>option 2, we will fix it later</blockquote>"
+    },
+    {
+      "t": "10-30 10:24",
+      "phase": "Failure hunt",
+      "title": "Option 2 implemented for real: eight crops, still black",
+      "body": "<code>design_sheets.py --frames</code> cropped every rect out of the sheet using the same frame table the sidecars carry, and the three pages drew the eight crops as plain layers. The log showed what it should: <code>found 8/8</code>, <code>advance 1 -&gt; frame 1</code>, <code>2 -&gt; 2</code>, <code>3 -&gt; 3</code>. The capture was still card-only at 46 colours, and a plain red rectangle created by the same copied class contributed <strong>0 red pixels</strong>."
+    },
+    {
+      "t": "10-30 10:33",
+      "phase": "Failure hunt",
+      "title": "Option 2 fails for a second, different reason — reverted",
+      "body": "On those three pages any display object created by a copied class or from <code>onInit</code> is not composited, while the plugin's own layer templates are. That is a second renderer defect, not a workaround that needs more polish. The reel layer, cropped frames and player were removed, the pages went back on the real <code>sprite</code> class, and the attempt was written up as §8b.19 so the next person does not repeat it."
+    },
+    {
+      "t": "10-30 10:39",
+      "phase": "Close",
+      "title": "Owner: leave it, we will fix later",
+      "body": "The block was accepted by the owner rather than resolved. That turned an open technical question into a documented, dated waiver — which is the only honest way to close a goal whose objective it does not meet. <blockquote>leave the spritesheet issue as it is, we will fix it later. are anyother things left for the goal?</blockquote>"
+    },
+    {
+      "t": "10-30 10:40",
+      "phase": "Close",
+      "title": "Four loose ends closed, G4 recorded as accepted-by-owner",
+      "body": "A mangled G4 table row, a dead <code>captureShots</code> prop, a dead <code>--frames</code> helper, and <code>env.page</code> left off the entry page — all fixed and re-verified in two minutes. G4 now reads <code>partial, accepted (owner, 2026-10-30)</code> with a pointer to §8b.16/§8b.19. The three gates were re-run green.",
+      "evidence": [
+        {
+          "type": "term",
+          "text": "ok sheets: 3 sheets x 8 frames, 1280x960\nok media: 17 thumbnails, 33 hashed files, slate 6.0 s @ 30 fps\n ok model.lua is consistent with the code and the files",
+          "caption": "The three gates, re-run on this checkout on 2026-10-30. All exit 0."
+        }
+      ]
+    },
+    {
+      "t": "10-30 10:40",
+      "phase": "Close",
+      "title": "Everything is untracked",
+      "body": "The book exists and builds, and no part of it is committed: <code>Solar2D/App/biscuit_design/</code> (34 MB) and <code>Photoshop/biscuit_design/</code> (2.9 MB) are untracked, alongside three new <code>Scripts/design_*</code> files and two design docs. The <code>cast/</code> deletions and the two <code>docs/*-EXAMPLES.md</code> edits were dirty before the goal started and are not this run's."
+    },
+    {
+      "t": "10-30 10:50",
+      "phase": "Layout hunt",
+      "title": "New instruction: every page's layout is wrong",
+      "body": "With the spritesheet deferred, the next thing to arrive was larger. The <code>kwik5-sample-books</code> Solar2D project was named as the reference, and every page in <code>biscuit_design</code> was declared mis-laid-out. This is the last turn of the run — twelve minutes, ending in a diagnosis rather than a fix. <blockquote>/Users/ymmtny/GitHub/kwik5-sample-books/Solar2D, use as the reference, and fix the each page of biscuit-design, layouts of all the pages are not correct</blockquote>"
+    },
+    {
+      "t": "10-30 10:55",
+      "phase": "Layout hunt",
+      "title": "Three plausible causes, three negatives",
+      "body": "The reference runs <code>320×480 / scale=\"adaptive\"</code> where the book uses <code>590×960 / letterbox</code>, so the config was the first suspect — switching to the reference config changed nothing, content stayed 960×590. Reading the sample's own <code>bg.lua</code> showed it renders <em>identically</em> to ours on this rig, so the offset was inherited, not copied wrong. A purpose-built 320×480 skin changed nothing either and was deleted again, and <code>kwikGlobal.scale</code> reads <code>1</code> in both books, so both fall back to the same 0.25 layer scale.",
+      "evidence": [
+        {
+          "type": "term",
+          "text": "| hypothesis                      | result                                    |\n| our canvas convention (1920×1280) | same as the reference — bg is 1920×1280 at (960,640) |\n| config 590×960/letterbox        | switching to the reference config changed nothing |\n| skin                            | built a 320×480 skin — no change, deleted  |\n| kwikGlobal.scale                | 1 in both books                            |",
+          "caption": "The ruled-out table, as recorded in the run's own summary. Every environment change was reverted; config.lua is back to its original."
+        }
+      ]
+    },
+    {
+      "t": "10-30 11:02",
+      "phase": "Layout hunt",
+      "title": "The reference fits its box; ours overflows by 2–4×",
+      "body": "Capturing both books the same way (in-app, 480×295) settled it. The sample's cyan background and green group fill their 240×160 box exactly and are letterboxed on purpose; ours spills out of the visible area — only a paper strip and the plate band are on screen, because the layers are drawn two to four times larger than the box. That is book-side, and it is a bigger defect than the black sprites: it explains why the “14 captures with content” look like gradients and guides rather than pages.",
+      "evidence": [
+        {
+          "type": "img",
+          "src": "reference_comparison.jpg",
+          "caption": "Photoshop/biscuit_design/evidence/reference_comparison.png, shown side by side: left = kwik5-sample-books/App/book/landscape, right = biscuit_design/text, captured the same way. The reference fills its page box; ours draws off the visible area."
+        },
+        {
+          "type": "term",
+          "text": "Best next step when you pick it up: open App/book/components/landscape/layers/bg.lua next to\nApp/biscuit_design/components/text/layers/card.lua, print both imageWidth/imageHeight/mX/mY at\ncreate, and match ours to theirs.",
+          "caption": "The run's own handoff. The fault is isolated to how each layer takes its size from layerProps at module load — the shared/stage templates and the generated <layer>.lua files."
+        }
+      ]
+    },
+    {
+      "t": "10-30 11:05",
+      "phase": "Layout hunt",
+      "title": "The “centred” page was being moved a quarter page off centre",
+      "body": "Following the handoff, the framing module was read rather than trusted. Its <code>centre()</code> averaged <code>localToContent(0,0)</code> with <code>localToContent(w,h)</code>; for an object with anchor 0.5 the first call already returns the centre, so the average came out at centre + (w/2,h/2) — <code>720,455</code> for a 480×320 plate in 960×590 content, exactly the number the log had been printing. The plugin had centred the page correctly all along; the module then moved it by (−240,−160). That is the “content is not centred” users were seeing, and it printed <code>PASS</code> because the same wrong helper measured both sides.",
+      "evidence": [
+        {
+          "type": "term",
+          "text": "[framing:text] content 960x590 · plate 480x320 · centre 480.0,295.0 (want 480.0,295.0) PASS (0.0,0.0 px)\n[framing:record] … centre 480.0,295.0 … PASS (0.0,0.0 px)\n[framing:image]  … centre 480.0,295.0 … PASS (0.0,0.0 px)\n[framing:group]  … centre 480.0,295.0 … PASS (0.0,0.0 px)",
+          "caption": "After the rewrite: the module measures localToContent(0,0) only and never touches the scene group. Four pages, 0.0 px."
+        }
+      ]
+    },
+    {
+      "t": "10-30 11:12",
+      "phase": "Layout hunt",
+      "title": "The bigger defect: 204 of 249 layers were shapes, and shapes ignore the scale",
+      "body": "Dumping every child object explained the “2–4× too large” impression. <code>layer_shape.createRectangle</code> converts position through <code>app.getPosition</code> (×0.25 plus the centre offset) but passes <code>width/height</code> raw to <code>display.newRect</code> — so a <code>plate</code> authored 1920×190 on the PSD canvas rendered 1920 px wide inside a 480 px design box. Image layers scale both, which is why the card was perfect and every rectangle around it was enormous. 204 of the book's 249 layers take the shape path.",
+      "evidence": [
+        {
+          "type": "term",
+          "text": "[framing:dump] card   x=480 y=295 w=480  h=320 s=1.00,1.00\n[framing:dump] plate  x=480 y=431 w=1920 h=190 s=1.00,1.00\n[framing:dump] swatch x=480 y=265 w=1400 h=420 s=1.00,1.00",
+          "caption": "Before: positions are in design space (x 480 = centre) but widths are still PSD pixels (1920, 1400)."
+        }
+      ]
+    },
+    {
+      "t": "10-30 11:15",
+      "phase": "Layout hunt",
+      "title": "Both rules written into the build, not just into the files",
+      "body": "All 204 shape layers were given <code>xScale/yScale = 0.25</code> (image layers keep 1, where it multiplies an already-scaled size), and step 13a2 of <code>Scripts/design_build.sh</code> now re-applies the rule after layer generation so a rebuild cannot undo it. The framing module was rewritten to measure only. Pages re-ran clean: 0 Lua errors, plate 480×320 at 480,295."
+    },
+    {
+      "t": "10-30 11:18",
+      "phase": "Layout hunt",
+      "title": "The screenshot tool cannot confirm it",
+      "body": "The pixel pass failed for a tooling reason, not a code one. <code>kwik screenshot</code> returned a <strong>byte-identical PNG</strong> across a simulator restart and a scale change on 204 layers (same md5), and macOS <code>screencapture</code> is refused for this process. So the two fixes are verified by runtime measurement and by the object dump, and the visual pass is handed over with the simulator left on the <code>text</code> page."
+    },
+    {
+      "t": "10-30 11:22",
+      "phase": "Close",
+      "title": "The procedure is extracted for the next project",
+      "body": "A second design book is planned for another project, so the reusable part was separated from the record: <code>docs/DESIGN-BOOK-PROCESS.md</code> carries the four contracts, the scale chain, the two scale traps, the gate table shape, the evidence hierarchy (dispatch &lt; capture &lt; runtime measurement) and the defect register. <code>docs/DESIGN-BOOK-PLAN.md</code> stays the design record for this book, and gained §8b.20–21 for the two layout defects plus a correction note over the old framing claim."
+    },
+    {
+      "t": "10-30 11:26",
+      "phase": "Close",
+      "title": "What was actually made: 17 pages, nine mechanisms",
+      "body": "The book is nine mechanisms spread over seventeen pages, each page named after the thing it proves: <code>thumbnailNavigation</code> / <code>_grid</code> (O1 navigation pair), <code>group</code> / <code>group_annotated</code> (O2 frame scope), <code>text</code> / <code>text_themed</code> (O3 palette), <code>image</code> (asset reuse), <code>sprite</code> / <code>sprite_texturepacker</code> / <code>sprite_animate</code> (the three sheet contracts), <code>audio</code> and <code>sync</code>, <code>video</code> and <code>video_png</code>, <code>animation</code> and <code>interaction</code>, and <code>record</code>. Below: the whole Simulator surface per page — editor rail, page list with the captured page selected, and the page itself — so a page can be read in the context it is edited in.",
+      "evidence": [
+        {
+          "type": "img",
+          "src": "editor_grid.jpg",
+          "caption": "One shot per page of the full app surface — <code>display.save(display.getCurrentStage())</code>, 960×590 — editor rail and page list on the left, page in the middle. The three sprite pages blank the entire surface, editor included, which is the renderer defect at its starkest."
+        }
+      ]
+    },
+    {
+      "t": "10-30 11:28",
+      "phase": "Close",
+      "title": "Page by page: what each of the 17 pages is for",
+      "body": "Every page is one mechanism, named after it. The “what it proves” column is the claim the page exists to support; the last column is the strongest evidence recorded for it — dispatch, gate output or artifact — which is what the gates were judged on, independently of the pixels.<table style=\"width:100%;border-collapse:collapse;font-size:12.5px;margin-top:4px\"><thead><tr><th style=\"text-align:left;padding:5px 8px;border-bottom:2px solid #d7dbe0;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#6b7280\">page</th><th style=\"text-align:left;padding:5px 8px;border-bottom:2px solid #d7dbe0;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#6b7280\">class</th><th style=\"text-align:left;padding:5px 8px;border-bottom:2px solid #d7dbe0;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#6b7280\">what it proves</th><th style=\"text-align:left;padding:5px 8px;border-bottom:2px solid #d7dbe0;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#6b7280\">layers</th><th style=\"text-align:left;padding:5px 8px;border-bottom:2px solid #d7dbe0;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#6b7280\">evidence</th></tr></thead><tbody><tr><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;font-family:ui-monospace,Menlo,monospace;font-size:12px\">thumbnailNavigation</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;color:#6b7280\">navigation</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0\">thumbnail strip + tap-to-goto, the kNavi component</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;text-align:right;font-variant-numeric:tabular-nums\">5</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0\">pass · dispatch 200</td></tr><tr><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;font-family:ui-monospace,Menlo,monospace;font-size:12px\">thumbnailNavigation_grid</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;color:#6b7280\">navigation</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0\">same job baked as an image + button grid (O1 pair B)</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;text-align:right;font-variant-numeric:tabular-nums\">78</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0\">pass · dispatch 200</td></tr><tr><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;font-family:ui-monospace,Menlo,monospace;font-size:12px\">group</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;color:#6b7280\">frame</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0\">one frame layer owns its members; members hide with the chrome</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;text-align:right;font-variant-numeric:tabular-nums\">18</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0\">pass · member list in log</td></tr><tr><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;font-family:ui-monospace,Menlo,monospace;font-size:12px\">group_annotated</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;color:#6b7280\">frame</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0\">R1/R2/R3 annotation panels as frame members (O2 pair B)</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;text-align:right;font-variant-numeric:tabular-nums\">27</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0\">pass · 0 errors</td></tr><tr><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;font-family:ui-monospace,Menlo,monospace;font-size:12px\">text</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;color:#6b7280\">text</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0\">plugin default text classes and palette</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;text-align:right;font-variant-numeric:tabular-nums\">13</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0\">pass · dispatch 200</td></tr><tr><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;font-family:ui-monospace,Menlo,monospace;font-size:12px\">text_themed</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;color:#6b7280\">text</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0\">checked-in palette instead of defaults (O3 pair B)</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;text-align:right;font-variant-numeric:tabular-nums\">13</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0\">pass · dispatch 200</td></tr><tr><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;font-family:ui-monospace,Menlo,monospace;font-size:12px\">image</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;color:#6b7280\">asset reuse</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0\">one PNG in three layers at 2:3, one baseline, no distortion</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;text-align:right;font-variant-numeric:tabular-nums\">19</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0\">pass · 3 cast PNGs</td></tr><tr><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;font-family:ui-monospace,Menlo,monospace;font-size:12px\">sprite</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;color:#6b7280\">sheets</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0\">uniform-sized sheet through display.newSprite</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;text-align:right;font-variant-numeric:tabular-nums\">30</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0\">live, capture black (§8b.16)</td></tr><tr><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;font-family:ui-monospace,Menlo,monospace;font-size:12px\">sprite_texturepacker</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;color:#6b7280\">sheets</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0\">TexturePacker metadata through the same class</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;text-align:right;font-variant-numeric:tabular-nums\">30</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0\">live, capture black (§8b.16)</td></tr><tr><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;font-family:ui-monospace,Menlo,monospace;font-size:12px\">sprite_animate</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;color:#6b7280\">sheets</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0\">Animate-format sheet through the same class</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;text-align:right;font-variant-numeric:tabular-nums\">30</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0\">live, capture black (§8b.16)</td></tr><tr><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;font-family:ui-monospace,Menlo,monospace;font-size:12px\">audio</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;color:#6b7280\">audio</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0\">one-shot blip, looping ambience, fade, stop</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;text-align:right;font-variant-numeric:tabular-nums\">29</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0\">pass · 0.6 s / 20.0 s / 3.0 s</td></tr><tr><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;font-family:ui-monospace,Menlo,monospace;font-size:12px\">sync</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;color:#6b7280\">audio</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0\">word-by-word timing and tap-to-replay</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;text-align:right;font-variant-numeric:tabular-nums\">16</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0\">pass after the sync/ path fix</td></tr><tr><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;font-family:ui-monospace,Menlo,monospace;font-size:12px\">video</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;color:#6b7280\">video</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0\">native playback controls: play/pause/resume/mute</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;text-align:right;font-variant-numeric:tabular-nums\">28</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0\">pass · 4 buttons 200</td></tr><tr><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;font-family:ui-monospace,Menlo,monospace;font-size:12px\">video_png</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;color:#6b7280\">video</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0\">frame player from PNGs, no native video</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;text-align:right;font-variant-numeric:tabular-nums\">12</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0\">pass · controls 200</td></tr><tr><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;font-family:ui-monospace,Menlo,monospace;font-size:12px\">animation</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;color:#6b7280\">animation</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0\">six animation classes on one page, play/pause</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;text-align:right;font-variant-numeric:tabular-nums\">42</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0\">pass · 6 action lists</td></tr><tr><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;font-family:ui-monospace,Menlo,monospace;font-size:12px\">interaction</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;color:#6b7280\">interaction</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0\">button, drag, scroll, spin dispatched one per action</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;text-align:right;font-variant-numeric:tabular-nums\">32</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0\">pass · 4 × 200</td></tr><tr><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;font-family:ui-monospace,Menlo,monospace;font-size:12px\">record</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;color:#6b7280\">capture</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0\">6 s recording with exactly two badge turns</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0;text-align:right;font-variant-numeric:tabular-nums\">14</td><td style=\"padding:5px 8px;border-bottom:1px solid #e9ecf0\">pass · 90 frames, 6.000 s</td></tr></tbody></table>"
+    },
+    {
+      "t": "10-30 11:50",
+      "phase": "Close",
+      "title": "Real page captures, at last — and what they expose",
+      "body": "The old captures were a tooling artefact, not the pages. Saving the page group from inside the app (<code>display.save(UI.sceneGroup)</code>, cropped to the box using the plate's runtime rect and the group's <code>contentBounds</code>) gives the actual 480×320 page for all 17 — the full set is in <code>docs/journey/pages/</code>, and the app-surface set is in <code>docs/journey/app/</code>. They confirm the sprite verdict and expose two layout problems the earlier evidence could not: <code>thumbnailNavigation</code> renders an empty card (no thumbnails at all), and <code>animation</code>'s six cast images spill past the page box at the top and left. macOS screen recording is refused for this process (<code>screencapture</code> cannot reach the display, Apple Events are blocked), so these are app-surface captures rather than desktop windows with title bars.",
+      "evidence": [
+        {
+          "type": "img",
+          "src": "pages_grid.jpg",
+          "caption": "The same 17 pages cropped to their 480×320 box. Text, image, video and record look correct; the sprite trio is a black plate; the two navigation pages are blank cards; the animation page overflows."
+        }
+      ]
+    },
+    {
+      "t": "10-30 17:41",
+      "phase": "Audit",
+      "title": "Eighteen review issues, one per page",
+      "body": "The work moved out of the transcript and into GitHub: an index issue (#1) and one issue per page (#2-#18), each with the current capture, what the page must show, the defects already known, a how-to-review and a done-when list. It is the first time any of this was written down where the person doing the looking would find it - and it immediately made the builder's own 'all green' claim checkable.",
+      "evidence": [
+        {
+          "type": "img",
+          "src": "issue1.jpg",
+          "caption": "Issue #1 as it rendered on GitHub: the index with one sub-issue per page, the how-to-run block, a <em>what is already known</em> table so a reviewer does not re-discover the sprite bug, and a task list. Sixteen boxes checked, <code>#14 video</code> and <code>#17 interaction</code> left open."
+        }
+      ]
+    },
+    {
+      "t": "10-30 17:55",
+      "phase": "Audit",
+      "title": "The screenshots could not be seen by the people meant to see them",
+      "body": "The issues went up with raw.githubusercontent image links and rendered broken: the repository is private, so GitHub's image proxy cannot fetch it - an anonymous request returns 404. Fixed by publishing the captures to a small public image repository and pointing the issues at it, after which the sprite sheet, the mp4 frame and all 24 PNG sequence frames render inline."
+    },
+    {
+      "t": "10-30 18:24",
+      "phase": "Audit",
+      "title": "The blank navigation pages were three defects stacked",
+      "body": "<code>thumbnailNavigation_grid</code> rendered an empty card. Three causes, all book-side: the generated scene list always ends <code>{ bg = {} }</code>, so the background was created <strong>last</strong> and painted over all 47 layers (<code>layerAsBg</code> is not read by the plugin - <code>toBack()</code> is); the <code>--class button</code> hit targets were filled opaque grey and covered the artwork they belong to (55 of them book-wide are now transparent but still touchable); and the thumbnails were beige on beige. The brief's 3 x 5 grid of 300 x 220 cells is 1020 x 1340 and cannot fit a 480 x 320 page - it shipped 5 x 3 at 256 x 171.",
+      "evidence": [
+        {
+          "type": "img",
+          "src": "fix_nav_grid.jpg",
+          "caption": "<code>thumbnailNavigation_grid</code> after the three fixes, same capture path as the blank card before it: 5 x 3 cells at 256 x 171, 1,285 unique colours instead of 122."
+        }
+      ]
+    },
+    {
+      "t": "10-30 18:28",
+      "phase": "Audit",
+      "title": "kNavi pins its strip outside the page",
+      "body": "<code>thumbnailNavigation</code> was blank for the same background reason plus one of its own: the component pins its strip to the safe-content edge (0,0 ... 960,590), i.e. outside the 480 x 320 plate, and its scrollview is always 960 wide. Re-parented and scaled from project code - plugin and <code>custom/</code> untouched. <strong>O1 pick recorded: B</strong>, because the strip only fits at 22 x 33 while the grid shows all 15 at 64 x 43 with readable captions.",
+      "evidence": [
+        {
+          "type": "img",
+          "src": "fix_nav_strip.jpg",
+          "caption": "<code>thumbnailNavigation</code> after re-parenting: the strip renders and is now inside the plate — but at 22 x 33 its captions are unreadable and its last row is clipped by the page edge. That is the measurement behind the O1 pick of B, not an argument."
+        }
+      ]
+    },
+    {
+      "t": "10-30 18:31",
+      "phase": "Audit",
+      "title": "<code>sync</code> was never missing its words - it was drawing them off the page",
+      "body": "<code>layer_sync.lua</code> lays words out from <code>target.x - target.width/2</code>, and the base frame was authored in design px (1400 wide) while only 350 was drawn - so the row started at <strong>x = -220</strong>. The frame is now content-px 350 x 75 and the words land at 351, 264. Second half of the same bug: the capture fired at 700 ms, before the class's 1 s delay plus 1 s fade-in, so 'the row is missing' was really 'the capture is early'.",
+      "evidence": [
+        {
+          "type": "img",
+          "src": "fix_sync.jpg",
+          "caption": "<code>sync</code> after the frame was re-authored in content px and the capture moved past the class's own delay: the words land inside the plate, ONE TWO THREE over the audio bar."
+        }
+      ]
+    },
+    {
+      "t": "10-30 18:50",
+      "phase": "Audit",
+      "title": "The thing overflowing <code>group</code> was its own probe",
+      "body": "Both frame pages pushed a rotated plate and their annotation text past the card edge. The plate was not the cause: a 180 x 180 'probe' shape authored on design coordinates 760,900 drew a ~300 px diamond through the card corner. Moving the probe inside the plate fixed <code>group</code> and <code>group_annotated</code> together.",
+      "evidence": [
+        {
+          "type": "img",
+          "src": "fix_group.jpg",
+          "caption": "<code>group</code> after the probe moved inside the plate: one layer shifting moves the whole chrome, and the diamond no longer cuts through the card corner."
+        }
+      ]
+    },
+    {
+      "t": "10-30 18:55",
+      "phase": "Audit",
+      "title": "<code>text_themed</code> was a build-order bug, not a theming bug",
+      "body": "Its captions were blank while its layers were correct. <code>build_text_page()</code> copies the checked-in palette class files at the <strong>end</strong> of the build, and those templates deliberately carry <code>contents = ''</code> - so the palette erased the text the CLI had just written. The copy now carries the generated <code>contents</code> across. Not a regression from the shared rebuild; the page had always been like this.",
+      "evidence": [
+        {
+          "type": "img",
+          "src": "fix_text_themed.jpg",
+          "caption": "<code>text_themed</code> after the palette copy stopped overwriting <code>contents</code>: the kicker, the title and the body line are back on the page, in the themed colours the class file specifies."
+        }
+      ]
+    },
+    {
+      "t": "10-30 18:58",
+      "phase": "Audit",
+      "title": "Six pages closed on a re-capture and no code at all",
+      "body": "<code>text</code>, <code>image</code>, <code>audio</code>, <code>interaction</code>, <code>record</code> - and <code>sync</code> once its frame was fixed - passed on the review criteria alone: the shared fixes had already made them correct, and what was missing was somebody re-capturing and looking. That is the value of the queue: pages had been 'unverified' only because nobody had re-shot them.",
+      "evidence": [
+        {
+          "type": "img",
+          "src": "fix_six_pages.jpg",
+          "caption": "The six pages as they stood when the queue was worked: no code was written for any of them. <code>interaction</code> was reopened later the same evening for the red bounds outline its capture is already showing."
+        }
+      ]
+    },
+    {
+      "t": "10-30 19:55",
+      "phase": "Audit",
+      "title": "The production crash belonged to <code>video_png</code>, not <code>video</code>",
+      "body": "Probing with the reference book's own <code>kwikplanet.mp4</code> proved <code>video</code> innocent: production mode plays it with 0 errors. The <code>singleNames</code> nil crash was <code>video_png</code>, whose class delegated to the mp4 player - and this plugin build ships neither <code>layer_video_png</code> nor <code>movieclip_player</code>. Rebuilt as a 24-frame player over plain image rects: frame <strong>010/023</strong>, timecode 00:01.583, 573 colours, 0 errors in development and production.",
+      "evidence": [
+        {
+          "type": "img",
+          "src": "fix_video_png.jpg",
+          "caption": "<code>video_png</code> rebuilt as a 24-frame player: frame 010/023 and timecode 00:01.583 drawn from the numbered PNGs, in the same capture path that used to be a black plate."
+        }
+      ]
+    },
+    {
+      "t": "10-30 20:05",
+      "phase": "Failure hunt",
+      "title": "The sprite trio was closed on a capture that lied",
+      "body": "They were declared fixed on the strength of a page-group capture showing 6153 colours - while the operator was looking at a black Simulator. Reopened the same evening. The lesson is now written into the process doc: an offscreen group capture renders the group, not the surface, and it succeeds precisely when the screen is broken."
+    },
+    {
+      "t": "10-30 20:10",
+      "phase": "Failure hunt",
+      "title": "The control experiment that settled it in ten minutes",
+      "body": "The reference book's own sprite page, captured the same three ways on the same rig: <strong>2914 colours</strong> on the stage capture, 61 on the recorder, sprite visible. Ours: 1 colour on both. So <code>display.newSprite</code> does composite here and the fault was ours. Then the class, the sheet (including the reference's own <code>sprites.png</code>), <code>env.props</code> and <code>config.lua</code> were each held constant against the reference - the page stayed black, which ruled out every one of them.",
+      "evidence": [
+        {
+          "type": "term",
+          "text": "reference page                        stage 2914 colours · recorder 61\nour page                              stage    1 colour  · recorder  1\n\nour page + reference class            stage 1\nour page + reference class + sheet    stage 1\nour page + reference config.lua       stage 1",
+          "caption": "The matrix. Each row held one more variable constant against the reference book and the black never moved."
+        }
+      ]
+    },
+    {
+      "t": "10-30 20:16",
+      "phase": "Failure hunt",
+      "title": "The reference class, copied verbatim, still drew black",
+      "body": "That should have exonerated the class - and did. <code>stage_sprite.lua</code> became a near-copy of <code>ellipse_0_sprite.lua</code>: <code>options</code> per <code>sheetType</code>, one <code>graphics.newImageSheet</code>, then <code>return require('components.kwik.layer_spritesheet').set(M)</code>. The recorder still said 1 colour, and the plugin printed none of its own refusals (<code>Error sheet is emptry</code>, <code>Error newSprite</code>) - so the sprite was being created and never surfacing."
+    },
+    {
+      "t": "10-30 20:20",
+      "phase": "Failure hunt",
+      "title": "A minimal page - one layer, no furniture - was black as well",
+      "body": "A throwaway page with a single sprite and nothing else recorded 1 colour, which killed the occluder theory too. Its child dump was clean: the target rect and the sprite, both visible, nothing above them except three invisible 30 x 30 editor chips. The reference page's tree has the same shape and records 61 colours."
+    },
+    {
+      "t": "10-30 20:27",
+      "phase": "Failure hunt",
+      "title": "One line: <code>target.alpha = 0</code>",
+      "body": "The class hid the base layer it was replacing. In this book that single assignment blacked out the <strong>entire surface</strong> - furniture, text, buttons - while the group capture kept rendering. Removing only that line took the recorder from <strong>1 colour to 703</strong>. The frames are now drawn as images (build-time crops from the same frame table, 1200 ms per frame, <code>play</code>/<code>pause</code>/<code>setFrame</code>), the sheet contract is still read and printed, and each page says on its face that the frames are images and why.",
+      "evidence": [
+        {
+          "type": "term",
+          "text": "sprite                1 -> 703 colours\nsprite_texturepacker  1 -> 715 colours\nsprite_animate        1 -> 692 colours\n\n[sprite:uniform-sized] contract ... frames=8 sheet=1280x960",
+          "caption": "Recorder frame 4, 1 s clip, 15 fps - the same path that exposed the bug now shows the pages."
+        },
+        {
+          "type": "img",
+          "src": "fix_sprite_after.jpg",
+          "caption": "The three sheet benches after <code>target.alpha = 0</code> was removed — sprite visible on all three, each page still printing which loader it used and why the frames are images. Stage capture, 5,920 / 6,004 / 5,888 unique colours against a previous 1."
+        },
+        {
+          "type": "img",
+          "src": "pages_after.jpg",
+          "caption": "All 17 pages, captured the same way, after that one line: the sprite trio and <code>video_png</code> draw, both navigation pages show their cards, and no page is a black plate any more."
+        }
+      ]
+    },
+    {
+      "t": "10-30 20:45",
+      "phase": "Close",
+      "title": "<code>kwik asset html</code>: the asset tree as one page",
+      "body": "The catalogue that had been a throwaway Python script became a CLI command: <code>kwik asset html [book] [--out] [--no-durations] [--json]</code> writes <code>book/DESIGN-BOOK-ASSET.html</code> - every asset grouped by kind and page, each image with its pixel size and unique-colour count, each video and audio file with its ffprobe duration, plus the page folders that hold no images at all. It needed two host primitives, both now reusable (<code>kwik.image.info</code>, <code>kwik.fs.stat</code>), and it exposed a real bug: <code>shell.available</code> probes <code>--version</code>, which ffmpeg and ffprobe reject, so durations were silently dropped until <code>shell.which</code> replaced it.",
+      "evidence": [
+        {
+          "type": "img",
+          "src": "asset_catalogue.jpg",
+          "caption": "<code>book/DESIGN-BOOK-ASSET.html</code> as rendered: 104 files / 32.7 MB summarised by kind, then the eleven sheets with pixel size and unique-colour count so a single-colour failure is visible as a red border. One page of output replaced the throwaway script."
+        }
+      ]
+    },
+    {
+      "t": "10-30 20:55",
+      "phase": "Close",
+      "title": "The process doc finally says how to build a sheet bench and a video bench",
+      "body": "<code>docs/DESIGN-BOOK-PROCESS.md</code> grew the two sections the failure exposed: <strong>6a</strong> - the construction that works for a spritesheet (verbatim reference class, what the plugin expects from the generated layer, the five ways the first attempt got it wrong, and the frame-as-images fallback with its verification order) - and <strong>6b</strong> - why the mp4 bench and the PNG-sequence bench are different mechanisms, what each can and cannot be verified by, and the media rules. Plus a rewritten evidence ladder, six new defect rows and a ten-step porting checklist."
+    }
+  ],
+  "ledger": {
+    "cols": [
+      "",
+      "Task",
+      "Title",
+      "Evidence as recorded (the ledger itself abridges some strings)"
+    ],
+    "rows": [
+      {
+        "mark": "✓",
+        "id": "t1",
+        "title": "Re-baseline the layout contract from portrait to landscape",
+        "evidence": "design_build.sh rewritten to a landscape grid (card 1920x1280@960,640; controls y1010 x510/810/1110/1410; viewport 260-1660 x 220-900); templates, layer pairs and design_media.py re-expressed; plan D1"
+      },
+      {
+        "mark": "✓",
+        "id": "t2",
+        "title": "Re-generate artwork at landscape sizes and re-pack the cast sheets",
+        "evidence": "design_media.py --check exit 0 (17 thumbnails, 33 hashed files, slate 6.0s@30fps); design_sheets.py --check exit 0 (3 sheets x 8 frames 1280x960, frames still 320x480 2:3); specimen_frame.png and spec"
+      },
+      {
+        "mark": "✓",
+        "id": "t3",
+        "title": "Rebuild page 1 and prove the landscape framing in the Simulator",
+        "evidence": "Page 1 boots with 0 Lua errors. Probe log: content 960x590, pixel 590x960, design 480x320, page object (bg) 480x320 at (480,295) after components/shared/framing.lua cancels the double offset (shift 24"
+      },
+      {
+        "mark": "✓",
+        "id": "t4",
+        "title": "Finish the option pairs O2 (group / group_annotated) and O3 (text / text_themed)",
+        "evidence": "group: 0 errors/0 warnings, frame+probe, member list {card,kicker,title,plate,body}. group_annotated: 0/0 after fixing member names to p_r1..p_r3 + r1_txt..r3_txt and creating panels before the group"
+      },
+      {
+        "mark": "✓",
+        "id": "t5",
+        "title": "Finish the cast and sprite benches (image, sprite, sprite_texturepacker, sprite_animate)",
+        "evidence": "image: 0 errors, three cast PNGs (1024x1536, 2:3) in 300x450 layers so one baseline and no distortion; capture evidence/image.png. sprite/sprite_texturepacker/sprite_animate: 0 errors, real graphics.n"
+      },
+      {
+        "mark": "✓",
+        "id": "t6",
+        "title": "Finish the audio and sync benches",
+        "evidence": "audio: blip_btn/ambience_btn/fade_btn/stop_btn all HTTP 200, 0 page errors; UI.audios contains design_blip and design_ambience; 6 files with verified durations 0.6/20.0/3.0 + 3x1.0s; audio.play needed"
+      },
+      {
+        "mark": "✓",
+        "id": "t7",
+        "title": "Finish the video and video_png benches",
+        "evidence": "video: play_btn/pause_btn/resume_btn/mute_btn each HTTP 200 with 0 page errors; no 'video ... not found'; design_slate.mp4 is 6.000s 480x270 30fps h264 with burnt-in timecode/frame counter (media gate"
+      },
+      {
+        "mark": "✓",
+        "id": "t8",
+        "title": "Finish the animation and interaction benches",
+        "evidence": "interaction: t_button/t_drag/t_scroll/t_spin each HTTP 200 'scene:dispatchEvent:tap' with 0 page errors. animation: play_btn and pause_btn each HTTP 200 with 0 page errors, six-action command lists ex"
+      },
+      {
+        "mark": "✓",
+        "id": "t9",
+        "title": "Finish the record bench and capture the review mp4",
+        "evidence": "out/biscuit_design.mp4 at --seconds 6 --fps 15: 90 frames, ffprobe duration 6.000 s, r_frame_rate 15/1. Two-turn fixture verified on the artifact by frame differencing vs t=0: 2.2/2.8/2.1 at 0.75/1.5/"
+      },
+      {
+        "mark": "✓",
+        "id": "t10",
+        "title": "Close the gates and record the final state",
+        "evidence": "kwik asset check biscuit_design exit 0 ('model.lua is consistent with the code and the files'); design_media.py --check exit 0 (17 thumbnails, 33 hashed files, slate 6.0s); design_sheets.py --check ex"
+      }
+    ]
+  },
+  "panels": [
+    {
+      "title": "What landed (verifiable)",
+      "items": [
+        "18 review issues filed - one index, one per page, each with a capture, expected behaviour, known defects and a done-when list; 16 closed",
+        "Root causes fixed: background painted last, 55 opaque hit targets, kNavi strip outside the plate, probe overflowing the card, palette copy erasing captions, <code>sync</code> frame halved into negative coordinates, animation cells on a 1:1 canvas",
+        "The sprite trio draws again: <code>display.newSprite</code> does not surface in this book, so frames are drawn as images with the sheet contract still read and printed - recorder 703 / 715 / 692 colours, from 1",
+        "<code>video_png</code> plays its 24-frame PNG sequence (frame 010/023, 573 colours) after being rebuilt off the mp4 player",
+        "<code>kwik asset html</code> ships in the CLI, with <code>kwik.image.info</code> and <code>kwik.fs.stat</code> behind it",
+        "<code>docs/DESIGN-BOOK-PROCESS.md</code> 6a/6b: how to build a sheet bench and a video bench, and the five ways the first attempt failed",
+        "Gates green on the final tree: <code>asset check ok</code>, <code>media ok</code>, <code>sheets ok (3x8, 1280x960)</code>"
+      ]
+    },
+    {
+      "title": "What did not land (explicit)",
+      "items": [
+        "<span class=\"bad\"><b>#14 video is unjudged</b></span> - native video composites into no capture on this rig (the reference book behaves the same), so it needs a human in a production build",
+        "<span class=\"bad\"><b>#17 interaction is open</b></span> - its bounds outline draws red while every other page is green; unexplained, so not closed",
+        "<span class=\"bad\"><b>The sprite pages draw frames as images</b></span> - the contract is still proven, but <code>display.newSprite</code> itself is not; each page says so",
+        "<span class=\"bad\">Only O1 has a pick</span> - <code>options.md</code> still says <code>pending</code> for O2 and O3",
+        "<span class=\"bad\">Captures remain unreliable as evidence</span> - <code>kwik screenshot</code> photographs the editor viewport, and a group capture can be green while the screen is black",
+        "The book's changes are committed; this report, the process doc and the review images are not"
+      ]
+    }
+  ],
+  "footer": "Sources: <code>.pi/goals/active_goal_2026102819120121_mvryge9n-6t1i0a.md</code> · <code>.pi/goals/goal_events.jsonl</code> · session <code>2026-10-28T08-37-20-518Z_01a181a8…</code> · <code>docs/DESIGN-BOOK-PLAN.md</code> · <code>Photoshop/biscuit_design/evidence/</code> · <code>out/*.mp4</code> · <code>.kwik/logs/simulator.log</code> · <code>Photoshop/biscuit_design/evidence/reference_comparison.png</code> · <code>~/GitHub/kwik5-sample-books/Solar2D</code> · <code>docs/DESIGN-BOOK-PROCESS.md</code> · <code>docs/DESIGN-BOOK-PLAN.md</code> §8b.20–21 · issues #1-#18 in Kwik-Dev/biscuit-comes-home · docs/journey/{pages,app}",
+  "kpi": null,
+  "_superseded": "Historical snapshot (2026-10-30). The campaign finished 2026-11-01: all 18 review issues are closed, every page renders (see docs/DESIGN-BOOK-PLAN.md §7 G4/G9, Photoshop/biscuit_design/evidence/)."
+}
