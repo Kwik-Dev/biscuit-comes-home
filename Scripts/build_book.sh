@@ -68,10 +68,13 @@ if [[ "$MODE" != "--check" ]]; then
 fi
 
 # A PSD written by psd-tools carries no embedded thumbnail, so the exporter
-# panel's file list falls back to <page>/thumbnail.jpg. Cosmetic, hence skipped in
-# --check: a stale preview is worth nobody's build failure.
-if [[ "$MODE" != "--check" ]]; then
-  echo "== 3c/9 panel thumbnails"
+# panel's file list falls back to <page>/thumbnail.jpg. It used to be skipped in
+# --check as "cosmetic"; it is gated now, because a preview that is stale is a
+# preview a buyer sees while the page behind it has moved (p5 shipped one).
+echo "== 3c/9 panel thumbnails"
+if [[ "$MODE" == "--check" ]]; then
+  "$PY" Scripts/psd_thumbnails.py --check | tail -1
+else
   "$PY" Scripts/psd_thumbnails.py | tail -1
 fi
 

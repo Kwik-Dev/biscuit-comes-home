@@ -422,6 +422,7 @@ Don't: edit the generated .lua or assets by hand, re-render a plate without a re
 | ビデオトラックの `KeyError: 'subject_id'` | 環境には LoRA id が無い | `CAST.get(tag, {}).get("subject_id")` で絞る |
 | ビデオでチップが一度も出ないページ | `phaseColours` がビート検出器のパレット外の色 | `phaseColours` にパレット色を使う |
 | `--check` の後に `docs/evidence/frame_*.png` が黙って汚れる | ゲートが証明画像を比較せず再生成していた | ゲートから `frame_proof.py --check` を呼ぶ — メモリ上で差分を取り、書き込みません |
+| ページと合わなくなったパネル・プレビュー | サムネイルは「見た目だけ」として `--check` で飛ばされていた | 両方のビルドスクリプトで `psd_thumbnails.py --check` — バイト比較で、書き込みません |
 
 ## 8. 新しい本のチェックリスト
 

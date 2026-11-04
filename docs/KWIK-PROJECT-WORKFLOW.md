@@ -435,6 +435,7 @@ Don't: edit the generated .lua or assets by hand, re-render a plate without a re
 | `KeyError: 'subject_id'` in the video track | environments have no LoRA id | filter on `CAST.get(tag, {}).get("subject_id")` |
 | a page whose chips never appear in the video | a phase colour outside the beat finder's palette | use a palette colour for `phaseColours` |
 | `docs/evidence/frame_*.png` quietly dirty after a `--check` run | the gate re-rendered the proof instead of comparing it | run `frame_proof.py --check` from the gate — it diffs in memory and never writes |
+| a panel preview that no longer matches its page | thumbnails were skipped in `--check` as "cosmetic" | `psd_thumbnails.py --check` in both build scripts — it compares bytes and never writes |
 
 ## 8. New-book checklist
 
