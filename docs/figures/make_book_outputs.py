@@ -12,11 +12,14 @@ which kind it is:
                           Solar2D/App/biscuit_sprites/    (same pixels the
                           assets/images/<page>/           Simulator loads)
   biscuit_design          Photos…/biscuit_design/         a real Simulator capture
-                          evidence/group.png
+                          evidence/sprite.png             of the reference bench
   biscuit-video           docs/evidence/video-book/       a real Simulator capture
                           final/<slug>.jpg                of the page playing
   biscuit-video-cropped   docs/evidence/video-book/       the cropped variant of
                           cropped/<slug>.jpg              the same book
+
+It also writes docs/figures/book-thumbnails.jpg — the same five pages as a
+labelled strip for the top of docs/KWIK-PROJECT-WORKFLOW.md.
 
     .venv/bin/python docs/figures/make_book_outputs.py
 """
@@ -30,7 +33,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(REPO, "Scripts"))
 
 import yaml
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 import create_layered_psd as psd
 
@@ -77,6 +80,33 @@ def clip_frame(path: str, at: float = 1.2) -> Image.Image:
     return Image.open(tmp)
 
 
+def strip(files: list[tuple[str, str, str]]) -> None:
+    """One labelled row: (image file, book name, one-line subtitle)."""
+    tile_w, tile_h, label_h = 320, 214, 52
+    paper = (247, 243, 235)
+    ink = (32, 26, 20)
+    muted = (122, 106, 85)
+    sheet = Image.new("RGB", (tile_w * len(files), tile_h + label_h), paper)
+    d = ImageDraw.Draw(sheet)
+    sans = "/System/Library/Fonts/Helvetica.ttc"
+    bold = "/System/Library/Fonts/Supplemental/Arial Bold.ttf"
+    for i, (name, title, sub) in enumerate(files):
+        with Image.open(os.path.join(OUT, name)) as im:
+            thumb = im.convert("RGB")
+        thumb.thumbnail((tile_w - 16, tile_h - 14), Image.LANCZOS)
+        x = i * tile_w + (tile_w - thumb.width) // 2
+        y = (tile_h - thumb.height) // 2
+        sheet.paste(thumb, (x, y))
+        d.rectangle([x, y, x + thumb.width - 1, y + thumb.height - 1], outline=(206, 196, 178))
+        d.text((i * tile_w + 10, tile_h + 6), title,
+               font=ImageFont.truetype(bold if os.path.exists(bold) else sans, 17), fill=ink)
+        d.text((i * tile_w + 10, tile_h + 28), sub,
+               font=ImageFont.truetype(sans, 14), fill=muted)
+    path = os.path.join(OUT, "book-thumbnails.jpg")
+    sheet.save(path, quality=92, optimize=True)
+    print(f"  book-thumbnails.jpg  {sheet.width}x{sheet.height}  {os.path.getsize(path) // 1024} KB")
+
+
 def main() -> int:
     os.makedirs(OUT, exist_ok=True)
 
@@ -84,7 +114,7 @@ def main() -> int:
 
     save(catalogue_page("ellie"), "book-biscuit_sprites.jpg")
 
-    design = Image.open(os.path.join(REPO, "Photoshop/biscuit_design/evidence/group.png"))
+    design = Image.open(os.path.join(REPO, "Photoshop/biscuit_design/evidence/sprite.png"))
     save(design, "book-biscuit_design.jpg")
 
     save(Image.open(os.path.join(
@@ -93,6 +123,14 @@ def main() -> int:
     save(Image.open(os.path.join(
         REPO, "docs/evidence/video-book/cropped/biscuit-comes-home.jpg")),
         "book-biscuit-video-cropped.jpg")
+
+    strip([
+        ("book-biscuit.jpg", "biscuit", "10 pages · the story"),
+        ("book-biscuit_sprites.jpg", "biscuit_sprites", "5 pages · still catalogue"),
+        ("book-biscuit_design.jpg", "biscuit_design", "17 pages · class bench"),
+        ("book-biscuit-video.jpg", "biscuit-video", "11 pages · takes"),
+        ("book-biscuit-video-cropped.jpg", "biscuit-video-cropped", "9 pages · crops"),
+    ])
     return 0
 
 

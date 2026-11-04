@@ -1,5 +1,13 @@
 # Kwik project workflow — five books from one repo
 
+![one page from each of the five books](figures/book-thumbnails.jpg)
+
+*One rendered page from each book, in the order §9 builds them: `biscuit` (10 pages) ·
+`biscuit_sprites` (5) · `biscuit_design` (17) · `biscuit-video` (11) · `biscuit-video-cropped` (9).
+What each image actually is — frame proof, composited layer PNGs, or Simulator capture — is named
+under its section in §9, and every tile can be regenerated with
+`docs/figures/make_book_outputs.py`.*
+
 How `biscuit-comes-home` is built, and how to build another project like it from nothing.
 It answers four questions in order: **what the five books are for**, **the seven stages that make
 them**, **how an AI agent should drive the `kwik` CLI and the `guaardvark` backend** while doing it,
@@ -552,11 +560,13 @@ Don't
   pass table props as flags — copy them as files with --layer <f>@<class>
 ```
 
-![biscuit_design, the group page](figures/book-biscuit_design.jpg)
+![biscuit_design, the sprite bench](figures/book-biscuit_design.jpg)
 
-*`biscuit_design` — the `group` page as the Simulator renders it (480×320). Captures are the only
-proof a bench page renders; on this book three of the sheet pages capture black while their metadata
-is correct — see `DESIGN-BOOK-PLAN.md` §8b.*
+*`biscuit_design` — the `sprite` bench as the Simulator renders it (480×320): title, legend, the
+uniform 4×2 sheet, controls. The bench draws pre-cropped frames as images because `display.newSprite`
+does not surface in this book; the sheet contract is still asserted and printed. A capture is the
+only proof a bench page renders — three of the sheet pages once captured black while their metadata
+was correct — see `DESIGN-BOOK-PLAN.md` §8b.*
 
 ### 9.4 `biscuit-video` — the same ten pages as clips
 
