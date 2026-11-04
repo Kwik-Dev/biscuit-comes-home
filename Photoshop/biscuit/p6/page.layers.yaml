@@ -13,6 +13,33 @@ layers:
   crop:
     top: 206
     bottom: 206
+- name: ellie
+  image: Photoshop/biscuit/_sprites/ellie.png
+  x: 627
+  y: 657
+  width: 592
+  height: 790
+  fit: contain
+  transparent_color: auto
+  transparent_tolerance: 40
+- name: biscuit
+  image: Photoshop/biscuit/_sprites/biscuit.png
+  x: 939
+  y: 657
+  width: 248
+  height: 330
+  fit: contain
+  transparent_color: auto
+  transparent_tolerance: 40
+- name: dad
+  image: Photoshop/biscuit/_sprites/dad.png
+  x: 1220
+  y: 624
+  width: 654
+  height: 872
+  fit: contain
+  transparent_color: auto
+  transparent_tolerance: 40
 - name: caption_scrim
   x: 960
   y: 1140

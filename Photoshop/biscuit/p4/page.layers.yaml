@@ -15,18 +15,18 @@ layers:
     bottom: 206
 - name: ellie
   image: Photoshop/biscuit/_sprites/ellie.png
-  x: 1300
-  y: 700
-  width: 480
-  height: 900
+  x: 1274
+  y: 689
+  width: 522
+  height: 696
   fit: contain
   transparent_color: auto
   transparent_tolerance: 40
 - name: biscuit
   image: Photoshop/biscuit/_sprites/biscuit.png
-  x: 640
-  y: 960
-  width: 420
+  x: 867
+  y: 880
+  width: 316
   height: 420
   fit: contain
   transparent_color: auto

@@ -28,14 +28,13 @@ stories:
   tags:
   - biscuit
   - ellie
-  - farmhouse
+  - meadow
   subject_ids:
   - 16
   - 15
-  - 18
-  action: '@ellie kneels in the wildflower meadow with @biscuit in her arms, both laughing; @farmhouse
-    behind them, warm afternoon light, empty sky in the upper third for the title lockup. No lettering
-    in the art.'
+  action: '@ellie kneels in the wildflower meadow with @biscuit in her arms, both laughing; @meadow behind
+    them, warm afternoon light, empty sky in the upper third for the title lockup. No lettering in the
+    art.'
   caption: ''
   duration_s: 5.042
   authored_duration_s: 5.0
@@ -61,9 +60,8 @@ stories:
 
     Animate the supplied illustration of this scene:
 
-    Ellie kneels in the wildflower meadow with Biscuit in her arms, both laughing; the farmhouse behind
-    them, warm afternoon light, empty sky in the upper third for the title lockup. No lettering in the
-    art.
+    Ellie kneels in the wildflower meadow with Biscuit in her arms, both laughing; Meadow behind them,
+    warm afternoon light, empty sky in the upper third for the title lockup. No lettering in the art.
 
 
     Motion: a warm afternoon breeze lifts Ellie''s curls and the mustard ribbon and moves the wildflowers
@@ -91,12 +89,11 @@ stories:
   title: ''
   tags:
   - ellie
-  - farmhouse
+  - meadow
   subject_ids:
   - 15
-  - 18
-  action: '@ellie walks through the wildflower meadow below @farmhouse, picking flowers, a happy smile,
-    a small bunch already in her hand. Morning light, bees, a path winding back to the gate.'
+  action: '@ellie walks through the wildflower meadow below @meadow, picking flowers, a happy smile, a
+    small bunch already in her hand. Morning light, bees, a path winding back to the gate.'
   caption: Ellie loved summer mornings at the farmhouse. She wandered into the meadow to gather a bunch
     of wildflowers, one for every colour she could find.
   duration_s: 5.042
@@ -122,8 +119,8 @@ stories:
 
     Animate the supplied illustration of this scene:
 
-    Ellie walks through the wildflower meadow below the farmhouse, picking flowers, a happy smile, a small
-    bunch already in her hand. Morning light, bees, a path winding back to the gate.
+    Ellie walks through the wildflower meadow below Meadow, picking flowers, a happy smile, a small bunch
+    already in her hand. Morning light, bees, a path winding back to the gate.
 
 
     Motion: Ellie walks a few steps through the meadow below the farmhouse, bends to pick one flower and
@@ -151,13 +148,12 @@ stories:
   tags:
   - biscuit
   - ellie
-  - farmhouse
+  - porch
   subject_ids:
   - 16
   - 15
-  - 18
-  action: '@ellie stands before @farmhouse, smiling with surprise; @biscuit bounds toward her through
-    the grass, ears flying, tail wagging.'
+  action: '@ellie stands before @porch, smiling with surprise; @biscuit bounds toward her through the
+    grass, ears flying, tail wagging.'
   caption: Then the grass rustled, and a little golden puppy came bounding out, straight toward her.
   duration_s: 4.042
   authored_duration_s: 4.0
@@ -182,8 +178,8 @@ stories:
 
     Animate the supplied illustration of this scene:
 
-    Ellie stands before the farmhouse, smiling with surprise; Biscuit bounds toward her through the grass,
-    ears flying, tail wagging.
+    Ellie stands before Farmhouse Porch, smiling with surprise; Biscuit bounds toward her through the
+    grass, ears flying, tail wagging.
 
 
     Motion: the grass rustles and parts, then Biscuit bounds out of it straight toward Ellie — three or
@@ -213,13 +209,12 @@ stories:
   - biscuit
   - dad
   - ellie
-  - farmhouse
+  - porch
   subject_ids:
   - 16
   - 17
   - 15
-  - 18
-  action: '@ellie plays with @biscuit in front of @farmhouse; @dad stands in the open doorway behind them,
+  action: '@ellie plays with @biscuit in front of @porch; @dad stands in the open doorway behind them,
     surprised and pleased, one hand on the door frame.'
   caption: '"I wondered when you two would find each other," Dad said from the porch.'
   duration_s: 5.042
@@ -245,8 +240,8 @@ stories:
 
     Animate the supplied illustration of this scene:
 
-    Ellie plays with Biscuit in front of the farmhouse; Dad stands in the open doorway behind them, surprised
-    and pleased, one hand on the door frame.
+    Ellie plays with Biscuit in front of Farmhouse Porch; Dad stands in the open doorway behind them,
+    surprised and pleased, one hand on the door frame.
 
 
     Motion: the sage-green door swings open and Dad steps into the frame, one hand on the door frame,
@@ -274,14 +269,13 @@ stories:
   title: ''
   tags:
   - biscuit
+  - chalk_path
   - ellie
-  - farmhouse
   subject_ids:
   - 16
   - 15
-  - 18
   action: '@ellie runs along the chalk path toward the cottage, looking back over her shoulder, laughing;
-    @biscuit races after her, low to the ground; @farmhouse ahead with its leaning gate open. Rich gouache
+    @biscuit races after her, low to the ground; @chalk_path ahead with its leaning gate open. Rich gouache
     with a full tonal range: deep warm darks in the shadows, clean bright highlights, saturated earthy
     colour, no haze, no washed-out grey wash, sharp painted edges.'
   caption: The puppy followed her all the way home, his little paws drumming on the chalk path.
@@ -309,7 +303,7 @@ stories:
     Animate the supplied illustration of this scene:
 
     Ellie runs along the chalk path toward the cottage, looking back over her shoulder, laughing; Biscuit
-    races after her, low to the ground; the farmhouse ahead with its leaning gate open. Rich gouache with
+    races after her, low to the ground; Chalk Path ahead with its leaning gate open. Rich gouache with
     a full tonal range: deep warm darks in the shadows, clean bright highlights, saturated earthy colour,
     no haze, no washed-out grey wash, sharp painted edges.
 
@@ -340,15 +334,16 @@ stories:
   tags:
   - biscuit
   - dad
+  - doorstep
   - ellie
   subject_ids:
   - 16
   - 17
   - 15
-  action: '@dad kneels on the doorstep with the basket of wildflowers beside him, examining @biscuit''s
-    muddy paws; @biscuit sits very still and very small; @ellie crouches close, hopeful. Rich gouache
-    with a full tonal range: deep warm darks in the shadows, clean bright highlights, saturated earthy
-    colour, no haze, no washed-out grey wash, sharp painted edges.'
+  action: '@dad kneels on the worn stones of @doorstep with the basket of wildflowers beside him, examining
+    @biscuit''s muddy paws; @biscuit sits very still and very small; @ellie crouches close, hopeful. Rich
+    gouache with a full tonal range: deep warm darks in the shadows, clean bright highlights, saturated
+    earthy colour, no haze, no washed-out grey wash, sharp painted edges.'
   caption: Dad set down the basket and looked at the muddy little stranger. "He'll need a name," he said.
   duration_s: 5.042
   authored_duration_s: 5.0
@@ -373,10 +368,10 @@ stories:
 
     Animate the supplied illustration of this scene:
 
-    Dad kneels on the doorstep with the basket of wildflowers beside him, examining Biscuit''s muddy paws;
-    Biscuit sits very still and very small; Ellie crouches close, hopeful. Rich gouache with a full tonal
-    range: deep warm darks in the shadows, clean bright highlights, saturated earthy colour, no haze,
-    no washed-out grey wash, sharp painted edges.
+    Dad kneels on the worn stones of Farmhouse Doorstep with the basket of wildflowers beside him, examining
+    Biscuit''s muddy paws; Biscuit sits very still and very small; Ellie crouches close, hopeful. Rich
+    gouache with a full tonal range: deep warm darks in the shadows, clean bright highlights, saturated
+    earthy colour, no haze, no washed-out grey wash, sharp painted edges.
 
 
     Motion: Dad kneels and lifts one of Biscuit''s paws, turning it to look; Biscuit sits very still and
@@ -406,14 +401,16 @@ stories:
   - biscuit
   - dad
   - ellie
+  - kitchen_sink
   subject_ids:
   - 16
   - 17
   - 15
-  action: '@ellie washes @biscuit in the deep stone sink, sleeves rolled up, suds on her nose; @biscuit,
-    half-soaked and scandalised, mid-shake; water flying, @dad''s hands holding a towel at the edge of
-    frame. Rich gouache with a full tonal range: deep warm darks in the shadows, clean bright highlights,
-    saturated earthy colour, no haze, no washed-out grey wash, sharp painted edges.'
+  action: '@ellie washes @biscuit in the deep stone sink of @kitchen_sink, sleeves rolled up, suds on
+    her nose; @biscuit, half-soaked and scandalised, mid-shake; water flying, @dad''s hands holding a
+    towel at the edge of frame. Rich gouache with a full tonal range: deep warm darks in the shadows,
+    clean bright highlights, saturated earthy colour, no haze, no washed-out grey wash, sharp painted
+    edges.'
   caption: The bath was warm and the puppy was not brave. Suds went everywhere, and Ellie laughed until
     her sides ached.
   duration_s: 5.042
@@ -439,10 +436,10 @@ stories:
 
     Animate the supplied illustration of this scene:
 
-    Ellie washes Biscuit in the deep stone sink, sleeves rolled up, suds on her nose; Biscuit, half-soaked
-    and scandalised, mid-shake; water flying, Dad''s hands holding a towel at the edge of frame. Rich
-    gouache with a full tonal range: deep warm darks in the shadows, clean bright highlights, saturated
-    earthy colour, no haze, no washed-out grey wash, sharp painted edges.
+    Ellie washes Biscuit in the deep stone sink of Farmhouse Scullery, sleeves rolled up, suds on her
+    nose; Biscuit, half-soaked and scandalised, mid-shake; water flying, Dad''s hands holding a towel
+    at the edge of frame. Rich gouache with a full tonal range: deep warm darks in the shadows, clean
+    bright highlights, saturated earthy colour, no haze, no washed-out grey wash, sharp painted edges.
 
 
     Motion: Biscuit, half-soaked and scandalised, shakes hard once; a sheet of suds and water flies across
@@ -472,14 +469,15 @@ stories:
   - biscuit
   - dad
   - ellie
+  - kitchen_table
   subject_ids:
   - 16
   - 17
   - 15
-  action: '@dad and @ellie sit at the kitchen table with bread and honey, the stove glowing; @biscuit,
-    clean and fluffy, asleep under the table on a folded blanket. Rich gouache with a full tonal range:
-    deep warm darks in the shadows, clean bright highlights, saturated earthy colour, no haze, no washed-out
-    grey wash, sharp painted edges.'
+  action: '@dad and @ellie sit at the table in @kitchen_table with bread and honey, the stove glowing;
+    @biscuit, clean and fluffy, asleep under the table on a folded blanket. Rich gouache with a full tonal
+    range: deep warm darks in the shadows, clean bright highlights, saturated earthy colour, no haze,
+    no washed-out grey wash, sharp painted edges.'
   caption: That night there was bread and honey, and a warm place under the table for a very tired puppy.
   duration_s: 5.042
   authored_duration_s: 6.0
@@ -504,10 +502,10 @@ stories:
 
     Animate the supplied illustration of this scene:
 
-    Dad and Ellie sit at the kitchen table with bread and honey, the stove glowing; Biscuit, clean and
-    fluffy, asleep under the table on a folded blanket. Rich gouache with a full tonal range: deep warm
-    darks in the shadows, clean bright highlights, saturated earthy colour, no haze, no washed-out grey
-    wash, sharp painted edges.
+    Dad and Ellie sit at the table in Farmhouse Kitchen with bread and honey, the stove glowing; Biscuit,
+    clean and fluffy, asleep under the table on a folded blanket. Rich gouache with a full tonal range:
+    deep warm darks in the shadows, clean bright highlights, saturated earthy colour, no haze, no washed-out
+    grey wash, sharp painted edges.
 
 
     Motion: steam curls off the bread; the stove glow breathes gently; Dad lifts his cup and Ellie reaches
@@ -534,15 +532,16 @@ stories:
   spread: '8'
   title: ''
   tags:
+  - bedroom_night
   - biscuit
   - ellie
   subject_ids:
   - 16
   - 15
   action: '@biscuit, one small scruffy terracotta puppy, lies curled asleep on the pillow at the head
-    of the bed; the quilt covers the rest of the mattress and the floor in front of the bed is bare wood;
-    @ellie asleep standing at the bedside; a jam jar of wildflowers on the windowsill, moonlight, the
-    window ajar.'
+    of the bed in @bedroom_night; the quilt covers the rest of the mattress and the floor in front of
+    the bed is bare wood; @ellie asleep standing at the bedside; a jam jar of wildflowers on the windowsill,
+    moonlight, the window ajar.'
   caption: Biscuit fell asleep at the end of Ellie's bed, one ear twitching, while the wildflowers nodded
     on the windowsill.
   duration_s: 5.042
@@ -568,9 +567,10 @@ stories:
 
     Animate the supplied illustration of this scene:
 
-    Biscuit, one small scruffy terracotta puppy, lies curled asleep on the pillow at the head of the bed;
-    the quilt covers the rest of the mattress and the floor in front of the bed is bare wood; Ellie asleep
-    standing at the bedside; a jam jar of wildflowers on the windowsill, moonlight, the window ajar.
+    Biscuit, one small scruffy terracotta puppy, lies curled asleep on the pillow at the head of the bed
+    in Farmhouse Bedroom at Night; the quilt covers the rest of the mattress and the floor in front of
+    the bed is bare wood; Ellie asleep standing at the bedside; a jam jar of wildflowers on the windowsill,
+    moonlight, the window ajar.
 
 
     Motion: moonlight through the ajar window moves the curtain a little; the wildflowers on the windowsill
@@ -597,10 +597,9 @@ stories:
   spread: back
   title: ''
   tags:
-  - farmhouse
-  subject_ids:
-  - 18
-  action: The empty chalk path leading to @farmhouse at dusk, gate half open, a trail of small paw prints
+  - dusk_path
+  subject_ids: []
+  action: The empty chalk path leading to @dusk_path at dusk, gate half open, a trail of small paw prints
     curving away into the meadow. No characters. Space at the bottom for a short blurb.
   caption: ''
   duration_s: 4.042
@@ -626,7 +625,7 @@ stories:
 
     Animate the supplied illustration of this scene:
 
-    The empty chalk path leading to the farmhouse at dusk, gate half open, a trail of small paw prints
+    The empty chalk path leading to Chalk Path at Dusk at dusk, gate half open, a trail of small paw prints
     curving away into the meadow. No characters. Space at the bottom for a short blurb.
 
 

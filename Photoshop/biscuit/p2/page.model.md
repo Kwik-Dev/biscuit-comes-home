@@ -19,21 +19,21 @@
 - Cast: 16 · Trigger: biscuit_v1 · Mode: layered
 - Description: a small scruffy terracotta-coloured puppy with one white ear, a knotted teal bandana, short legs and a feathery tail
 - State: as briefed in the action line
-- Sprite: `Photoshop/biscuit/_sprites/biscuit.png` · Placement: centre (1250, 930), 430x430 PSD px · chroma-key auto
+- Sprite: `Photoshop/biscuit/_sprites/biscuit.png` · Placement: centre (1237, 860), 316x420 PSD px · chroma-key auto
 
 ### ellie
 - Cast: 15 · Trigger: ellie_v1 · Mode: layered
 - Description: a seven-year-old girl with warm brown skin and short springy dark curls held back by a mustard-yellow ribbon, round gold-rimmed glasses, a sage-green pinafore dress with a patch pocket over a cream long-sleeve shirt, cream tights and little red leather boots
 - State: as briefed in the action line
-- Sprite: `Photoshop/biscuit/_sprites/ellie.png` · Placement: centre (620, 660), 470x880 PSD px · chroma-key auto
+- Sprite: `Photoshop/biscuit/_sprites/ellie.png` · Placement: centre (975, 708), 540x720 PSD px · chroma-key auto
 
 ## Assets
 - Photoshop/biscuit/p2/art/bg.png (rendered source: background plate, characters removed)
 - bg provenance (one larger source, two concentric crops):
-  - `Photoshop/biscuit/p2/art/bg.png` — 1920x1280, 3836288 bytes, md5 00fcf2a82e75c520f0ade5b97e196f21
-  - `Photoshop/biscuit/p2/art/bg-large.png` — 2776x1852, 5867805 bytes, md5 5e79509f41d4204b6da1b89dfe2cd72d
+  - `Photoshop/biscuit/p2/art/bg.png` — 1920x1280, 3748705 bytes, md5 c641035fe5fee208e3d0789224a0e391
+  - `Photoshop/biscuit/p2/art/bg-large.png` — 2776x1852, 6360621 bytes, md5 b98dbf85b834f92428e76c19c8f75476
     — the approved 1920x1280 plate enlarged once (near-lossless, `Scripts/upscale_plates.py`); every pixel of the plate below is a real pixel of the approved art, nothing is repeated or reflected;
-  - `Photoshop/biscuit/p2/png/bg.png` — 2776x1440, 5676835 bytes, md5 47a0caae4fd576eaa25c4fc47112b9b5
+  - `Photoshop/biscuit/p2/png/bg.png` — 2776x1440, 5922149 bytes, md5 6896e86812907d5fbec57e90b9368396
     — the centre 2776x1440 crop of bg-large.png (crop: {'top': 206, 'bottom': 206}); its own centre 1920x1280 is the page plate, pixel-for-pixel concentric;
     overscan: crop-from-larger-source (source 2776x1852, page 1920x1280 centre, bleed 2776x1440 centre, no reflection);
     this is the plate both the PSD `bg` layer and `bg.lua` carry (the `Solar2D/App/biscuit/assets/images/p2/bg.png` the Simulator loads).
@@ -88,7 +88,7 @@ Full-bleed landscape: the scene runs to every edge of the frame — no border, n
 
 Colour: rich, well-saturated gouache pigment — deep meadow greens, warm terracotta stone, clear blue sky. Not washed out, not pastel, not faded.
 
-View: the porch seen from the garden, rough grass and gravel in the near foreground
+View: the porch seen from across the garden and low down: tall seed-heavy grasses, ox-eye daisies and foxgloves crowd the bottom third of the frame, a leaning fence runs away to the right, and the cottage with its porch is small in the middle distance
 ```
 
 ## Generation

@@ -15,10 +15,10 @@ layers:
     bottom: 206
 - name: ellie
   image: Photoshop/biscuit/_sprites/ellie.png
-  x: 1250
-  y: 640
-  width: 480
-  height: 900
+  x: 1173
+  y: 699
+  width: 506
+  height: 674
   fit: contain
   transparent_color: auto
   transparent_tolerance: 40

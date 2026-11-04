@@ -126,21 +126,21 @@ CAST: dict[str, dict[str, Any]] = {
         "name": "Farmhouse Scullery",
         "kind": "environment",
         "description": (
-            "an interior farmhouse scullery: a deep stone sink beneath a small square window, a white jug and a soap dish on the sill, a blackened kettle and hanging mugs, a scrubbed wooden counter, whitewashed stone walls, cool afternoon light falling from the window"
+            "an interior farmhouse scullery seen from the doorway: a deep stone sink beneath a small square window set high in the wall, a white jug and a soap dish on the sill, a blackened kettle and hanging mugs, a scrubbed wooden counter, whitewashed stone walls, a low beamed ceiling closing the top of the frame, cool afternoon light falling from the window — the room is enclosed on every side, no sky"
         ),
     },
     "kitchen_table": {
         "name": "Farmhouse Kitchen",
         "kind": "environment",
         "description": (
-            "an interior farmhouse kitchen in the evening: a scrubbed wooden table at the centre, a cast-iron stove glowing, copper pans on hooks, shelves of cream crockery, the window dark outside, warm lamplight pooling across the table and the flagstone floor"
+            "an interior farmhouse kitchen in the evening: a scrubbed wooden table at the centre, a cast-iron stove glowing at the right, copper pans on hooks, shelves of cream crockery, the window dark outside, low dark ceiling beams closing the top of the frame, warm lamplight pooling across the table and the flagstone floor — the room is enclosed on every side, no sky, no daylight"
         ),
     },
     "bedroom_night": {
-        "name": "Ellie's Bedroom",
+        "name": "Farmhouse Bedroom at Night",
         "kind": "environment",
         "description": (
-            "a small bedroom at night: a patchwork quilt over a wooden bed, a low windowsill holding a jam jar of wildflowers, thin curtains half drawn, moonlight lying in a pale band across bare floorboards, deep blue shadows in the corners"
+            "a small empty bedroom at night: a patchwork quilt over a wooden bed, a low windowsill holding a jam jar of wildflowers, thin curtains half drawn, moonlight lying in a pale band across bare floorboards, deep blue shadows in the corners — nobody in the room, no figure on the bed or on the floor"
         ),
     },
     "dusk_path": {

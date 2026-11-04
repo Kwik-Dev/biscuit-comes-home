@@ -5,6 +5,9 @@ local model = {
   components = {
     layers = {
       { bg = { } },
+      { dad = { } },
+      { ellie = { } },
+      { biscuit = { } },
       { caption_scrim = { } },
       { caption = { } },
     },

@@ -19,15 +19,15 @@
 - Cast: 15 · Trigger: ellie_v1 · Mode: layered
 - Description: a seven-year-old girl with warm brown skin and short springy dark curls held back by a mustard-yellow ribbon, round gold-rimmed glasses, a sage-green pinafore dress with a patch pocket over a cream long-sleeve shirt, cream tights and little red leather boots
 - State: as briefed in the action line
-- Sprite: `Photoshop/biscuit/_sprites/ellie.png` · Placement: centre (1250, 640), 480x900 PSD px · chroma-key auto
+- Sprite: `Photoshop/biscuit/_sprites/ellie.png` · Placement: centre (1173, 699), 506x674 PSD px · chroma-key auto
 
 ## Assets
 - Photoshop/biscuit/p1/art/bg.png (rendered source: background plate, characters removed)
 - bg provenance (one larger source, two concentric crops):
   - `Photoshop/biscuit/p1/art/bg.png` — 1920x1280, 3397566 bytes, md5 a83ed98b5f8fbba34334f7f32ebc9ad8
-  - `Photoshop/biscuit/p1/art/bg-large.png` — 2776x1852, 5466075 bytes, md5 f56eebbc7103316eb171d5f95d8f68ef
+  - `Photoshop/biscuit/p1/art/bg-large.png` — 2776x1852, 5782870 bytes, md5 20ce36a883ba1c3cddf7af76c22b0732
     — the approved 1920x1280 plate enlarged once (near-lossless, `Scripts/upscale_plates.py`); every pixel of the plate below is a real pixel of the approved art, nothing is repeated or reflected;
-  - `Photoshop/biscuit/p1/png/bg.png` — 2776x1440, 5244359 bytes, md5 ba1b76239b484c8d54e2e718b91d5aee
+  - `Photoshop/biscuit/p1/png/bg.png` — 2776x1440, 5471080 bytes, md5 79877847cf83f27df4ff63a385ef510f
     — the centre 2776x1440 crop of bg-large.png (crop: {'top': 206, 'bottom': 206}); its own centre 1920x1280 is the page plate, pixel-for-pixel concentric;
     overscan: crop-from-larger-source (source 2776x1852, page 1920x1280 centre, bleed 2776x1440 centre, no reflection);
     this is the plate both the PSD `bg` layer and `bg.lua` carry (the `Solar2D/App/biscuit/assets/images/p1/bg.png` the Simulator loads).

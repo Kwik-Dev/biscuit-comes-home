@@ -19,21 +19,21 @@
 - Cast: 16 · Trigger: biscuit_v1 · Mode: layered
 - Description: a small scruffy terracotta-coloured puppy with one white ear, a knotted teal bandana, short legs and a feathery tail
 - State: as briefed in the action line
-- Sprite: `Photoshop/biscuit/_sprites/biscuit.png` · Placement: centre (640, 960), 420x420 PSD px · chroma-key auto
+- Sprite: `Photoshop/biscuit/_sprites/biscuit.png` · Placement: centre (867, 880), 316x420 PSD px · chroma-key auto
 
 ### ellie
 - Cast: 15 · Trigger: ellie_v1 · Mode: layered
 - Description: a seven-year-old girl with warm brown skin and short springy dark curls held back by a mustard-yellow ribbon, round gold-rimmed glasses, a sage-green pinafore dress with a patch pocket over a cream long-sleeve shirt, cream tights and little red leather boots
 - State: as briefed in the action line
-- Sprite: `Photoshop/biscuit/_sprites/ellie.png` · Placement: centre (1300, 700), 480x900 PSD px · chroma-key auto
+- Sprite: `Photoshop/biscuit/_sprites/ellie.png` · Placement: centre (1274, 689), 522x696 PSD px · chroma-key auto
 
 ## Assets
 - Photoshop/biscuit/p4/art/bg.png (rendered source: background plate, characters removed)
 - bg provenance (one larger source, two concentric crops):
   - `Photoshop/biscuit/p4/art/bg.png` — 1920x1280, 3463572 bytes, md5 a8f78fc0caaffa56e05ed416da0f0636
-  - `Photoshop/biscuit/p4/art/bg-large.png` — 2776x1852, 5598710 bytes, md5 e97b07013f35efc2e7ec71a2e6133ce6
+  - `Photoshop/biscuit/p4/art/bg-large.png` — 2776x1852, 5887189 bytes, md5 6b3440184ba800efda6746d832ff5c3c
     — the approved 1920x1280 plate enlarged once (near-lossless, `Scripts/upscale_plates.py`); every pixel of the plate below is a real pixel of the approved art, nothing is repeated or reflected;
-  - `Photoshop/biscuit/p4/png/bg.png` — 2776x1440, 5315312 bytes, md5 0e372db8f9440881d70b3e1d0faccdd0
+  - `Photoshop/biscuit/p4/png/bg.png` — 2776x1440, 5597203 bytes, md5 0745342f4bf05e5a433313177a696868
     — the centre 2776x1440 crop of bg-large.png (crop: {'top': 206, 'bottom': 206}); its own centre 1920x1280 is the page plate, pixel-for-pixel concentric;
     overscan: crop-from-larger-source (source 2776x1852, page 1920x1280 centre, bleed 2776x1440 centre, no reflection);
     this is the plate both the PSD `bg` layer and `bg.lua` carry (the `Solar2D/App/biscuit/assets/images/p4/bg.png` the Simulator loads).

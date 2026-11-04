@@ -4,40 +4,42 @@
 
 ## Scene Information
 - Page: p8 · Spread: 8 · Source: book.fountain "INT. ELLIE'S BEDROOM - NIGHT"
-- Action: Setting: @bedroom_night. @biscuit, one small scruffy terracotta puppy, lies curled asleep on the pillow at the head of the bed; the quilt covers the rest of the mattress and the floor in front of the bed is bare wood; @ellie asleep standing at the bedside; a jam jar of wildflowers on the windowsill, moonlight, the window ajar.
+- Action: @biscuit, one small scruffy terracotta puppy, lies curled asleep on the pillow at the head of the bed in @bedroom_night; the quilt covers the rest of the mattress and the floor in front of the bed is bare wood; @ellie asleep standing at the bedside; a jam jar of wildflowers on the windowsill, moonlight, the window ajar.
 - Tags: @bedroom_night @biscuit @ellie
 
 ## Backgrounds
 ### bg
-- Subject: @bedroom_night — a small bedroom at night: a patchwork quilt over a wooden bed, a low windowsill holding a jam jar of wildflowers, thin curtains half drawn, moonlight lying in a pale band across bare floorboards, deep blue shadows in the corners
+- Subject: @bedroom_night — a small empty bedroom at night: a patchwork quilt over a wooden bed, a low windowsill holding a jam jar of wildflowers, thin curtains half drawn, moonlight lying in a pale band across bare floorboards, deep blue shadows in the corners — nobody in the room, no figure on the bed or on the floor
 - Source: `Photoshop/biscuit/p8/art/bg.png` (rendered art zimage-turbo -> 1536x1024 -> upscale 1920x1280)
 - Size: 2776x1440 (overscan) · Safe composition: 1920x1280 · Aspect: 1.928 / 1.5
 - Plate: both sizes are centre crops of `art/bg-large.png` — the page at 1920x1280, the bleed at 2776x1440 — so the outer 428 px / 80 px are real pixels of the approved art, not a reflection. Nothing essential lives there.
 
 ## Characters
 ### biscuit
-- Cast: 16 · Trigger: biscuit_v1 · Mode: baked
+- Cast: 16 · Trigger: biscuit_v1 · Mode: layered
 - Description: a small scruffy terracotta-coloured puppy with one white ear, a knotted teal bandana, short legs and a feathery tail
 - State: as briefed in the action line
-- Placement: baked into the bg plate
+- Sprite: `Photoshop/biscuit/_sprites/biscuit.png` · Placement: centre (1138, 786), 286x382 PSD px · chroma-key auto
 
 ### ellie
-- Cast: 15 · Trigger: ellie_v1 · Mode: baked
+- Cast: 15 · Trigger: ellie_v1 · Mode: layered
 - Description: a seven-year-old girl with warm brown skin and short springy dark curls held back by a mustard-yellow ribbon, round gold-rimmed glasses, a sage-green pinafore dress with a patch pocket over a cream long-sleeve shirt, cream tights and little red leather boots
 - State: as briefed in the action line
-- Placement: baked into the bg plate
+- Sprite: `Photoshop/biscuit/_sprites/ellie.png` · Placement: centre (625, 708), 540x720 PSD px · chroma-key auto
 
 ## Assets
-- Photoshop/biscuit/p8/art/bg.png (rendered source: background plate)
+- Photoshop/biscuit/p8/art/bg.png (rendered source: background plate, characters removed)
 - bg provenance (one larger source, two concentric crops):
-  - `Photoshop/biscuit/p8/art/bg.png` — 1920x1280, 3958092 bytes, md5 7180fcb14167918637dd5a86e573d547
-  - `Photoshop/biscuit/p8/art/bg-large.png` — 2776x1852, 6830957 bytes, md5 162035fb5f0e2fdd2c466549bb37fd5b
+  - `Photoshop/biscuit/p8/art/bg.png` — 1920x1280, 3113034 bytes, md5 e04268f00a3cffa4546905e223e00fb6
+  - `Photoshop/biscuit/p8/art/bg-large.png` — 2776x1852, 5217784 bytes, md5 a2d9d58657914cd87a45196b45667862
     — the approved 1920x1280 plate enlarged once (near-lossless, `Scripts/upscale_plates.py`); every pixel of the plate below is a real pixel of the approved art, nothing is repeated or reflected;
-  - `Photoshop/biscuit/p8/png/bg.png` — 2776x1440, 6180544 bytes, md5 2004277ba9b9d9f0fd26755716bf0802
+  - `Photoshop/biscuit/p8/png/bg.png` — 2776x1440, 4903159 bytes, md5 b299b2818fe8d96dd9b154395fc7f5d7
     — the centre 2776x1440 crop of bg-large.png (crop: {'top': 206, 'bottom': 206}); its own centre 1920x1280 is the page plate, pixel-for-pixel concentric;
     overscan: crop-from-larger-source (source 2776x1852, page 1920x1280 centre, bleed 2776x1440 centre, no reflection);
     this is the plate both the PSD `bg` layer and `bg.lua` carry (the `Solar2D/App/biscuit/assets/images/p8/bg.png` the Simulator loads).
   - `Scripts/asset_gate.py` proves the chain: the PSD bg layer and the installed PNG must both hash to png/bg.png.
+- Photoshop/biscuit/_sprites/ellie.png (character sprite, flat backdrop keyed out)
+- Photoshop/biscuit/_sprites/biscuit.png (character sprite, flat backdrop keyed out)
 - Photoshop/biscuit/p8/png/*.png (per-layer, from page.layers.yaml)
 - Photoshop/biscuit/p8/page.psd
 - Solar2D/App/biscuit/components/p8/layers/*.lua (emitted)
@@ -60,15 +62,33 @@ Characters (keep every detail identical):
 - Ellie: a seven-year-old girl with warm brown skin and short springy dark curls held back by a mustard-yellow ribbon, round gold-rimmed glasses, a sage-green pinafore dress with a patch pocket over a cream long-sleeve shirt, cream tights and little red leather boots
 
 Setting:
-- Ellie's Bedroom: a small bedroom at night: a patchwork quilt over a wooden bed, a low windowsill holding a jam jar of wildflowers, thin curtains half drawn, moonlight lying in a pale band across bare floorboards, deep blue shadows in the corners
+- Farmhouse Bedroom at Night: a small empty bedroom at night: a patchwork quilt over a wooden bed, a low windowsill holding a jam jar of wildflowers, thin curtains half drawn, moonlight lying in a pale band across bare floorboards, deep blue shadows in the corners — nobody in the room, no figure on the bed or on the floor
 
-Scene: Setting: Ellie's Bedroom. Biscuit, one small scruffy terracotta puppy, lies curled asleep on the pillow at the head of the bed; the quilt covers the rest of the mattress and the floor in front of the bed is bare wood; Ellie asleep standing at the bedside; a jam jar of wildflowers on the windowsill, moonlight, the window ajar.
+Scene: Biscuit, one small scruffy terracotta puppy, lies curled asleep on the pillow at the head of the bed in Farmhouse Bedroom at Night; the quilt covers the rest of the mattress and the floor in front of the bed is bare wood; Ellie asleep standing at the bedside; a jam jar of wildflowers on the windowsill, moonlight, the window ajar.
 
 Full-bleed landscape: the scene runs to every edge of the frame — no border, no margin, no frame, no vignette, no white surround.
 
 Colour: rich, well-saturated gouache pigment — deep meadow greens, warm terracotta stone, clear blue sky. Not washed out, not pastel, not faded.
 
 Composition: the whole scene inside a 3:2 landscape frame, figures centred, nothing essential near the edges.
+```
+
+## Plate Prompt
+
+<!-- the bg plate render for this layered page: setting only, no cast, and no character LoRA ids are sent with it -->
+```text
+Hand-painted children's picture-book illustration in gouache and coloured pencil on textured paper: muted earthy palette of mustard, terracotta, sage and cream, simple flat shapes with visible brush edges, gentle paper grain, warm afternoon light. No 3D render, no photorealism, no glossy mascot look, no text, no lettering, no watermarks.
+
+Setting:
+- Farmhouse Bedroom at Night: a small empty bedroom at night: a patchwork quilt over a wooden bed, a low windowsill holding a jam jar of wildflowers, thin curtains half drawn, moonlight lying in a pale band across bare floorboards, deep blue shadows in the corners — nobody in the room, no figure on the bed or on the floor
+
+Empty setting: no characters, no people, no animals, no figures anywhere in the frame — the scene is staged with nothing in it.
+
+Full-bleed landscape: the scene runs to every edge of the frame — no border, no margin, no frame, no vignette, no white surround.
+
+Colour: rich, well-saturated gouache pigment — deep meadow greens, warm terracotta stone, clear blue sky. Not washed out, not pastel, not faded.
+
+View: the bed seen from its foot, the moonlit window at the left
 ```
 
 ## Generation

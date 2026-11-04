@@ -19,27 +19,27 @@
 - Cast: 16 · Trigger: biscuit_v1 · Mode: layered
 - Description: a small scruffy terracotta-coloured puppy with one white ear, a knotted teal bandana, short legs and a feathery tail
 - State: as briefed in the action line
-- Sprite: `Photoshop/biscuit/_sprites/biscuit.png` · Placement: centre (1440, 1000), 360x360 PSD px · chroma-key auto
+- Sprite: `Photoshop/biscuit/_sprites/biscuit.png` · Placement: centre (1036, 875), 324x432 PSD px · chroma-key auto
 
 ### dad
 - Cast: 17 · Trigger: dadfarm_v1 · Mode: layered
 - Description: a tall lean farmer with a short grey beard, a soft green flat cap, a rust-coloured wool jumper with patched elbows, dark brown corduroy trousers and muddy boots
 - State: as briefed in the action line
-- Sprite: `Photoshop/biscuit/_sprites/dad.png` · Placement: centre (700, 700), 520x940 PSD px · chroma-key auto
+- Sprite: `Photoshop/biscuit/_sprites/dad.png` · Placement: centre (894, 634), 620x826 PSD px · chroma-key auto
 
 ### ellie
 - Cast: 15 · Trigger: ellie_v1 · Mode: layered
 - Description: a seven-year-old girl with warm brown skin and short springy dark curls held back by a mustard-yellow ribbon, round gold-rimmed glasses, a sage-green pinafore dress with a patch pocket over a cream long-sleeve shirt, cream tights and little red leather boots
 - State: as briefed in the action line
-- Sprite: `Photoshop/biscuit/_sprites/ellie.png` · Placement: centre (1120, 800), 420x860 PSD px · chroma-key auto
+- Sprite: `Photoshop/biscuit/_sprites/ellie.png` · Placement: centre (1275, 713), 540x720 PSD px · chroma-key auto
 
 ## Assets
 - Photoshop/biscuit/p3/art/bg.png (rendered source: background plate, characters removed)
 - bg provenance (one larger source, two concentric crops):
-  - `Photoshop/biscuit/p3/art/bg.png` — 1920x1280, 3850708 bytes, md5 f8e1463a87979748fb6c0f2612f8a930
-  - `Photoshop/biscuit/p3/art/bg-large.png` — 2776x1852, 5658632 bytes, md5 4d313d41edf4c4678338fec43e80c296
+  - `Photoshop/biscuit/p3/art/bg.png` — 1920x1280, 3763253 bytes, md5 5f9958bcf68df86d0953ae394ac1b6b8
+  - `Photoshop/biscuit/p3/art/bg-large.png` — 2776x1852, 6433554 bytes, md5 622e87f4afaecfab25cc204924798a7b
     — the approved 1920x1280 plate enlarged once (near-lossless, `Scripts/upscale_plates.py`); every pixel of the plate below is a real pixel of the approved art, nothing is repeated or reflected;
-  - `Photoshop/biscuit/p3/png/bg.png` — 2776x1440, 5472975 bytes, md5 0b157be6aaf0783a598963d6638f7108
+  - `Photoshop/biscuit/p3/png/bg.png` — 2776x1440, 6025174 bytes, md5 4599a6552c806eab063360d7f107d7c5
     — the centre 2776x1440 crop of bg-large.png (crop: {'top': 206, 'bottom': 206}); its own centre 1920x1280 is the page plate, pixel-for-pixel concentric;
     overscan: crop-from-larger-source (source 2776x1852, page 1920x1280 centre, bleed 2776x1440 centre, no reflection);
     this is the plate both the PSD `bg` layer and `bg.lua` carry (the `Solar2D/App/biscuit/assets/images/p3/bg.png` the Simulator loads).
@@ -96,7 +96,7 @@ Full-bleed landscape: the scene runs to every edge of the frame — no border, n
 
 Colour: rich, well-saturated gouache pigment — deep meadow greens, warm terracotta stone, clear blue sky. Not washed out, not pastel, not faded.
 
-View: the porch head-on, the open door centred, the stone step across the bottom of frame
+View: the porch straight on and close, the sage-green door swung wide open and filling the centre of the frame, a dark interior hallway visible through the doorway, the stone step across the bottom of frame
 ```
 
 ## Generation
