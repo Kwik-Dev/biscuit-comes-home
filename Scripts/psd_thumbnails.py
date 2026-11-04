@@ -17,11 +17,16 @@ note) and would put every sprite in a white box. Building from the layer PNGs al
 means the PSD never has to be parsed at all, so this is cheap enough to run on
 every build.
 
+``--check`` writes nothing: it encodes each preview in memory and compares it with
+what is on disk, so a preview left behind by a later art fix fails the gate
+instead of being silently repaired by it.
+
 Usage
 -----
     Scripts/psd_thumbnails.py            # every page that has page.layers.yaml
     Scripts/psd_thumbnails.py p1 p3      # just these
     Scripts/psd_thumbnails.py --width 512
+    Scripts/psd_thumbnails.py --check    # verify, write nothing
 """
 
 from __future__ import annotations
@@ -88,17 +93,37 @@ def composite(page: str, spec: dict[str, Any]) -> Image.Image:
     return image
 
 
-def write_thumbnail(page: str, width: int, quality: int = JPEG_QUALITY) -> tuple[str, int]:
+def render_thumbnail(page: str, width: int) -> Image.Image:
     spec = load_page(page)
     image = composite(page, spec)
-
     scale = width / float(image.width)
     size = (width, max(1, round(image.height * scale)))
-    thumb = image.convert("RGB").resize(size, Image.LANCZOS)
+    return image.convert("RGB").resize(size, Image.LANCZOS)
+
+
+def write_thumbnail(page: str, width: int, quality: int = JPEG_QUALITY) -> tuple[str, int]:
+    out = os.path.join(PAGES_DIR, page, "thumbnail.jpg")
+    render_thumbnail(page, width).save(out, format="JPEG", quality=quality, optimize=True)
+    return out, os.path.getsize(out)
+
+
+def thumbnail_matches(page: str, width: int, quality: int = JPEG_QUALITY) -> str | None:
+    """None when the file on disk is what this script would write, else the reason.
+
+    Compared as bytes: the encoder is deterministic for one input, width and
+    quality, so a difference means the page's layers changed under the preview.
+    """
+    from io import BytesIO
 
     out = os.path.join(PAGES_DIR, page, "thumbnail.jpg")
-    thumb.save(out, format="JPEG", quality=quality, optimize=True)
-    return out, os.path.getsize(out)
+    if not os.path.exists(out):
+        return "missing"
+    buffer = BytesIO()
+    render_thumbnail(page, width).save(buffer, format="JPEG", quality=quality, optimize=True)
+    with open(out, "rb") as fh:
+        if fh.read() != buffer.getvalue():
+            return "differs from the page's layers"
+    return None
 
 
 def main(argv: list[str]) -> int:
@@ -106,6 +131,11 @@ def main(argv: list[str]) -> int:
     parser.add_argument("pages", nargs="*", help="page names (default: every page)")
     parser.add_argument("--width", type=int, default=DEFAULT_WIDTH, help="thumbnail width in pixels")
     parser.add_argument("--quality", type=int, default=JPEG_QUALITY, help="JPEG quality (1-100)")
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="verify the thumbnails instead of writing them; exit 1 on any stale or missing one",
+    )
     args = parser.parse_args(argv)
 
     if args.width < 64 or args.width > 2048:
@@ -121,11 +151,38 @@ def main(argv: list[str]) -> int:
         die(f"no pages under {PAGES_DIR}")
 
     total = 0
+    stale: list[str] = []
     for page in pages:
+        if args.check:
+            reason = thumbnail_matches(page, args.width, args.quality)
+            label = os.path.relpath(
+                os.path.join(PAGES_DIR, page, "thumbnail.jpg"), REPO_ROOT
+            )
+            if reason is None:
+                print(f"  {page}: {label} ok")
+            else:
+                print(f"  {page}: {label} STALE ({reason})")
+                stale.append(f"{label}: {reason}")
+            continue
         out, size = write_thumbnail(page, args.width, args.quality)
         total += size
         print(f"  {page}: {os.path.relpath(out, REPO_ROOT)} ({size / 1024:.1f} KB)")
 
+    if args.check:
+        if stale:
+            print(
+                f"thumbnail check FAILED — {len(stale)} stale or missing preview(s):",
+                file=sys.stderr,
+            )
+            for item in stale:
+                print(f"    {item}", file=sys.stderr)
+            print(
+                "  re-render them: .venv/bin/python Scripts/psd_thumbnails.py",
+                file=sys.stderr,
+            )
+            return 1
+        print(f"ok: {len(pages)} thumbnail(s) match their pages, {args.width}px wide")
+        return 0
     print(f"ok: {len(pages)} thumbnail(s), {total / 1024:.1f} KB total, {args.width}px wide")
     return 0
 

@@ -201,13 +201,19 @@ keeps ten rows to a few hundred KB of reads rather than 200 MB of PSD.
 ```bash
 Scripts/psd_thumbnails.py                  # every page
 Scripts/psd_thumbnails.py p1 p3 --width 512
+Scripts/psd_thumbnails.py --check          # verify, write nothing
 ```
 
 The composite is built layer by layer from `png/<layer>.png` with the same
 arithmetic as `frame_proof.py` (§ "Geometry contract"), not with
 `PSDImage.composite()` — see that file's note about psd-tools dropping per-layer
-alpha. Thumbnails are cosmetic, so `--check` skips them: a stale preview never
-fails a build.
+alpha.
+
+`--check` encodes each preview in memory and compares it byte for byte with the file
+on disk. Thumbnails used to be skipped in `--check` as "cosmetic"; they are gated now,
+because a stale preview is what a buyer sees while the page behind it has moved — p5
+shipped one. Both books run it: `build_book.sh` step 3c and `build_sprites_book.sh`
+step 3/5.
 
 ## Build
 

@@ -28,10 +28,10 @@ PAGES_DIR=Photoshop/biscuit_sprites
 
 run() { if [[ "$MODE" == "--check" ]]; then "$@" --check; else "$@"; fi; }
 
-echo "== 1/4 catalogue pages (stills -> page.layers.yaml)"
+echo "== 1/5 catalogue pages (stills -> page.layers.yaml)"
 run "$PY" Scripts/sprites_book.py
 
-echo "== 2/4 YAML -> PSD + per-layer PNG"
+echo "== 2/5 YAML -> PSD + per-layer PNG"
 for yaml in "$PAGES_DIR"/*/page.layers.yaml; do
   if [[ "$MODE" == "--check" ]]; then
     "$PY" Scripts/create_layered_psd.py "$yaml" --check >/dev/null
@@ -41,10 +41,17 @@ for yaml in "$PAGES_DIR"/*/page.layers.yaml; do
   echo "   $(dirname "$yaml")"
 done
 
-echo "== 3/4 YAML -> Kwik layer Lua + installed assets + index.lua"
+echo "== 3/5 panel thumbnails"
+if [[ "$MODE" == "--check" ]]; then
+  "$PY" Scripts/psd_thumbnails.py --check | tail -1
+else
+  "$PY" Scripts/psd_thumbnails.py | tail -1
+fi
+
+echo "== 4/5 YAML -> Kwik layer Lua + installed assets + index.lua"
 run "$PY" Scripts/layers2lua.py --all
 
-echo "== 4/4 asset gate (installed PNGs vs sources)"
+echo "== 5/5 asset gate (installed PNGs vs sources)"
 "$PY" Scripts/asset_gate.py --quiet
 
 if [[ "$MODE" == "--check" ]]; then

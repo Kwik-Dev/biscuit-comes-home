@@ -100,7 +100,8 @@ Full spec, constraints and failure modes: [`docs/VIDEO-PRODUCTION.md`](docs/VIDE
   §L is the final state, including the bleed defect and the known gaps.
 - [`docs/journey-rebuild.html`](docs/journey-rebuild.html) — what it took, hour by hour
   (Japanese: `journey-rebuild_jp.html`).
-- [`docs/journey-report.html`](docs/journey-report.html) — the preceding book build, for context.
+- [`docs/journey-report.pdf`](docs/journey-report.pdf) — the preceding book build, for context
+  (English PDF; Japanese HTML: `journey-report_jp.html`).
 - [`docs/VIDEO-HANDOFF.md`](docs/VIDEO-HANDOFF.md) — **current**: what is left to
   render for the video book, and every plugin/Simulator gotcha needed to do it.
 - `docs/evidence/verification.md` — the completion evidence.
