@@ -42,7 +42,7 @@ layers:
   y: 665
   width: 1800
   height: 930
-  color: '#14110D'
+  color: '#5C6652'
 - name: still_01
   image: Photoshop/biscuit/_sprites/dad.png
   x: 300

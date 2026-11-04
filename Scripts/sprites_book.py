@@ -9,7 +9,7 @@ with everything at thumbnail size.
 
 The page follows the reference sprite bench in the design book
 (`Solar2D/App/biscuit_design/components/sprite/`, docs/DESIGN-BOOK-PAGES.md §2.5):
-cream card, a dark stage panel that the keyed stills read against, a title and a
+cream card, a muted sage stage panel that the keyed stills read against, a title and a
 legend, then the sheet laid out as a grid. The difference is that the design book's
 bench shows *one* sheet cycling through a loader, while this book shows the same
 sheet with every frame labelled, which is what a catalogue needs.
@@ -46,7 +46,11 @@ FOOTER = {"x": 960, "y": 1200, "w": 1700, "h": 120, "fs": 18}
 
 INK = "#221B14"
 INK_MUTED = "#7A6A55"
-PANEL_COLOUR = "#14110D"
+# Muted sage, not near-black (#14110D read as a black slab against the cream
+# cards). Sage keeps the keyed stills and the sand labels readable while
+# staying inside the book's earth palette — same value as the design book's
+# thumbnail grid panel. Alpha 0 (no fill) drops the stills into the page.
+PANEL_COLOUR = "#5C6652"   # 0.36, 0.40, 0.32
 LABEL_COLOUR = "#D8C6A8"
 CARD_COLOUR = "#F4EDDF"
 FONT = "/System/Library/Fonts/Helvetica.ttc"
