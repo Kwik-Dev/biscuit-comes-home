@@ -244,6 +244,11 @@ def build_page(page: str) -> dict:
 
 
 def main(argv: list[str]) -> int:
+    if "--help" in argv or "-h" in argv:
+        # No argument parser: without this, `--help` is an unknown arg that falls
+        # through and writes the catalogue wherever KWIK_BOOK points.
+        print(__doc__)
+        return 0
     if BOOK != "biscuit_sprites":
         print(
             f"warning: KWIK_BOOK={BOOK!r} — this writes the {rel(PAGES_DIR)} tree anyway",
@@ -252,7 +257,6 @@ def main(argv: list[str]) -> int:
     written = unchanged = 0
     for page in PAGES:
         directory = os.path.join(PAGES_DIR, page)
-        os.makedirs(directory, exist_ok=True)
         text = yaml.safe_dump(build_page(page), sort_keys=False, allow_unicode=True, width=100)
         path = os.path.join(directory, "page.layers.yaml")
         if os.path.exists(path):
@@ -261,9 +265,11 @@ def main(argv: list[str]) -> int:
                     unchanged += 1
                     continue
         if "--check" in argv:
+            # never touch the tree in check mode, not even a directory
             print(f"  stale: {rel(path)}")
             written += 1
             continue
+        os.makedirs(directory, exist_ok=True)
         with open(path, "w", encoding="utf-8") as fh:
             fh.write(text)
         print(f"  wrote {rel(path)}")
