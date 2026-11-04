@@ -4,6 +4,8 @@ local env = require("env")
 -- V1 (working, 0 Lua errors, 2x framing defect) is frozen in archive/V1/.
 env.book   = "biscuit-video"    -- the video book (was "biscuit_design")
 env.page = "biscuit-comes-home"
+-- the sprite catalogue (Scripts/build_sprites_book.sh): pages ellie, biscuit, dad, props, all
+-- env.book = "biscuit_sprites" ; env.page = "ellie"
 env.lang   = ""
 --
 env.restore = false

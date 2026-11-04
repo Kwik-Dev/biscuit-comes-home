@@ -254,6 +254,43 @@ kwik run . --skin kwikEditorLandscape      # 960x590 landscape window
 kwik screenshot --book biscuit --page p3 --out docs/evidence/sim_raw_p3.png
 ```
 
+## The sprite catalogue book (`biscuit_sprites`)
+
+The story book stages one still per character per page, so the pose library is invisible in it.
+`biscuit_sprites` is the index of that library: one page per character showing **every** still, a
+page for the props, and a contact page with everything at thumbnail size. It is a real Kwik book
+(`Solar2D/App/biscuit_sprites/`), built by the same generators with `KWIK_BOOK` pointed at it:
+
+```bash
+Scripts/build_sprites_book.sh            # build
+Scripts/build_sprites_book.sh --check    # verify only
+```
+
+| page | shows |
+|---|---|
+| `ellie` | standing, walking, running, playing, crouching, washing, seated, sleeping |
+| `biscuit` | standing, running, jumping-up, sitting, wet-shake, muddy, sleeping |
+| `dad` | standing, hand-on-frame, kneeling, towel-hands, seated |
+| `props` | `mud-pool` |
+| `all` | every still above, thumbnails only |
+
+Page layout follows the reference sprite bench in the design book
+(`Solar2D/App/biscuit_design/components/sprite/`, `docs/DESIGN-BOOK-PAGES.md` §2.5): cream card, a
+dark stage panel the keyed stills read against, a title and legend, then the stills in a uniform
+grid with each frame labelled. The difference is the job — the design book's bench proves one sheet
+through a loader, this book shows the library with names on it.
+
+Every still is read from `Photoshop/biscuit/_sprites/`, so the catalogue cannot drift from the art
+the story pages stage: add a pose there, re-run `build_sprites_book.sh`, and it appears on its
+character's page and on `all`.
+
+To open it, point the runner at the book **and** one of its pages (`Solar2D/main.lua`):
+
+```lua
+env.book = "biscuit_sprites"
+env.page = "ellie"
+```
+
 ## Geometry contract
 
 `layerProps` are **PSD pixels in a 4× space**; `x`/`y` are layer **centres**;
