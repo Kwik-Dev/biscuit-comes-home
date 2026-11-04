@@ -518,38 +518,13 @@ def placement_for(page: str) -> list[dict[str, Any]]:
     ``PLACEMENT`` is only the bootstrap for a page whose YAML does not exist yet
     or lists no sprites (a fresh page, or one still being composed).
     """
-    yaml_path = os.path.join(PAGES_DIR, page, "page.layers.yaml")
-    if os.path.exists(yaml_path):
-        try:
-            with open(yaml_path, encoding="utf-8") as fh:
-                data = yaml.safe_load(fh) or {}
-        except (yaml.YAMLError, OSError):
-            data = {}
-        found: list[dict[str, Any]] = []
-        for layer in data.get("layers") or []:
-            name = str(layer.get("name") or "")
-            image = str(layer.get("image") or "")
-            entry = CAST.get(name) or {}
-            if entry.get("kind") != "character":
-                continue
-            if "_sprites" not in image and "transparent_color" not in layer:
-                continue
-            try:
-                placed = {
-                    "name": name,
-                    "image": image if "_sprites" in image else f"{SPRITE_DIR}/{name}.png",
-                    "x": int(layer["x"]),
-                    "y": int(layer["y"]),
-                    "width": int(layer["width"]),
-                    "height": int(layer["height"]),
-                }
-            except (KeyError, TypeError, ValueError):
-                continue
-            if layer.get("flip"):
-                placed["flip"] = str(layer["flip"])
-            found.append(placed)
-        if found:
-            return found
+    found = [
+        placed
+        for placed in sprite_layers_for(page)
+        if (CAST.get(placed["name"]) or {}).get("kind") == "character"
+    ]
+    if found:
+        return found
     return [
         {
             "name": entry[0],
@@ -563,11 +538,53 @@ def placement_for(page: str) -> list[dict[str, Any]]:
     ]
 
 
+def sprite_layers_for(page: str) -> list[dict[str, Any]]:
+    """Every authored still on a page — the cast and the page's props — in YAML order.
+
+    A page's stills are more than its characters: p4 needs the mud puddle the puppy
+    ran through, which is a prop, not a cast member. Both live under ``_sprites/``
+    and both are placed by ``page.layers.yaml``, so both are carried through here in
+    the order the page authored them (props under the cast, because that is where
+    they sit on the ground). Anything not under ``_sprites/`` is a plate, a scrim or
+    a caption and is generated elsewhere.
+    """
+    yaml_path = os.path.join(PAGES_DIR, page, "page.layers.yaml")
+    if not os.path.exists(yaml_path):
+        return []
+    try:
+        with open(yaml_path, encoding="utf-8") as fh:
+            data = yaml.safe_load(fh) or {}
+    except (yaml.YAMLError, OSError):
+        return []
+    found: list[dict[str, Any]] = []
+    for layer in data.get("layers") or []:
+        name = str(layer.get("name") or "")
+        image = str(layer.get("image") or "")
+        if not name or "_sprites" not in image:
+            continue
+        try:
+            placed = {
+                "name": name,
+                "image": image,
+                "x": int(layer["x"]),
+                "y": int(layer["y"]),
+                "width": int(layer["width"]),
+                "height": int(layer["height"]),
+            }
+        except (KeyError, TypeError, ValueError):
+            continue
+        for key in ("flip", "crop"):
+            if layer.get(key):
+                placed[key] = layer[key]
+        found.append(placed)
+    return found
+
+
 def build_layers(page: str, caption: str, title: str) -> dict[str, Any]:
     _image, provenance = art_for(page)
     bg = bg_layer(page)
     layers: list[dict[str, Any]] = [bg]
-    for placed in placement_for(page):
+    for placed in sprite_layers_for(page):
         layer: dict[str, Any] = {
             "name": placed["name"],
             "image": placed["image"],
@@ -581,6 +598,8 @@ def build_layers(page: str, caption: str, title: str) -> dict[str, Any]:
         }
         if placed.get("flip"):
             layer["flip"] = placed["flip"]
+        if placed.get("crop"):
+            layer["crop"] = placed["crop"]
         layers.append(layer)
     layers += caption_layers(page, caption, title)
     return {

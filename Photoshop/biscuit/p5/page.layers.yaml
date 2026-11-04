@@ -23,11 +23,11 @@ layers:
   transparent_color: auto
   transparent_tolerance: 40
 - name: biscuit
-  image: Photoshop/biscuit/_sprites/biscuit/sitting.png
-  x: 994
+  image: Photoshop/biscuit/_sprites/biscuit/muddy.png
+  x: 998
   y: 886
-  width: 266
-  height: 354
+  width: 260
+  height: 348
   fit: contain
   transparent_color: auto
   transparent_tolerance: 40

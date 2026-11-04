@@ -87,6 +87,10 @@ CHARS: dict[str, dict[str, Any]] = {
     },
 }
 
+# ``biscuit/muddy`` is not rendered here: the image model will not dirty a
+# character, so that still is the ``sitting`` pose with mud composited on by
+# ``Scripts/mud_overlay.py`` (see its docstring).
+#
 # Poses are keyed per character and shared across pages: the book stages one still
 # per character per page, and a page names the still it wants in its
 # page.layers.yaml (image: _sprites/<character>/<pose>.png). Only the pose clause
@@ -213,6 +217,20 @@ POSES: dict[str, dict[str, str]] = {
     },
 }
 
+# Props are the page's own objects — a puddle the puppy ran through, not a figure.
+# They are rendered on the same flat white backdrop and placed as their own layer so
+# a plate does not have to carry them (a plate cannot be re-rendered per story beat
+# without redoing the light, and a prop is cheap).
+PROPS: dict[str, str] = {
+    # p4 — where the puppy gets dirty before "the muddy little stranger" on p5
+    "mud-pool": (
+        "A shallow muddy puddle of thick brown water with churned wet mud around its "
+        "rim, a few splashes and muddy footprints at the edge, seen from a low angle so "
+        "it reads as a flattened ellipse lying on the ground, no grass, no stones, no "
+        "scenery, no creature, on a perfectly flat pure white background."
+    ),
+}
+
 # A sprite is one character on a flat keyable backdrop, so the plate negatives
 # ("no people, no dogs") must not be sent with it — they fight the subject. Only
 # things that would wreck the cut-out belong here.
@@ -333,6 +351,12 @@ def main(argv: list[str]) -> int:
         help="character:pose stills, e.g. biscuit:sleeping ellie:crouching "
         "(poses: " + ", ".join(f"{c}:{p}" for c in POSES for p in POSES[c]) + ")",
     )
+    parser.add_argument(
+        "--props",
+        nargs="*",
+        default=[],
+        help="still props, e.g. mud-pool mud-splash (known: " + ", ".join(PROPS) + ")",
+    )
     parser.add_argument("--all", action="store_true", help="p1 p2 p3 + all sprites")
     parser.add_argument("--force", action="store_true")
     parser.add_argument("--server", default=rp.DEFAULT_SERVER)
@@ -342,8 +366,26 @@ def main(argv: list[str]) -> int:
     plates = args.plates or (["p1", "p2", "p3"] if args.all else [])
     sprites = args.sprites or (list(CHARS) if args.all else [])
     poses = args.poses or []
-    if not plates and not sprites and not poses:
-        die("nothing to do: pass --plates, --sprites, --poses or --all")
+    props = args.props or []
+    if not plates and not sprites and not poses and not props:
+        die("nothing to do: pass --plates, --sprites, --poses, --props or --all")
+
+    for prop in props:
+        if prop not in PROPS:
+            die(f"unknown prop {prop!r}; known: " + ", ".join(PROPS))
+        dst = os.path.join(SPRITE_DIR, "props", f"{prop}.png")
+        if os.path.exists(dst) and not args.force:
+            print(f"  prop {prop}: exists ({os.path.relpath(dst, REPO_ROOT)}), --force to re-render")
+            continue
+        src = render_one(
+            SPRITE_ART + "\n\nObject: " + PROPS[prop],
+            [], 1536, 1024, args.server, args.timeout, f"prop {prop}",
+            negative=SPRITE_NEGATIVE + ", character, animal, dog, person, figure",
+        )
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        with Image.open(src) as im:
+            im.convert("RGB").save(dst)
+        print(f"    -> {os.path.relpath(dst, REPO_ROOT)}")
 
     for spec in poses:
         if ":" not in spec:

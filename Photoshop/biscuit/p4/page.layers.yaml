@@ -13,6 +13,15 @@ layers:
   crop:
     top: 206
     bottom: 206
+- name: mud_pool
+  image: Photoshop/biscuit/_sprites/props/mud-pool.png
+  x: 760
+  y: 933
+  width: 596
+  height: 398
+  fit: contain
+  transparent_color: auto
+  transparent_tolerance: 40
 - name: ellie
   image: Photoshop/biscuit/_sprites/ellie/running.png
   x: 1246

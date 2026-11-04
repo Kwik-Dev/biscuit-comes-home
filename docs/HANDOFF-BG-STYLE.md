@@ -109,7 +109,7 @@ Current plate metrics (all eight, after this pass) — the family is consistent:
   | character | poses |
   |---|---|
   | ellie | standing, walking, playing, running, crouching, washing, seated, sleeping |
-  | biscuit | standing, running, jumping-up, sitting, sleeping, wet-shake |
+  | biscuit | standing, running, jumping-up, sitting, sleeping, wet-shake, **muddy** (composited) |
   | dad | standing, hand-on-frame, kneeling, towel-hands, seated |
 
   Page → still, read off the action line (§3 of `book.fountain` is the authority):
@@ -119,8 +119,8 @@ Current plate metrics (all eight, after this pass) — the family is consistent:
   | p1 | ellie/walking |
   | p2 | ellie (standing), biscuit/running |
   | p3 | dad/hand-on-frame, ellie/playing, biscuit/jumping-up |
-  | p4 | ellie/running, biscuit/running (flipped — it must chase the way she runs) |
-  | p5 | dad/kneeling, biscuit/sitting, ellie/crouching |
+  | p4 | ellie/running, biscuit/running (flipped — it must chase the way she runs), **props/mud-pool** |
+  | p5 | dad/kneeling, biscuit/**muddy** (sitting + composited mud), ellie/crouching |
   | p6 | ellie/washing, biscuit/wet-shake, dad/towel-hands |
   | p7 | dad/seated, ellie/seated, biscuit/sleeping |
   | p8 | ellie/sleeping, biscuit/sleeping (on the pillow) |
@@ -131,6 +131,35 @@ Current plate metrics (all eight, after this pass) — the family is consistent:
   content bbox measured, and the layer box solved from *(content-centre X, feet Y, content height)*.
   A curled or seated pose is a different height and a different ground contact, so hardcoded
   fractions would float it.
+
+  **Props are stills too.** A page's non-cast objects live under `_sprites/` as well and are
+  placed by the same YAML — `sprite_layers_for()` carries every authored `_sprites/` layer through
+  `fountain2pages.py` (cast *and* prop), in the authored order, so a prop sits under the cast.
+  Props are rendered with the same flat backdrop and keyed the same way:
+
+  ```bash
+  .venv/bin/python Scripts/render_layered.py --props mud-pool
+  ```
+
+  | page | prop | why |
+  |---|---|---|
+  | p4 | `props/mud-pool` | where the puppy gets dirty, on the chalk path he races along — the cause p5's caption only refers back to |
+
+  **Some stills are composited, not painted.** The image model refuses to dirty a character: three
+  prompts asking for a puppy "caked in mud up to the shoulders", "the whole lower half brown",
+  "dripping" all came back with two discreet patches and clean paws. `biscuit/muddy` is therefore
+  the `sitting` still with mud composited on by `Scripts/mud_overlay.py`, which samples its brown
+  from the page's own `mud-pool` texture (so the dirt is in the book's palette, not a picked hex)
+  and scatters it as blobs across the lower body with the face left readable:
+
+  ```bash
+  .venv/bin/python Scripts/mud_overlay.py \
+      --base Photoshop/biscuit/_sprites/biscuit/sitting.png \
+      --mud  Photoshop/biscuit/_sprites/props/mud-pool.png \
+      --out  Photoshop/biscuit/_sprites/biscuit/muddy.png
+  ```
+
+  Re-run it after re-rendering `sitting`, or the muddy still drifts out of sync with the pose.
 
   Two prompt lessons, learned the hard way: **name the pose, not the scene** — "playing with a small
   puppy" rendered a second puppy into the still, "over a stone sink" rendered its own basin, "sitting

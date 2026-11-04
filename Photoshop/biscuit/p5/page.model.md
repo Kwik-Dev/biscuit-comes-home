@@ -19,7 +19,7 @@
 - Cast: 16 · Trigger: biscuit_v1 · Mode: layered
 - Description: a small scruffy terracotta-coloured puppy with one white ear, a knotted teal bandana, short legs and a feathery tail
 - State: as briefed in the action line
-- Sprite: `Photoshop/biscuit/_sprites/biscuit/sitting.png` · Placement: centre (994, 886), 266x354 PSD px · chroma-key auto
+- Sprite: `Photoshop/biscuit/_sprites/biscuit/muddy.png` · Placement: centre (998, 886), 260x348 PSD px · chroma-key auto
 
 ### dad
 - Cast: 17 · Trigger: dadfarm_v1 · Mode: layered
@@ -45,7 +45,7 @@
     this is the plate both the PSD `bg` layer and `bg.lua` carry (the `Solar2D/App/biscuit/assets/images/p5/bg.png` the Simulator loads).
   - `Scripts/asset_gate.py` proves the chain: the PSD bg layer and the installed PNG must both hash to png/bg.png.
 - Photoshop/biscuit/_sprites/dad/kneeling.png (character sprite, flat backdrop keyed out)
-- Photoshop/biscuit/_sprites/biscuit/sitting.png (character sprite, flat backdrop keyed out)
+- Photoshop/biscuit/_sprites/biscuit/muddy.png (character sprite, flat backdrop keyed out)
 - Photoshop/biscuit/_sprites/ellie/crouching.png (character sprite, flat backdrop keyed out)
 - Photoshop/biscuit/p5/png/*.png (per-layer, from page.layers.yaml)
 - Photoshop/biscuit/p5/page.psd
