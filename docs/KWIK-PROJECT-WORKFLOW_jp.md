@@ -262,6 +262,9 @@ Scripts/build_sprites_book.sh --check  # 4 steps for the catalogue
 kwik asset check                            # model.lua consistent with code and files
 ```
 緑の実行は形容詞ではなく数を出します — `ok: 10/10 pages, 47/47 layer images match`。
+ステップ5は `frame_proof.py --all --check` で、証明画像をメモリ上に描いて `docs/evidence/` と差分を
+取ります。古い `frame_*`／`final_*` は黙って書き直されるのではなく、ゲートを失敗させます
+（`evidence check FAILED — 1 stale or missing proof(s)`）。
 
 ### ステージ7 — 動かして見る
 
@@ -418,6 +421,7 @@ Don't: edit the generated .lua or assets by hand, re-render a plate without a re
 | bleed 列が「元の列ではない」 | 古いプレートの `bg-large.png` が残っている | 再レンダーのあと大きいソースを再生成する |
 | ビデオトラックの `KeyError: 'subject_id'` | 環境には LoRA id が無い | `CAST.get(tag, {}).get("subject_id")` で絞る |
 | ビデオでチップが一度も出ないページ | `phaseColours` がビート検出器のパレット外の色 | `phaseColours` にパレット色を使う |
+| `--check` の後に `docs/evidence/frame_*.png` が黙って汚れる | ゲートが証明画像を比較せず再生成していた | ゲートから `frame_proof.py --check` を呼ぶ — メモリ上で差分を取り、書き込みません |
 
 ## 8. 新しい本のチェックリスト
 

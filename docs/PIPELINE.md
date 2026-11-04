@@ -245,6 +245,11 @@ Step 8/8 is `Scripts/overscan_check.py`, and it asserts the bleed is real pixels
 ok: 10/10 page(s) — bleed is a crop, no reflection, seams interior-like
 ```
 
+Step 5/9 is `Scripts/frame_proof.py --all --check`: it draws `frame_<page>.png` and
+`final_<page>.png` in memory and diffs them against `docs/evidence/`, so a proof left
+stale by a later art fix fails the gate instead of being silently re-rendered during a
+verify run.
+
 Per page it prints `bleed cols 856: 856 = source column at x (crop), 0 = seam
 reflection (must be low)` and `seam L/R 3.3/3.59 (interior 2.84)`. Four
 assertions: the plate is exactly the centre crop of `art/bg-large.png`; the crop

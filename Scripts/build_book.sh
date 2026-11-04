@@ -80,8 +80,9 @@ run "$PY" Scripts/layers2lua.py --all
 
 echo "== 5/9 geometry proof (frame 480x320, bg bleed 107/20)"
 if [[ "$MODE" == "--check" ]]; then
-  "$PY" Scripts/frame_proof.py --all --skip-composite >/dev/null
-  echo "   ok"
+  # --check renders both proofs in memory and diffs them; it must never write, or
+  # a stale proof is silently repaired and the gate goes green on drift
+  "$PY" Scripts/frame_proof.py --all --check | tail -1
 else
   "$PY" Scripts/frame_proof.py --all >/dev/null
   echo "   docs/evidence/frame_*.png, docs/evidence/final_*.png"
