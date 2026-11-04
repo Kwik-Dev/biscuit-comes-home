@@ -26,11 +26,19 @@ Outputs (default ``docs/evidence``):
     final_<page>.png   the page frame only (what the reader sees, 1920x1280),
                        composited from page.psd
 
+``--check`` renders the same two images in memory and compares them with what is
+on disk instead of writing. Without it, a gate that runs this script in "verify"
+mode silently *repairs* stale evidence: the run looks green and the drift only
+shows up later as an unexplained dirty tree (that is how p5's proof stayed
+pre-fix through two pull requests — see the failure-mode table in
+``docs/KWIK-PROJECT-WORKFLOW.md``).
+
 Usage
 -----
     python3 Scripts/frame_proof.py p1 p2 p3
     python3 Scripts/frame_proof.py --all
     python3 Scripts/frame_proof.py p1 --content 960x590 --out docs/evidence
+    python3 Scripts/frame_proof.py --all --check          # verify, write nothing
 """
 
 from __future__ import annotations
@@ -42,7 +50,7 @@ import sys
 from typing import Any
 
 import yaml
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO_ROOT, "Scripts"))
@@ -102,7 +110,7 @@ def assert_contract(page: str, spec: dict, content: tuple[int, int]) -> list[str
     return problems
 
 
-def render_frame(page: str, spec: dict, content: tuple[int, int], out: str) -> str:
+def render_frame(page: str, spec: dict, content: tuple[int, int]) -> Image.Image:
     cw, ch = content
     png_dir = os.path.join(PAGES_DIR, page, "png")
     canvas = Image.new("RGBA", (cw, ch), (26, 26, 30, 255))
@@ -125,11 +133,10 @@ def render_frame(page: str, spec: dict, content: tuple[int, int], out: str) -> s
         outline=(51, 255, 51, 255),
         width=2,
     )
-    canvas.convert("RGB").save(out)
-    return out
+    return canvas.convert("RGB")
 
 
-def composite_page(page: str, out: str) -> str:
+def composite_page(page: str) -> Image.Image:
     """The page frame itself at native PSD size — what the reader sees.
 
     Composited here, layer by layer, rather than with ``PSDImage.composite()``:
@@ -164,8 +171,20 @@ def composite_page(page: str, out: str) -> str:
             continue
         image.alpha_composite(lay.crop((x0 - left, y0 - top, x1 - left, y1 - top)), (x0, y0))
 
-    image.convert("RGB").save(out)
-    return out
+    return image.convert("RGB")
+
+
+def matches_disk(image: Image.Image, path: str) -> str | None:
+    """None when *path* already holds this image, else the reason it does not."""
+    if not os.path.exists(path):
+        return "missing"
+    with Image.open(path) as current:
+        current = current.convert("RGB")
+        if current.size != image.size:
+            return f"size {current.size[0]}x{current.size[1]} != {image.size[0]}x{image.size[1]}"
+        if ImageChops.difference(current, image).getbbox() is not None:
+            return "pixels differ"
+    return None
 
 
 def main(argv: list[str]) -> int:
@@ -181,6 +200,11 @@ def main(argv: list[str]) -> int:
     parser.add_argument(
         "--skip-composite", action="store_true", help="do not write final_<page>.png"
     )
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="verify docs/evidence instead of writing it; exit 1 on any stale or missing proof",
+    )
     args = parser.parse_args(argv)
 
     pages = args.pages
@@ -195,17 +219,42 @@ def main(argv: list[str]) -> int:
         die(f"--content expects WxH, got {args.content!r}")
     content = (cw, ch)
 
-    os.makedirs(args.out, exist_ok=True)
+    if not args.check:
+        os.makedirs(args.out, exist_ok=True)
     problems: list[str] = []
+    stale: list[str] = []
     for page in pages:
         spec = load_page(page)
         page_problems = assert_contract(page, spec, content)
         problems += page_problems
-        frame_out = render_frame(page, spec, content, os.path.join(args.out, f"frame_{page}.png"))
-        line = f"  {page}: frame {frame_out}"
+
+        frame = render_frame(page, spec, content)
+        frame_path = os.path.join(args.out, f"frame_{page}.png")
+        images = [(frame, frame_path, "frame")]
+
+        final = None
         if not args.skip_composite:
-            final_out = composite_page(page, os.path.join(args.out, f"final_{page}.png"))
-            line += f", page {final_out}"
+            final = composite_page(page)
+            images.append(
+                (final, os.path.join(args.out, f"final_{page}.png"), "page")
+            )
+
+        if args.check:
+            line = f"  {page}:"
+            for image, path, label in images:
+                reason = matches_disk(image, path)
+                if reason is None:
+                    line += f" {label} ok"
+                else:
+                    line += f" {label} STALE ({reason})"
+                    stale.append(f"{os.path.basename(path)}: {reason}")
+        else:
+            line = f"  {page}: frame {frame_path}"
+            frame.save(frame_path)
+            if final is not None:
+                final_path = os.path.join(args.out, f"final_{page}.png")
+                final.save(final_path)
+                line += f", page {final_path}"
         if page_problems:
             line += f"  [{len(page_problems)} problem(s)]"
         print(line)
@@ -215,6 +264,25 @@ def main(argv: list[str]) -> int:
     if problems:
         print(f"geometry check FAILED ({len(problems)} problem(s))", file=sys.stderr)
         return 1
+    if stale:
+        print(
+            f"evidence check FAILED — {len(stale)} stale or missing proof(s) in "
+            f"{os.path.relpath(args.out, REPO_ROOT)}:",
+            file=sys.stderr,
+        )
+        for item in stale:
+            print(f"    {item}", file=sys.stderr)
+        print(
+            "  re-render them: .venv/bin/python Scripts/frame_proof.py --all",
+            file=sys.stderr,
+        )
+        return 1
+    if args.check:
+        print(
+            f"ok: {len(pages)} page(s) — evidence matches the layers "
+            f"(frame {FRAME_W}x{FRAME_H} in {cw}x{ch}, bg bleed 107/20 design units)"
+        )
+        return 0
     print(
         f"ok: {len(pages)} page(s) — frame {FRAME_W}x{FRAME_H} in "
         f"{cw}x{ch}, bg bleed 107/20 design units"

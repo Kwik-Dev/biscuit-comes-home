@@ -271,6 +271,9 @@ kwik asset check                            # model.lua consistent with code and
 ```
 
 A green run prints the count, not an adjective — `ok: 10/10 pages, 47/47 layer images match`.
+Step 5 is `frame_proof.py --all --check`, which renders the proofs in memory and diffs them against
+`docs/evidence/`: a stale `frame_*` or `final_*` fails the gate instead of being silently rewritten
+(`evidence check FAILED — 1 stale or missing proof(s)`).
 
 ### Stage 7 — run and look at it
 
@@ -431,6 +434,7 @@ Don't: edit the generated .lua or assets by hand, re-render a plate without a re
 | bleed columns "not the source column" | stale `bg-large.png` from an older plate | regenerate the large source after re-rendering |
 | `KeyError: 'subject_id'` in the video track | environments have no LoRA id | filter on `CAST.get(tag, {}).get("subject_id")` |
 | a page whose chips never appear in the video | a phase colour outside the beat finder's palette | use a palette colour for `phaseColours` |
+| `docs/evidence/frame_*.png` quietly dirty after a `--check` run | the gate re-rendered the proof instead of comparing it | run `frame_proof.py --check` from the gate — it diffs in memory and never writes |
 
 ## 8. New-book checklist
 
