@@ -32,6 +32,7 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 import create_layered_psd as psd
+from fix_sprite_holes import fill_transparent_holes
 
 SEED = 7
 
@@ -128,7 +129,17 @@ def main(argv: list[str]) -> int:
     out[..., :3] = out[..., :3] * (1 - a * 0.16) + np.array([92, 66, 42], np.float32) * (a * 0.16)
 
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
-    Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), mode="RGBA").save(args.out)
+    # The base was chroma-keyed, so the key leaves pinholes *inside* the fur (alpha 0
+    # that cannot be reached from the border, plus a few that leak through 1 px
+    # channels). Invisible on white, bright speckles over any other background and
+    # worse when the sprite is scaled down. Close them here, in the generator, so a
+    # regenerated sprite is never holed; the fill only raises alpha and takes its
+    # colour from the nearest opaque pixel.
+    rgba = np.clip(out, 0, 255).astype(np.uint8)
+    rgba, holes, leaked = fill_transparent_holes(rgba)
+    if holes or leaked:
+        print(f"  closed {holes} enclosed + {leaked} leaked key pinholes")
+    Image.fromarray(rgba, mode="RGBA").save(args.out)
     covered = float((weight > 0.35).sum()) / float((alpha > 0.5).sum())
     print(f"wrote {os.path.relpath(args.out)} — mud over {covered * 100:.0f}% of the figure")
     return 0
