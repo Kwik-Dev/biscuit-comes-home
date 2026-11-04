@@ -4,40 +4,42 @@
 
 ## Scene Information
 - Page: p4 · Spread: 4 · Source: book.fountain "EXT. CHALK PATH TO THE FARMHOUSE - DAY"
-- Action: @ellie runs along the chalk path toward the cottage, looking back over her shoulder, laughing; @biscuit races after her, low to the ground; @farmhouse ahead with its leaning gate open.
-- Tags: @biscuit @ellie @farmhouse
+- Action: @ellie runs along the chalk path toward the cottage, looking back over her shoulder, laughing; @biscuit races after her, low to the ground; @chalk_path ahead with its leaning gate open. Rich gouache with a full tonal range: deep warm darks in the shadows, clean bright highlights, saturated earthy colour, no haze, no washed-out grey wash, sharp painted edges.
+- Tags: @biscuit @chalk_path @ellie
 
 ## Backgrounds
 ### bg
-- Subject: @farmhouse (18) — a weathered stone cottage with a slate roof, a small sage-green door under a climbing rose, a leaning wooden gate and a low stone wall, in a wildflower meadow with a winding chalk path, rolling green hills and a soft cloudy sky behind
+- Subject: @chalk_path — a winding pale chalk track curving through the meadow toward a weathered stone cottage in the middle distance, a leaning five-bar wooden gate standing open at the field boundary, drystone walls along the verge, tall grasses and wildflowers crowding both sides of the path
 - Source: `Photoshop/biscuit/p4/art/bg.png` (rendered art zimage-turbo -> 1536x1024 -> upscale 1920x1280)
 - Size: 2776x1440 (overscan) · Safe composition: 1920x1280 · Aspect: 1.928 / 1.5
 - Plate: both sizes are centre crops of `art/bg-large.png` — the page at 1920x1280, the bleed at 2776x1440 — so the outer 428 px / 80 px are real pixels of the approved art, not a reflection. Nothing essential lives there.
 
 ## Characters
 ### biscuit
-- Cast: 16 · Trigger: biscuit_v1 · Mode: baked
+- Cast: 16 · Trigger: biscuit_v1 · Mode: layered
 - Description: a small scruffy terracotta-coloured puppy with one white ear, a knotted teal bandana, short legs and a feathery tail
 - State: as briefed in the action line
-- Placement: baked into the bg plate
+- Sprite: `Photoshop/biscuit/_sprites/biscuit/running.png` · Placement: centre (875, 896), 288x384 PSD px · chroma-key auto · flip horizontal
 
 ### ellie
-- Cast: 15 · Trigger: ellie_v1 · Mode: baked
+- Cast: 15 · Trigger: ellie_v1 · Mode: layered
 - Description: a seven-year-old girl with warm brown skin and short springy dark curls held back by a mustard-yellow ribbon, round gold-rimmed glasses, a sage-green pinafore dress with a patch pocket over a cream long-sleeve shirt, cream tights and little red leather boots
 - State: as briefed in the action line
-- Placement: baked into the bg plate
+- Sprite: `Photoshop/biscuit/_sprites/ellie/running.png` · Placement: centre (1246, 694), 518x690 PSD px · chroma-key auto
 
 ## Assets
-- Photoshop/biscuit/p4/art/bg.png (rendered source: background plate)
+- Photoshop/biscuit/p4/art/bg.png (rendered source: background plate, characters removed)
 - bg provenance (one larger source, two concentric crops):
-  - `Photoshop/biscuit/p4/art/bg.png` — 1920x1280, 3901439 bytes, md5 7093408c49f8d77c708c93bef227b336
-  - `Photoshop/biscuit/p4/art/bg-large.png` — 2776x1852, 6716802 bytes, md5 df532952ca23cd5c2bb085e7b409f881
+  - `Photoshop/biscuit/p4/art/bg.png` — 1920x1280, 3463572 bytes, md5 a8f78fc0caaffa56e05ed416da0f0636
+  - `Photoshop/biscuit/p4/art/bg-large.png` — 2776x1852, 5887189 bytes, md5 6b3440184ba800efda6746d832ff5c3c
     — the approved 1920x1280 plate enlarged once (near-lossless, `Scripts/upscale_plates.py`); every pixel of the plate below is a real pixel of the approved art, nothing is repeated or reflected;
-  - `Photoshop/biscuit/p4/png/bg.png` — 2776x1440, 6398643 bytes, md5 332032644ae67590b9890631767bf09c
+  - `Photoshop/biscuit/p4/png/bg.png` — 2776x1440, 5597203 bytes, md5 0745342f4bf05e5a433313177a696868
     — the centre 2776x1440 crop of bg-large.png (crop: {'top': 206, 'bottom': 206}); its own centre 1920x1280 is the page plate, pixel-for-pixel concentric;
     overscan: crop-from-larger-source (source 2776x1852, page 1920x1280 centre, bleed 2776x1440 centre, no reflection);
     this is the plate both the PSD `bg` layer and `bg.lua` carry (the `Solar2D/App/biscuit/assets/images/p4/bg.png` the Simulator loads).
   - `Scripts/asset_gate.py` proves the chain: the PSD bg layer and the installed PNG must both hash to png/bg.png.
+- Photoshop/biscuit/_sprites/ellie/running.png (character sprite, flat backdrop keyed out)
+- Photoshop/biscuit/_sprites/biscuit/running.png (character sprite, flat backdrop keyed out)
 - Photoshop/biscuit/p4/png/*.png (per-layer, from page.layers.yaml)
 - Photoshop/biscuit/p4/page.psd
 - Solar2D/App/biscuit/components/p4/layers/*.lua (emitted)
@@ -60,16 +62,38 @@ Characters (keep every detail identical):
 - Ellie: a seven-year-old girl with warm brown skin and short springy dark curls held back by a mustard-yellow ribbon, round gold-rimmed glasses, a sage-green pinafore dress with a patch pocket over a cream long-sleeve shirt, cream tights and little red leather boots
 
 Setting:
-- Farmhouse Meadow: a weathered stone cottage with a slate roof, a small sage-green door under a climbing rose, a leaning wooden gate and a low stone wall, in a wildflower meadow with a winding chalk path, rolling green hills and a soft cloudy sky behind
+- Chalk Path: a winding pale chalk track curving through the meadow toward a weathered stone cottage in the middle distance, a leaning five-bar wooden gate standing open at the field boundary, drystone walls along the verge, tall grasses and wildflowers crowding both sides of the path
 
-Scene: Ellie runs along the chalk path toward the cottage, looking back over her shoulder, laughing; Biscuit races after her, low to the ground; Farmhouse Meadow ahead with its leaning gate open.
+Scene: Ellie runs along the chalk path toward the cottage, looking back over her shoulder, laughing; Biscuit races after her, low to the ground; Chalk Path ahead with its leaning gate open. Rich gouache with a full tonal range: deep warm darks in the shadows, clean bright highlights, saturated earthy colour, no haze, no washed-out grey wash, sharp painted edges.
+
+Full-bleed landscape: the scene runs to every edge of the frame — no border, no margin, no frame, no vignette, no white surround.
+
+Colour: rich, well-saturated gouache pigment — deep meadow greens, warm terracotta stone, clear blue sky. Not washed out, not pastel, not faded.
 
 Composition: the whole scene inside a 3:2 landscape frame, figures centred, nothing essential near the edges.
+```
+
+## Plate Prompt
+
+<!-- the bg plate render for this layered page: setting only, no cast, and no character LoRA ids are sent with it -->
+```text
+Hand-painted children's picture-book illustration in gouache and coloured pencil on textured paper: muted earthy palette of mustard, terracotta, sage and cream, simple flat shapes with visible brush edges, gentle paper grain, warm afternoon light. No 3D render, no photorealism, no glossy mascot look, no text, no lettering, no watermarks.
+
+Setting:
+- Chalk Path: a winding pale chalk track curving through the meadow toward a weathered stone cottage in the middle distance, a leaning five-bar wooden gate standing open at the field boundary, drystone walls along the verge, tall grasses and wildflowers crowding both sides of the path
+
+Empty setting: no characters, no people, no animals, no figures anywhere in the frame — the scene is staged with nothing in it.
+
+Full-bleed landscape: the scene runs to every edge of the frame — no border, no margin, no frame, no vignette, no white surround.
+
+Colour: rich, well-saturated gouache pigment — deep meadow greens, warm terracotta stone, clear blue sky. Not washed out, not pastel, not faded.
+
+View: the chalk path seen from low down, the open gate at the left edge, track curving away
 ```
 
 ## Generation
 - Art direction: Hand-painted children's picture-book illustration in gouache and coloured pencil on textured paper: muted earthy palette of mustard, terracotta, sage and cream, simple flat shapes with visible brush edges, gentle paper grain, warm afternoon light. No 3D render, no photorealism, no glossy mascot look, no text, no lettering, no watermarks.
 - model: zimage-turbo · style: artistic · auto_enhance: false
 - negative: text, lettering, watermark, signature, logo, title, words, letters, duplicate characters, extra limbs, deformed hands
-- subject_ids: [15, 16, 18] · size: 1536x1024 → upscale 1920x1280 → bg 2776x1440 via extend
-- triggers applied by the backend, never typed by hand: biscuit_v1, ellie_v1, farmstead_v1
+- subject_ids: [15, 16] · size: 1536x1024 → upscale 1920x1280 → bg 2776x1440 via extend
+- triggers applied by the backend, never typed by hand: biscuit_v1, ellie_v1

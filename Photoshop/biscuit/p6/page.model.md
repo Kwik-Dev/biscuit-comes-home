@@ -4,46 +4,49 @@
 
 ## Scene Information
 - Page: p6 · Spread: 6 · Source: book.fountain "INT. FARMHOUSE KITCHEN - LATE AFTERNOON"
-- Action: @ellie washes @biscuit in the deep stone sink, sleeves rolled up, suds on her nose; @biscuit, half-soaked and scandalised, mid-shake; water flying, @dad's hands holding a towel at the edge of frame.
-- Tags: @biscuit @dad @ellie
+- Action: @ellie washes @biscuit in the deep stone sink of @kitchen_sink, sleeves rolled up, suds on her nose; @biscuit, half-soaked and scandalised, mid-shake; water flying, @dad's hands holding a towel at the edge of frame. Rich gouache with a full tonal range: deep warm darks in the shadows, clean bright highlights, saturated earthy colour, no haze, no washed-out grey wash, sharp painted edges.
+- Tags: @biscuit @dad @ellie @kitchen_sink
 
 ## Backgrounds
 ### bg
-- Subject: none tagged; scenery carries the scene
+- Subject: @kitchen_sink — an interior farmhouse scullery seen from the doorway: a deep stone sink beneath a small square window set high in the wall, a white jug and a soap dish on the sill, a blackened kettle and hanging mugs, a scrubbed wooden counter, whitewashed stone walls, a low beamed ceiling closing the top of the frame, cool afternoon light falling from the window — the room is enclosed on every side, no sky
 - Source: `Photoshop/biscuit/p6/art/bg.png` (rendered art zimage-turbo -> 1536x1024 -> upscale 1920x1280)
 - Size: 2776x1440 (overscan) · Safe composition: 1920x1280 · Aspect: 1.928 / 1.5
 - Plate: both sizes are centre crops of `art/bg-large.png` — the page at 1920x1280, the bleed at 2776x1440 — so the outer 428 px / 80 px are real pixels of the approved art, not a reflection. Nothing essential lives there.
 
 ## Characters
 ### biscuit
-- Cast: 16 · Trigger: biscuit_v1 · Mode: baked
+- Cast: 16 · Trigger: biscuit_v1 · Mode: layered
 - Description: a small scruffy terracotta-coloured puppy with one white ear, a knotted teal bandana, short legs and a feathery tail
 - State: as briefed in the action line
-- Placement: baked into the bg plate
+- Sprite: `Photoshop/biscuit/_sprites/biscuit/wet-shake.png` · Placement: centre (970, 640), 298x398 PSD px · chroma-key auto
 
 ### dad
-- Cast: 17 · Trigger: dadfarm_v1 · Mode: baked
+- Cast: 17 · Trigger: dadfarm_v1 · Mode: layered
 - Description: a tall lean farmer with a short grey beard, a soft green flat cap, a rust-coloured wool jumper with patched elbows, dark brown corduroy trousers and muddy boots
 - State: as briefed in the action line
-- Placement: baked into the bg plate
+- Sprite: `Photoshop/biscuit/_sprites/dad/towel-hands.png` · Placement: centre (1341, 692), 550x734 PSD px · chroma-key auto
 
 ### ellie
-- Cast: 15 · Trigger: ellie_v1 · Mode: baked
+- Cast: 15 · Trigger: ellie_v1 · Mode: layered
 - Description: a seven-year-old girl with warm brown skin and short springy dark curls held back by a mustard-yellow ribbon, round gold-rimmed glasses, a sage-green pinafore dress with a patch pocket over a cream long-sleeve shirt, cream tights and little red leather boots
 - State: as briefed in the action line
-- Placement: baked into the bg plate
+- Sprite: `Photoshop/biscuit/_sprites/ellie/washing.png` · Placement: centre (757, 661), 586x782 PSD px · chroma-key auto
 
 ## Assets
-- Photoshop/biscuit/p6/art/bg.png (rendered source: background plate)
+- Photoshop/biscuit/p6/art/bg.png (rendered source: background plate, characters removed)
 - bg provenance (one larger source, two concentric crops):
-  - `Photoshop/biscuit/p6/art/bg.png` — 1920x1280, 4313622 bytes, md5 a0576140c785742d30cc55be9460c879
-  - `Photoshop/biscuit/p6/art/bg-large.png` — 2776x1852, 7582785 bytes, md5 147899f51195592626a50222efd7e306
+  - `Photoshop/biscuit/p6/art/bg.png` — 1920x1280, 3116631 bytes, md5 a628ef7393ce1ad158bb8f53e4b829c5
+  - `Photoshop/biscuit/p6/art/bg-large.png` — 2776x1852, 5223627 bytes, md5 2ef0bfa239c14151d8015dcef257f27e
     — the approved 1920x1280 plate enlarged once (near-lossless, `Scripts/upscale_plates.py`); every pixel of the plate below is a real pixel of the approved art, nothing is repeated or reflected;
-  - `Photoshop/biscuit/p6/png/bg.png` — 2776x1440, 7040790 bytes, md5 b837d2cc33c7b63f0e2bd6cdb9629801
+  - `Photoshop/biscuit/p6/png/bg.png` — 2776x1440, 4865323 bytes, md5 981a1ba7248c19a22d5cea5ceb9d4f96
     — the centre 2776x1440 crop of bg-large.png (crop: {'top': 206, 'bottom': 206}); its own centre 1920x1280 is the page plate, pixel-for-pixel concentric;
     overscan: crop-from-larger-source (source 2776x1852, page 1920x1280 centre, bleed 2776x1440 centre, no reflection);
     this is the plate both the PSD `bg` layer and `bg.lua` carry (the `Solar2D/App/biscuit/assets/images/p6/bg.png` the Simulator loads).
   - `Scripts/asset_gate.py` proves the chain: the PSD bg layer and the installed PNG must both hash to png/bg.png.
+- Photoshop/biscuit/_sprites/ellie/washing.png (character sprite, flat backdrop keyed out)
+- Photoshop/biscuit/_sprites/biscuit/wet-shake.png (character sprite, flat backdrop keyed out)
+- Photoshop/biscuit/_sprites/dad/towel-hands.png (character sprite, flat backdrop keyed out)
 - Photoshop/biscuit/p6/png/*.png (per-layer, from page.layers.yaml)
 - Photoshop/biscuit/p6/page.psd
 - Solar2D/App/biscuit/components/p6/layers/*.lua (emitted)
@@ -66,9 +69,34 @@ Characters (keep every detail identical):
 - Dad: a tall lean farmer with a short grey beard, a soft green flat cap, a rust-coloured wool jumper with patched elbows, dark brown corduroy trousers and muddy boots
 - Ellie: a seven-year-old girl with warm brown skin and short springy dark curls held back by a mustard-yellow ribbon, round gold-rimmed glasses, a sage-green pinafore dress with a patch pocket over a cream long-sleeve shirt, cream tights and little red leather boots
 
-Scene: Ellie washes Biscuit in the deep stone sink, sleeves rolled up, suds on her nose; Biscuit, half-soaked and scandalised, mid-shake; water flying, Dad's hands holding a towel at the edge of frame.
+Setting:
+- Farmhouse Scullery: an interior farmhouse scullery seen from the doorway: a deep stone sink beneath a small square window set high in the wall, a white jug and a soap dish on the sill, a blackened kettle and hanging mugs, a scrubbed wooden counter, whitewashed stone walls, a low beamed ceiling closing the top of the frame, cool afternoon light falling from the window — the room is enclosed on every side, no sky
+
+Scene: Ellie washes Biscuit in the deep stone sink of Farmhouse Scullery, sleeves rolled up, suds on her nose; Biscuit, half-soaked and scandalised, mid-shake; water flying, Dad's hands holding a towel at the edge of frame. Rich gouache with a full tonal range: deep warm darks in the shadows, clean bright highlights, saturated earthy colour, no haze, no washed-out grey wash, sharp painted edges.
+
+Full-bleed landscape: the scene runs to every edge of the frame — no border, no margin, no frame, no vignette, no white surround.
+
+Colour: rich, well-saturated gouache pigment — deep meadow greens, warm terracotta stone, clear blue sky. Not washed out, not pastel, not faded.
 
 Composition: the whole scene inside a 3:2 landscape frame, figures centred, nothing essential near the edges.
+```
+
+## Plate Prompt
+
+<!-- the bg plate render for this layered page: setting only, no cast, and no character LoRA ids are sent with it -->
+```text
+Hand-painted children's picture-book illustration in gouache and coloured pencil on textured paper: muted earthy palette of mustard, terracotta, sage and cream, simple flat shapes with visible brush edges, gentle paper grain, warm afternoon light. No 3D render, no photorealism, no glossy mascot look, no text, no lettering, no watermarks.
+
+Setting:
+- Farmhouse Scullery: an interior farmhouse scullery seen from the doorway: a deep stone sink beneath a small square window set high in the wall, a white jug and a soap dish on the sill, a blackened kettle and hanging mugs, a scrubbed wooden counter, whitewashed stone walls, a low beamed ceiling closing the top of the frame, cool afternoon light falling from the window — the room is enclosed on every side, no sky
+
+Empty setting: no characters, no people, no animals, no figures anywhere in the frame — the scene is staged with nothing in it.
+
+Full-bleed landscape: the scene runs to every edge of the frame — no border, no margin, no frame, no vignette, no white surround.
+
+Colour: rich, well-saturated gouache pigment — deep meadow greens, warm terracotta stone, clear blue sky. Not washed out, not pastel, not faded.
+
+View: the stone sink at the centre of the frame seen from slightly left, small window above it, the counter running away to both sides, the flagstone floor filling the bottom third of the frame, beamed ceiling across the top, enclosed interior to every edge — no sky
 ```
 
 ## Generation

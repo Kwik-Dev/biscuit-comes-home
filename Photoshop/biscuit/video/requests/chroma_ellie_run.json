@@ -1,0 +1,35 @@
+{
+  "shot": "chroma_ellie_run",
+  "for_story": "p4",
+  "endpoint": "POST /api/batch-video/generate/text",
+  "body": {
+    "model": "wan22-5b",
+    "width": 1280,
+    "height": 720,
+    "fps": 24,
+    "duration_frames": 97,
+    "num_inference_steps": 30,
+    "interpolation_multiplier": 2,
+    "prompt_style": "hand_drawn",
+    "enhance_prompt": false,
+    "negative_prompt": "text, lettering, subtitles, watermark, signature, logo, frame border, blur, low resolution, jpeg artifacts, extra limbs, extra fingers, duplicate character, second puppy, style drift, photorealistic, 3D render, glossy mascot look, face morphing, melting features, flicker, camera shake, colour shift",
+    "prompts": [
+      "Hand-painted children's picture-book illustration in gouache and coloured pencil on textured paper: muted earthy palette of mustard, terracotta, sage and cream, simple flat shapes with visible brush edges, gentle paper grain, warm afternoon light. No 3D render, no photorealism, no glossy mascot look, no text, no lettering, no watermarks.\n\nCharacter (keep every detail identical):\n- Ellie: a seven-year-old girl with warm brown skin and short springy dark curls held back by a mustard-yellow ribbon, round gold-rimmed glasses, a sage-green pinafore dress with a patch pocket over a cream long-sleeve shirt, cream tights and little red leather boots\n\nScene: the girl runs in place at a full sprint, laughing, looking back over her shoulder, pinafore and curls swinging, boots lifting high.\n\nCamera: locked off, full body head to toe in frame, running in place\n\nFull body, head to toe, completely inside the frame, nothing cropped. The background is one perfectly flat, uniform, unshaded chroma-key green (#00B140) covering the whole frame: no gradient, no vignette, no floor plane, no scenery, no props the character does not need, no cast shadow, no rim light. No green anywhere on the character, in the costume or the hair. 4 s at 24 fps."
+    ],
+    "subject_ids": [
+      15
+    ]
+  },
+  "expect": {
+    "keying": {
+      "color": "#00B140",
+      "similarity": 0.14,
+      "blend": 0.06,
+      "despill": "mixed",
+      "despill_mix": 0.55,
+      "min_key_purity": 0.9,
+      "margin_px": 8
+    },
+    "post": "python3 Scripts/chroma_key.py probe <clip.mp4> --color #00B140"
+  }
+}

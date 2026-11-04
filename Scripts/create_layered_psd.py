@@ -33,6 +33,12 @@ Image-only keys::
     fit: cover | contain | stretch
     fit_to: layer | canvas                   # canvas = fit the page safe area, then
     extend: edge | mirror | transparent      #   extend the bleed (§H)
+    flip: horizontal | vertical              # mirror the still
+
+``flip`` exists because a still is painted facing one way and a page may need it
+facing the other (a puppy racing after a child has to run the way she runs).
+Mirroring at assembly keeps one image per pose instead of a second render that
+would drift in the face.
 
 Usage
 -----
@@ -442,12 +448,26 @@ def render_layer(layer: dict, base: str, canvas: dict | None = None) -> Image.Im
             img = apply_crop(im, layer.get("crop")).convert("RGBA")
         # Key the flat backdrop BEFORE resampling: fitting first would blend the
         # figure's edge pixels with the backdrop and leave a halo.
-        if layer.get("transparent_color"):
+        #
+        # Never key an image that is already a cut-out. A generated sprite has alpha
+        # of its own, and keying it again keys the *artwork*: muddy.png's border is
+        # transparent but still carries mud-brown RGB, so `auto` resolves to
+        # (120,80,48) and removes half the figure — the whole muddy body, leaving the
+        # head. Keying is for flat backdrops on opaque stills, nothing else.
+        already_cut_out = img.getchannel("A").getextrema()[0] == 0
+        if layer.get("transparent_color") and not already_cut_out:
             img = chroma_key(
                 img,
                 layer["transparent_color"],
                 int(layer.get("transparent_tolerance", 40)),
             )
+        flip = str(layer.get("flip", "")).lower()
+        if flip == "horizontal":
+            img = img.transpose(Image.FLIP_LEFT_RIGHT)
+        elif flip == "vertical":
+            img = img.transpose(Image.FLIP_TOP_BOTTOM)
+        elif flip:
+            die(f"layer {layer.get('name')!r}: unknown flip {flip!r} (horizontal|vertical)")
         img = fit_image(
             img,
             w,
@@ -555,6 +575,8 @@ def check_spec(spec: dict, base: str) -> list[str]:
             "transparent",
         ):
             problems.append(f"{name}: unknown extend {layer['extend']!r}")
+        if str(layer.get("flip", "")).lower() not in ("", "horizontal", "vertical"):
+            problems.append(f"{name}: unknown flip {layer['flip']!r}")
 
         if not any(k in layer for k in ("image", "text", "color")):
             problems.append(f"{name}: needs one of image:, text:, color:")

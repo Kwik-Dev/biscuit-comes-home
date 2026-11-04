@@ -4,8 +4,10 @@
 --        --layer Photoshop/biscuit_design/templates/grid_panel.lua
 --
 -- The grid's thumbnails are page captures of this same book, so their body is the same beige as
--- `specimen_bg.png` and they vanished into the background (issue #3). One dark panel behind the
--- block makes all 15 read, without adding a plate per cell.
+-- `specimen_bg.png` and they vanished into the background (issue #3). One muted sage panel behind
+-- the block makes all 15 read, without adding a plate per cell. It is deliberately not black: a
+-- near-black slab fights the book's cream/earth palette. Set the alpha to 0 for no fill, but then
+-- the beige cells stop separating from the beige page.
 -- weight=
 --
 local parent,root, M = newModule(...)
@@ -25,7 +27,7 @@ local layerProps = {
   anchorY = 0.5,
   rotation = 0,
   
-  color    = { 0.16, 0.15, 0.14, 1 },
+  color    = { 0.36, 0.40, 0.32, 1 },   -- muted sage, not black (was 0.16,0.15,0.14)
   
   shapedWith = "new_rectangle",
   imageFile = "",

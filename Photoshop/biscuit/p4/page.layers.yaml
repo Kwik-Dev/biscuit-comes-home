@@ -13,6 +13,34 @@ layers:
   crop:
     top: 206
     bottom: 206
+- name: mud_pool
+  image: Photoshop/biscuit/_sprites/props/mud-pool.png
+  x: 760
+  y: 933
+  width: 596
+  height: 398
+  fit: contain
+  transparent_color: auto
+  transparent_tolerance: 40
+- name: ellie
+  image: Photoshop/biscuit/_sprites/ellie/running.png
+  x: 1246
+  y: 694
+  width: 518
+  height: 690
+  fit: contain
+  transparent_color: auto
+  transparent_tolerance: 40
+- name: biscuit
+  image: Photoshop/biscuit/_sprites/biscuit/running.png
+  x: 875
+  y: 896
+  width: 288
+  height: 384
+  fit: contain
+  transparent_color: auto
+  transparent_tolerance: 40
+  flip: horizontal
 - name: caption_scrim
   x: 960
   y: 1140

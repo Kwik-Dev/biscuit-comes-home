@@ -14,11 +14,11 @@ layers:
     top: 206
     bottom: 206
 - name: ellie
-  image: Photoshop/biscuit/_sprites/ellie.png
-  x: 1250
-  y: 640
-  width: 480
-  height: 900
+  image: Photoshop/biscuit/_sprites/ellie/walking.png
+  x: 1125
+  y: 704
+  width: 500
+  height: 668
   fit: contain
   transparent_color: auto
   transparent_tolerance: 40

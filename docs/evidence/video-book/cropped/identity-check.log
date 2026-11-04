@@ -1,0 +1,26 @@
+# identity_check — takes whose cast does not match the approved sprites — 2026-11-03 16:29 JST
+
+take                                       cast        2nd    far  shape  colour  verdict
+bath-biscuit                               biscuit    0.01   0.00   0.34   0.548  ok
+bath-dad                                   dad        0.00   0.00   0.07   0.397  ok
+bath-ellie                                 ellie      0.00   0.00   0.07   0.228  ok
+split-asleep-at-the-foot-biscuit           biscuit    0.01   0.00   0.18   0.508  ok
+split-asleep-at-the-foot-ellie             ellie      0.00   0.00   0.20   0.357  ok
+split-biscuit-bounds-out-biscuit           biscuit    0.00   0.00   0.26   0.791  ok
+split-biscuit-bounds-out-ellie             ellie      0.98   0.94   0.47   0.887  extra-cast
+split-biscuit-comes-home-biscuit           biscuit    0.00   0.00   0.23   0.294  ok
+split-biscuit-comes-home-ellie             ellie      0.22   0.00   0.11   0.267  ok
+split-bread-and-honey-biscuit              biscuit    0.51   0.00   0.09   0.857  extra-cast
+split-bread-and-honey-dad                  dad        0.00   0.00   0.10   0.389  ok
+split-bread-and-honey-ellie                ellie      0.53   0.53   0.42   0.973  extra-cast
+split-chalk-path-chase-biscuit             biscuit    0.92   0.92   0.33   1.093  extra-cast
+split-chalk-path-chase-ellie               ellie      0.11   0.00   0.22   0.399  ok
+split-dad-in-the-doorway-biscuit           biscuit    0.21   0.21   0.46   1.258  extra-cast
+split-dad-in-the-doorway-dad               dad        0.20   0.00   0.37   0.421  ok
+split-dad-in-the-doorway-ellie             ellie      0.41   0.41   0.38   0.706  extra-cast
+split-ellie-picks-wildflowers-ellie        ellie      0.00   0.00   0.19   0.472  ok
+split-muddy-little-stranger-biscuit        biscuit    0.93   0.93   0.49   0.978  extra-cast
+split-muddy-little-stranger-dad            dad        0.49   0.48   0.27   0.426  extra-cast
+split-muddy-little-stranger-ellie          ellie      0.81   0.81   0.34   0.977  extra-cast
+
+21 takes, 9 rejected

@@ -94,6 +94,62 @@ CAST: dict[str, dict[str, Any]] = {
             "green hills and a soft cloudy sky behind"
         ),
     },
+    "meadow": {
+        "name": "Meadow",
+        "kind": "environment",
+        "description": (
+            "a wide wildflower meadow of tall grasses, ox-eye daisies and buttercups on a gentle slope, a narrow mown path winding away to a distant wooden gate; rolling green hills and a broad soft sky beyond, the stone cottage only a small shape on the far ridge — the meadow fills the frame and the sky owns the upper third"
+        ),
+    },
+    "porch": {
+        "name": "Farmhouse Porch",
+        "kind": "environment",
+        "description": (
+            "the front of a weathered stone cottage seen close: a sage-green plank door standing open on its hinges, a heavy stone lintel, climbing dog-rose across the wall, two small leaded windows, terracotta pots of geraniums on the flagstones, and rough grass and gravel in the foreground"
+        ),
+    },
+    "doorstep": {
+        "name": "Farmhouse Doorstep",
+        "kind": "environment",
+        "description": (
+            "a low, close view of the cottage's worn stone doorstep and flagstone apron, the base of the drystone wall, a boot scraper and a clay pot, gravel and grass tufts at the edges, the doorway itself out of frame above — a ground-level, intimate composition"
+        ),
+    },
+    "chalk_path": {
+        "name": "Chalk Path",
+        "kind": "environment",
+        "description": (
+            "a winding pale chalk track curving through the meadow toward a weathered stone cottage in the middle distance, a leaning five-bar wooden gate standing open at the field boundary, drystone walls along the verge, tall grasses and wildflowers crowding both sides of the path"
+        ),
+    },
+    "kitchen_sink": {
+        "name": "Farmhouse Scullery",
+        "kind": "environment",
+        "description": (
+            "an interior farmhouse scullery seen from the doorway: a deep stone sink beneath a small square window set high in the wall, a white jug and a soap dish on the sill, a blackened kettle and hanging mugs, a scrubbed wooden counter, whitewashed stone walls, a low beamed ceiling closing the top of the frame, cool afternoon light falling from the window — the room is enclosed on every side, no sky"
+        ),
+    },
+    "kitchen_table": {
+        "name": "Farmhouse Kitchen",
+        "kind": "environment",
+        "description": (
+            "an interior farmhouse kitchen in the evening: a scrubbed wooden table at the centre, a cast-iron stove glowing at the right, copper pans on hooks, shelves of cream crockery, the window dark outside, low dark ceiling beams closing the top of the frame, warm lamplight pooling across the table and the flagstone floor — the room is enclosed on every side, no sky, no daylight"
+        ),
+    },
+    "bedroom_night": {
+        "name": "Farmhouse Bedroom at Night",
+        "kind": "environment",
+        "description": (
+            "a small empty bedroom at night: a patchwork quilt over a wooden bed, a low windowsill holding a jam jar of wildflowers, thin curtains half drawn, moonlight lying in a pale band across bare floorboards, deep blue shadows in the corners — nobody in the room, no figure on the bed or on the floor"
+        ),
+    },
+    "dusk_path": {
+        "name": "Chalk Path at Dusk",
+        "kind": "environment",
+        "description": (
+            "the chalk path at dusk: a leaning gate half open, long violet shadows across the track, the cottage dark-windowed in the middle distance, a wide band of low amber sky, a few small paw prints in the dust"
+        ),
+    },
 }
 
 ART_DIRECTION = (
@@ -442,24 +498,109 @@ def bg_layer(page: str) -> dict[str, Any]:
     return bg
 
 
+def placement_for(page: str) -> list[dict[str, Any]]:
+    """Where the cast sits on a page, which static PNG it is, and how it is mirrored.
+
+    ``page.layers.yaml`` is where a page's geometry already lives: the PSD build
+    (``create_layered_psd.py``) and the Lua emitter (``layers2lua.py``) both read
+    it, so it is the source of truth for placement too. A ``<character>`` layer
+    whose image is under ``_sprites/`` makes the page *layered* — that is what puts
+    the cast on its own layers instead of baked into the plate, and it needs no
+    edit here.
+
+    Everything the page authored about the still is carried through rather than
+    assumed: the image (one static PNG per character per page, chosen from the
+    page's own action line) and ``flip`` (a puppy racing after a child has to run
+    the way she runs). Without this the generator rewrote every sprite path back to
+    ``_sprites/<name>.png`` and dropped the mirror, silently undoing both. Poses
+    and motion belong to the video tracks; a page only ever names a still.
+
+    ``PLACEMENT`` is only the bootstrap for a page whose YAML does not exist yet
+    or lists no sprites (a fresh page, or one still being composed).
+    """
+    found = [
+        placed
+        for placed in sprite_layers_for(page)
+        if (CAST.get(placed["name"]) or {}).get("kind") == "character"
+    ]
+    if found:
+        return found
+    return [
+        {
+            "name": entry[0],
+            "image": f"{SPRITE_DIR}/{entry[0]}.png",
+            "x": entry[1],
+            "y": entry[2],
+            "width": entry[3],
+            "height": entry[4],
+        }
+        for entry in PLACEMENT.get(page, [])
+    ]
+
+
+def sprite_layers_for(page: str) -> list[dict[str, Any]]:
+    """Every authored still on a page — the cast and the page's props — in YAML order.
+
+    A page's stills are more than its characters: p4 needs the mud puddle the puppy
+    ran through, which is a prop, not a cast member. Both live under ``_sprites/``
+    and both are placed by ``page.layers.yaml``, so both are carried through here in
+    the order the page authored them (props under the cast, because that is where
+    they sit on the ground). Anything not under ``_sprites/`` is a plate, a scrim or
+    a caption and is generated elsewhere.
+    """
+    yaml_path = os.path.join(PAGES_DIR, page, "page.layers.yaml")
+    if not os.path.exists(yaml_path):
+        return []
+    try:
+        with open(yaml_path, encoding="utf-8") as fh:
+            data = yaml.safe_load(fh) or {}
+    except (yaml.YAMLError, OSError):
+        return []
+    found: list[dict[str, Any]] = []
+    for layer in data.get("layers") or []:
+        name = str(layer.get("name") or "")
+        image = str(layer.get("image") or "")
+        if not name or "_sprites" not in image:
+            continue
+        try:
+            placed = {
+                "name": name,
+                "image": image,
+                "x": int(layer["x"]),
+                "y": int(layer["y"]),
+                "width": int(layer["width"]),
+                "height": int(layer["height"]),
+            }
+        except (KeyError, TypeError, ValueError):
+            continue
+        for key in ("flip", "crop"):
+            if layer.get(key):
+                placed[key] = layer[key]
+        found.append(placed)
+    return found
+
+
 def build_layers(page: str, caption: str, title: str) -> dict[str, Any]:
     _image, provenance = art_for(page)
     bg = bg_layer(page)
     layers: list[dict[str, Any]] = [bg]
-    for character, x, y, w, h in PLACEMENT.get(page, []):
-        layers.append(
-            {
-                "name": character,
-                "image": f"{SPRITE_DIR}/{character}.png",
-                "x": x,
-                "y": y,
-                "width": w,
-                "height": h,
-                "fit": "contain",
-                "transparent_color": "auto",
-                "transparent_tolerance": 40,
-            }
-        )
+    for placed in sprite_layers_for(page):
+        layer: dict[str, Any] = {
+            "name": placed["name"],
+            "image": placed["image"],
+            "x": placed["x"],
+            "y": placed["y"],
+            "width": placed["width"],
+            "height": placed["height"],
+            "fit": "contain",
+            "transparent_color": "auto",
+            "transparent_tolerance": 40,
+        }
+        if placed.get("flip"):
+            layer["flip"] = placed["flip"]
+        if placed.get("crop"):
+            layer["crop"] = placed["crop"]
+        layers.append(layer)
     layers += caption_layers(page, caption, title)
     return {
         "canvas": dict(CANVAS),
@@ -484,6 +625,17 @@ def build_audios(page: str, scene: dict[str, Any]) -> list[dict[str, str]]:
             {"name": f"music_{page}_{index}.wav", "description": line}
         )
     return audios
+
+
+FULL_BLEED = (
+    "Full-bleed landscape: the scene runs to every edge of the frame — no border, "
+    "no margin, no frame, no vignette, no white surround."
+)
+
+COLOUR = (
+    "Colour: rich, well-saturated gouache pigment — deep meadow greens, warm "
+    "terracotta stone, clear blue sky. Not washed out, not pastel, not faded."
+)
 
 
 def build_prompt(scene: dict[str, Any]) -> str:
@@ -511,10 +663,46 @@ def build_prompt(scene: dict[str, Any]) -> str:
 
     action = TAG_RE.sub(name_tag, scene["action"].strip())
     parts.append("Scene: " + action)
+    parts.append(FULL_BLEED)
+    parts.append(COLOUR)
     parts.append(
         "Composition: the whole scene inside a 3:2 landscape frame, figures centred, "
         "nothing essential near the edges."
     )
+    return "\n\n".join(parts)
+
+
+def build_plate_prompt(scene: dict[str, Any]) -> str:
+    """The background-plate prompt for a layered page (§H "layered").
+
+    The plate carries the *setting* and nothing else. Each character arrives as
+    its own chroma-keyed sprite on its own layer, so describing the cast here —
+    or letting the backend apply their LoRA ids — paints figures into the plate,
+    and every sprite then duplicates one that is already drawn. The action line is
+    excluded for the same reason: it names the characters.
+    """
+    environments = "\n".join(
+        f"- {CAST[t]['name']}: {CAST[t]['description']}"
+        for t in scene["tags"]
+        if CAST.get(t, {}).get("kind") == "environment"
+    )
+    parts = [ART_DIRECTION.strip()]
+    if environments:
+        parts.append("Setting:\n" + environments)
+    parts.append(
+        "Empty setting: no characters, no people, no animals, no figures anywhere "
+        "in the frame — the scene is staged with nothing in it."
+    )
+    # A plate must bleed: it is cropped to the safe area and extended for
+    # overscan, so any margin becomes part of the page.
+    parts.append(FULL_BLEED)
+    parts.append(COLOUR)
+    # Two pages can share a setting (p2/p3 are both the porch); without a
+    # per-page framing the plate render is deterministic and both come back
+    # byte-identical. `plate:` in the scene meta is that per-page camera.
+    view = (scene.get("meta") or {}).get("plate")
+    if view:
+        parts.append("View: " + str(view).strip())
     return "\n\n".join(parts)
 
 
@@ -526,7 +714,9 @@ def build_model(page: str, scene: dict[str, Any]) -> str:
     tags = scene["tags"]
     characters = [t for t in tags if CAST.get(t, {}).get("kind") == "character"]
     environments = [t for t in tags if CAST.get(t, {}).get("kind") == "environment"]
-    subject_ids = sorted(CAST[t]["subject_id"] for t in tags if t in CAST)
+    subject_ids = sorted(
+        CAST[t]["subject_id"] for t in tags if CAST.get(t, {}).get("subject_id")
+    )
     spread = meta.get("spread", page)
 
     out: list[str] = []
@@ -548,7 +738,9 @@ def build_model(page: str, scene: dict[str, Any]) -> str:
     out.append("### bg")
     if environments:
         for tag in environments:
-            out.append(f"- Subject: @{tag} ({CAST[tag]['subject_id']}) — {CAST[tag]['description']}")
+            sid = CAST[tag].get("subject_id")
+            where = f" ({sid})" if sid else ""
+            out.append(f"- Subject: @{tag}{where} — {CAST[tag]['description']}")
     else:
         out.append("- Subject: none tagged; scenery carries the scene")
     out.append(f"- Source: `{image}` ({provenance})")
@@ -563,22 +755,23 @@ def build_model(page: str, scene: dict[str, Any]) -> str:
     )
     out.append("")
     out.append("## Characters")
-    placement = {name: (x, y, w, h) for name, x, y, w, h in PLACEMENT.get(page, [])}
+    placement = {p["name"]: p for p in placement_for(page)}
     if characters:
         for tag in characters:
             entry = CAST[tag]
             out.append(f"### {tag}")
             mode = "layered" if tag in placement else "baked"
             out.append(
-                f"- Cast: {entry['subject_id']} · Trigger: {entry['trigger']} · Mode: {mode}"
+                f"- Cast: {entry.get('subject_id', '—')} · Trigger: {entry.get('trigger', '—')} · Mode: {mode}"
             )
             out.append(f"- Description: {entry['description']}")
             out.append("- State: as briefed in the action line")
             if tag in placement:
-                x, y, w, h = placement[tag]
+                p = placement[tag]
+                mirror = f" · flip {p['flip']}" if p.get("flip") else ""
                 out.append(
-                    f"- Sprite: `{SPRITE_DIR}/{tag}.png` · Placement: centre ({x}, {y}), "
-                    f"{w}x{h} PSD px · chroma-key auto"
+                    f"- Sprite: `{p['image']}` · Placement: centre ({p['x']}, {p['y']}), "
+                    f"{p['width']}x{p['height']} PSD px · chroma-key auto{mirror}"
                 )
             else:
                 out.append("- Placement: baked into the bg plate")
@@ -593,8 +786,8 @@ def build_model(page: str, scene: dict[str, Any]) -> str:
         + ")"
     )
     out.extend(bg_provenance(page, bg_layer(page)))
-    for name in placement:
-        out.append(f"- {SPRITE_DIR}/{name}.png (character sprite, flat backdrop keyed out)")
+    for p in placement.values():
+        out.append(f"- {p['image']} (character sprite, flat backdrop keyed out)")
     out.append(f"- {PAGES_REL}/{page}/png/*.png (per-layer, from page.layers.yaml)")
     out.append(f"- {PAGES_REL}/{page}/page.psd")
     out.append(
@@ -641,6 +834,17 @@ def build_model(page: str, scene: dict[str, Any]) -> str:
     out.append(build_prompt(scene))
     out.append("```")
     out.append("")
+    if placement:
+        out.append("## Plate Prompt")
+        out.append("")
+        out.append(
+            "<!-- the bg plate render for this layered page: setting only, no cast, "
+            "and no character LoRA ids are sent with it -->"
+        )
+        out.append("```text")
+        out.append(build_plate_prompt(scene))
+        out.append("```")
+        out.append("")
     out.append("## Generation")
     out.append(
         f"- Art direction: {ART_DIRECTION}"
@@ -655,7 +859,7 @@ def build_model(page: str, scene: dict[str, Any]) -> str:
         f"{RENDER['upscale']} → bg {BG['width']}x{BG['height']} via extend"
     )
     triggers = ", ".join(
-        f"{CAST[t]['trigger']}" for t in tags if t in CAST
+        f"{CAST[t]['trigger']}" for t in tags if CAST.get(t, {}).get("trigger")
     )
     out.append(f"- triggers applied by the backend, never typed by hand: {triggers}")
     out.append("")

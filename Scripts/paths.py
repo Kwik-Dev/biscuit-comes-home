@@ -29,7 +29,12 @@ import os
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-BOOK = "biscuit"
+#: Which book the generators target. The story book is the default; `biscuit_sprites`
+#: (the sprite catalogue, see Scripts/sprites_book.py) is built by the same
+#: generators, so a book is chosen with one environment variable:
+#:
+#:     KWIK_BOOK=biscuit_sprites Scripts/build_sprites_book.sh
+BOOK = os.environ.get("KWIK_BOOK") or "biscuit"
 
 #: Authored page tree (models, YAML, PSDs, processed PNGs, sprites).
 PAGES_DIR = os.path.abspath(

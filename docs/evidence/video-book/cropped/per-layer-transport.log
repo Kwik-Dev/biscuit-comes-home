@@ -1,0 +1,12 @@
+# per-layer transports on a stacked page — 2026-11-03 16:00 JST
+# bath-time: 3 layers, 3 bars (compact, one per character, no overlap).
+# tap 2 = pause on that bar's plate; each bar drives only its own clip.
+
+start  bath-biscuit_video_ogv[bar] ct=1.612 playing=true | bath-dad_video_ogv[bar] ct=1.612 playing=true | bath-ellie_video_ogv[bar] ct=1.612 playing=true
+tap 2 on bath-biscuit_video_ogv
+pause-biscuit  bath-biscuit_video_ogv[bar] ct=1.612 playing=false | bath-dad_video_ogv[bar] ct=1.612 playing=true | bath-ellie_video_ogv[bar] ct=1.612 playing=true
+tap 2 on bath-dad_video_ogv
+pause-dad  bath-biscuit_video_ogv[bar] ct=1.612 playing=false | bath-dad_video_ogv[bar] ct=1.612 playing=false | bath-ellie_video_ogv[bar] ct=1.612 playing=true
+tap 1 on bath-ellie_video_ogv
+restart-ellie  bath-biscuit_video_ogv[bar] ct=1.612 playing=false | bath-dad_video_ogv[bar] ct=1.612 playing=false | bath-ellie_video_ogv[bar] ct=0.868 playing=true
+PROBE DONE

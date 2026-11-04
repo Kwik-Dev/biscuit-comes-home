@@ -1,0 +1,456 @@
+{
+ "lang": "en",
+ "out": "docs/journey-sprite-book.html",
+ "imageDir": "docs/journey/figures",
+ "kicker": "biscuit-comes-home · the still library and the book that indexes it",
+ "title": "Eight pages stood still, and a second book to prove it",
+ "subtitle": "The handoff left four spreads baked — cast painted into the plate, three puppies on one page. This run made every page layered, gave each page the still its own prose asks for, built the mud the story keeps referring to, and turned the whole still library into a second Kwik book. Facts come from git history, the render batch logs, the gate output and <code>docs/evidence/</code>.",
+ "meta": [
+  "2026-11-04 09:41 – 17:25 JST",
+  "7 user turns · 12 commits",
+  "32 backend renders · 2 books green"
+ ],
+ "kpis": [
+  [
+   "21",
+   "stills in the library (was 3)"
+  ],
+  [
+   "10/10",
+   "spreads layered, gates green"
+  ],
+  [
+   "8",
+   "plates re-rendered cast-free"
+  ],
+  [
+   "5",
+   "pages in biscuit_sprites"
+  ],
+  [
+   "109",
+   "installed layer images, catalogue"
+  ],
+  [
+   "12",
+   "commits: 7 here, 5 colour fixes"
+  ],
+  [
+   "7h44m",
+   "start to last commit"
+  ]
+ ],
+ "pipeline": [
+  [
+   "book.fountain",
+   "scene, caption, plate view"
+  ],
+  [
+   "render_pages.py",
+   "cast-free plate, subject_ids []"
+  ],
+  [
+   "_sprites/&lt;char&gt;/&lt;pose&gt;",
+   "one still per described action"
+  ],
+  [
+   "create_layered_psd.py",
+   "PSD + keyed png/<layer>.png"
+  ],
+  [
+   "layers2lua.py",
+   "components, assets, index.lua"
+  ],
+  [
+   "asset_gate.py",
+   "installed == source, every layer"
+  ]
+ ],
+ "phaseColours": {
+  "Handoff": "#3b6ea5",
+  "Plates": "#a8602a",
+  "Cast": "#7a4fb5",
+  "Poses": "#1f7a5c",
+  "Mud": "#7a6a25",
+  "Catalogue": "#2a6f8f",
+  "Colour": "#a33b3b",
+  "Gates": "#555555"
+ },
+ "entries": [
+  {
+   "t": "11-04 09:41",
+   "phase": "Handoff",
+   "title": "The handoff said green; four spreads still had the cast baked into the plate",
+   "body": "Read <code>docs/HANDOFF-BG-STYLE.md</code> and ran its three gates instead of trusting the note. <code>fountain2pages.py --check</code> and <code>layers2lua.py --check</code> were green; <code>overscan_check.py</code> failed on <strong>p5–p8</strong>, and §5 admitted those four pages were still baked. The failure was stale <code>bg-large.png</code> from the baked era, not a reflection — but the baked plates were the real problem: p8 carried two Ellies and two dogs.",
+   "evidence": [
+    {
+     "type": "term",
+     "text": "$ .venv/bin/python Scripts/overscan_check.py p1 p2 p3 p4 p5 p6 p7 p8\np5      2776x1440  crop-from-larger-source\n       bleed cols 856: 0 = source column at x (crop), 0 = seam reflection (must be low)\n       seam L/R 8.25/5.6 (interior 6.39)\n       FAIL plate is not the declared centre crop of the large source\n       FAIL 856 bleed column(s) are not the source column at the same coordinate — the band is not a plain crop\n...\n4/8 page(s) failed: p5, p6, p7, p8\n\n$ .venv/bin/python -c \"... render_pages.parse_model('p8') ...\"\nsubject_ids []        # p8 already sent a cast-free plate prompt; the cast came from the plate"
+    }
+   ]
+  },
+  {
+   "t": "11-04 09:47",
+   "phase": "Plates",
+   "title": "Measured the ground line of every plate before moving a single still",
+   "body": "Overlaid an 80 px grid on each plate and read it off. The caption scrim owns the bottom of the page: transparent at y=1000, fully opaque by y≈1078. That single number decides every placement in the book — feet land at y ≤ ~1030 or they disappear under the caption. Every placement in the tree before this measurement was a guess, and the ones that guessed high float.",
+   "evidence": [
+    {
+     "type": "img",
+     "src": "grid_p8.jpg",
+     "caption": "p8 with an 80 px grid: floor starts at y≈1000, the bed's footboard ends at 1080, the scrim covers everything below 1000. Red lines are 80 px, blue 160 px."
+    }
+   ]
+  },
+  {
+   "t": "11-04 09:52",
+   "phase": "Plates",
+   "title": "p5–p8 rendered cast-free — the duplicate cast left with the figures",
+   "body": "Re-rendered the four baked plates through their <code>## Plate Prompt</code> (<code>subject_ids: []</code>, figures negative). The duplicate children and dogs went with them, because they were never sprites: they were painted into the art. p2 and p3 were re-rendered too — they were the same picture, both the porch.",
+   "evidence": [
+    {
+     "type": "img",
+     "src": "baked_vs_layered.jpg",
+     "caption": "Top: the baked plates at 215c4dd (p5 has a fourth small figure, p6/p7 extra dogs, p8 two Ellies and two biscuits). Bottom: the same spreads layered — one still per character, placed by the page."
+    }
+   ]
+  },
+  {
+   "t": "11-04 09:55",
+   "phase": "Plates",
+   "title": "p8's empty setting drew a girl, because the place was named after her",
+   "body": "The cast-free prompt still painted a child into the bedroom. The clause was not the problem — the environment was called <em>Ellie's Bedroom</em>, and the model put Ellie in it. Renaming the setting to <em>Farmhouse Bedroom at Night</em> removed her in one render. The same class of leak hit the interiors: with no ceiling clause, p6 and p7 painted sky above the wall.",
+   "evidence": [
+    {
+     "type": "term",
+     "text": "$ git show dda1fbb -- Scripts/fountain2pages.py | grep -E '^[+-].*(Bedroom|ceiling)'\n-        \"name\": \"Ellie's Bedroom\",\n+        \"name\": \"Farmhouse Bedroom at Night\",\n+            \"...whitewashed stone walls, a low beamed ceiling closing the top of the frame\"\n+            \"...the room is enclosed on every side, no sky\""
+    }
+   ]
+  },
+  {
+   "t": "11-04 09:58",
+   "phase": "Plates",
+   "title": "…and the second interior pass drew a postcard instead of a room",
+   "body": "The first re-render of p7 came back with a rounded frame and a beige surround — the model painting a card, not a page — and p6 with its sink shoved into the far left and 60 % blank wall. Both were re-rendered again with the framing named in the page's <code>View:</code> line: floor in the bottom third, sink centred. Two renders spent on wording that should have been there from the start.",
+   "evidence": [
+    {
+     "type": "img",
+     "src": "plates_first_pass.jpg",
+     "caption": "First pass of the six re-renders. p7 still has rounded corners and a beige margin; p6 puts the sink at the left edge with the counter running out of frame."
+    }
+   ]
+  },
+  {
+   "t": "11-04 10:04",
+   "phase": "Gates",
+   "title": "Ten pages, one commit each for art, tooling and the handoff",
+   "body": "The baked → layered conversion landed as three commits so a bisect can tell art from tooling. One of them fixed a real crash found by the gate: <code>video_stories.py</code> read <code>CAST[tag][\"subject_id\"]</code> for every tag, and environments lost their LoRA id when the settings were split, so the video track died with <code>KeyError: 'subject_id'</code> the moment the fountain was the source again.",
+   "evidence": [
+    {
+     "type": "term",
+     "text": "$ Scripts/build_book.sh --check      # step 9 hits the video track\n  File \"Scripts/video_stories.py\", line 288, in build\n    \"subject_ids\": [CAST[t_][\"subject_id\"] for t_ in scene[\"tags\"] if t_ in CAST],\n                    ~~~~~~~~^^^^^^^^^^^^^^\nKeyError: 'subject_id'\n\n$ git log --oneline -3\ndda1fbb art: all eight spreads become layered — cast-free plates, per-page staging\nea4d9cc video: environments carry no LoRA id — stop reading subject_id off them\nfe2d2e0 docs: handoff for the layered pass"
+    }
+   ]
+  },
+  {
+   "t": "11-04 10:11",
+   "phase": "Cast",
+   "title": "“Are sprite sets for characters different in each page?” — no. Three files, one pose.",
+   "body": "The user asked what poses the book had. The honest answer was one standing still per character, reused across all eight spreads: 19 layer references, 3 files, 3 md5s. Every page was therefore the same three figures standing in a row facing camera, whatever the prose said.",
+   "evidence": [
+    {
+     "type": "term",
+     "text": "$ md5 Photoshop/biscuit/_sprites/*.png\nMD5 (Photoshop/biscuit/_sprites/biscuit.png) = a69c436b921681f148fc6c7bd3783710\nMD5 (Photoshop/biscuit/_sprites/dad.png) = 72abed8f32716c7d3342540dc41c9f64\nMD5 (Photoshop/biscuit/_sprites/ellie.png) = 85b5d240a0b00699506fb757a4b5da5c\n\n$ grep -c \"_sprites/\" Photoshop/biscuit/p*/page.layers.yaml | awk -F: '{s+=$2} END {print s\" layer references, 3 distinct files\"}'\n19 layer references, 3 distinct files"
+    },
+    {
+     "type": "blockquote",
+     "text": "Are sprite set for for chareacters different in each page? what pose in it? Spritesheet is fine but I just need characters pose in every page"
+    }
+   ]
+  },
+  {
+   "t": "11-04 10:14",
+   "phase": "Cast",
+   "title": "Picking a still per page was impossible: the generator rewrote the path",
+   "body": "The user's answer was “just pick a static png for each page”. That was already the design — except <code>build_layers()</code> hardcoded <code>_sprites/&lt;name&gt;.png</code>, so a page that named a different still had its choice silently reverted on the next regeneration. <code>placement_for()</code> now carries the image path (and later <code>flip</code>) through, which is the seam the whole rest of the run stands on.",
+   "evidence": [
+    {
+     "type": "term",
+     "text": "# before — every sprite path rewritten on each regeneration\nfor character, x, y, w, h in placement_for(page):\n    layers.append({... \"image\": f\"{SPRITE_DIR}/{character}.png\" ...})\n\n# after — the page's own choice survives\nfor placed in sprite_layers_for(page):\n    layer = {\"name\": placed[\"name\"], \"image\": placed[\"image\"], ...}\n    if placed.get(\"flip\"):\n        layer[\"flip\"] = placed[\"flip\"]\n\n$ git log --oneline -1\n8c99db8 book: keep the per-page static PNG that the page names"
+    }
+   ]
+  },
+  {
+   "t": "11-04 10:28",
+   "phase": "Poses",
+   "title": "“p8 biscuit was lying in the bed but now it is standing, respect the description”",
+   "body": "The turn of the run. Every page was staging a standing figure against prose that asked it to kneel, sleep, run or crouch, and the user rejected it page by page. Eighteen new stills were rendered — one per described action, sharing the identity text and changing only the pose clause — taking the library from 3 to 21.",
+   "evidence": [
+    {
+     "type": "blockquote",
+     "text": "for instance, p8 biscuit was lying in the bed but now it is standing, respect the description of the page and if video image is not suitable, generate a static image, review all the pages"
+    },
+    {
+     "type": "img",
+     "src": "pages_standing.jpg",
+     "caption": "What the user was looking at: p5–p8 with every character standing — a puppy upright on a bed it is asleep in, Dad upright where he kneels."
+    }
+   ]
+  },
+  {
+   "t": "11-04 10:33",
+   "phase": "Poses",
+   "title": "“Sleeping” came back sitting, and “play-bow” came back a rear view",
+   "body": "Two pose clauses failed the same way: the model defaults to whatever stance it draws best. <em>lying curled up asleep in a tight ball</em> produced a sitting dog with its eyes closed, and the bow produced a back view. Both were re-described in terms of the body — “lying down flat … all four legs tucked … no upright stance at all” — and the bow was replaced with a leap the model can actually draw.",
+   "evidence": [
+    {
+     "type": "img",
+     "src": "biscuit_first_batch.jpg",
+     "caption": "First biscuit batch: “sleeping” (4th tile) is a sitting dog; “play-bow” (3rd) is standing. Both were re-rendered, and the bow became jumping-up."
+    }
+   ]
+  },
+  {
+   "t": "11-04 10:41",
+   "phase": "Poses",
+   "title": "Every prop the pose named was painted into the still",
+   "body": "Four first-cut stills came back carrying the scene instead of the body: <em>playing with a small puppy</em> drew a second puppy, <em>over a stone sink</em> drew its own basin, <em>sitting on a chair</em> drew the chair, <em>hand on a door frame</em> drew a door. Each of those duplicates something the plate already has, so all four were re-rendered body-only. The rule went into the handoff: name the pose, not the scene.",
+   "evidence": [
+    {
+     "type": "img",
+     "src": "prop_leaks.jpg",
+     "caption": "The four rejects, each labelled with the prop that leaked into it. None of these shipped."
+    }
+   ]
+  },
+  {
+   "t": "11-04 10:52",
+   "phase": "Poses",
+   "title": "A puppy that chases the way she runs needed a mirror, not a second render",
+   "body": "The running still faces left; p4 has Ellie running right with the puppy behind her. Re-rendering would have cost another identity drift, so <code>create_layered_psd.py</code> grew <code>flip: horizontal|vertical</code> — validated, applied after the chroma key, and emitted into the layer PNG so the Lua and the PSD see the same pixels.",
+   "evidence": [
+    {
+     "type": "term",
+     "text": "# Photoshop/biscuit/p4/page.layers.yaml\n- name: biscuit\n  image: Photoshop/biscuit/_sprites/biscuit/running.png\n  flip: horizontal\n  x: 875\n  y: 896\n  width: 288\n  height: 384\n\n$ git log --oneline -1\n017757c art: stage each page with the still its prose asks for"
+    }
+   ]
+  },
+  {
+   "t": "11-04 10:56",
+   "phase": "Poses",
+   "title": "Twenty-one stills, and every page now picks by name",
+   "body": "The library: ellie 8 poses, biscuit 7, dad 5, one prop. Boxes are no longer typed by hand — the still is chroma-keyed exactly as the compositor will key it, its content bbox measured, and the layer box solved from <em>(content-centre X, feet Y, content height)</em>. A curled or seated pose is a different height with a different ground contact, so the fractions that worked for a standing figure float it.",
+   "evidence": [
+    {
+     "type": "img",
+     "src": "pose_library.jpg",
+     "caption": "The whole library, keyed on the same sage the catalogue uses. 21 stills where the run started with 3."
+    }
+   ]
+  },
+  {
+   "t": "11-04 11:14",
+   "phase": "Mud",
+   "title": "“I need a muddy biscuit, and the muddy pool”",
+   "body": "The prose had been carrying mud for eight pages — “a muddy little stranger”, then a bath — and no page showed either the dirt or where it came from. Two assets were missing: the puddle on p4's chalk path, and a dirty puppy for p5.",
+   "evidence": [
+    {
+     "type": "blockquote",
+     "text": "One caveat I notice is a biscuit seems running into mud pool, and washed in the stroy, I need a muddy biscuit, and the muddy pool or anthing where biscuit get dirty, create those missing crops"
+    }
+   ]
+  },
+  {
+   "t": "11-04 11:18",
+   "phase": "Mud",
+   "title": "The puddle rendered; the splash rendered a child standing in a puddle",
+   "body": "Props are rendered on the same flat backdrop as the cast and keyed the same way, which works for a puddle. It does not work for “a splash”: asked for thrown mud with no character, the model drew a boy standing in it. That asset was dropped rather than shipped — the puddle plus muddy paws carry the story.",
+   "evidence": [
+    {
+     "type": "img",
+     "src": "mud_props.jpg",
+     "caption": "Left: the muddy still. Right: props/mud-pool, which shipped. Bottom: props/mud-splash, which came back as a child and was deleted."
+    }
+   ]
+  },
+  {
+   "t": "11-04 11:21",
+   "phase": "Mud",
+   "title": "Three prompts would not dirty a puppy; compositing did",
+   "body": "“Caked in mud up to the shoulders”, “the whole lower half brown”, “dripping off the fur” — all three came back with two discreet patches and clean paws. So <code>Scripts/mud_overlay.py</code> builds the still instead: the sitting pose, its brown sampled from the page's own mud-pool texture, scattered as blobs across the lower body with the face left readable. The first two attempts are in the figure: tiling the puddle's interior repeated its swirls, and dividing colour by an already-thinned opacity came out white.",
+   "evidence": [
+    {
+     "type": "img",
+     "src": "mud_attempts.jpg",
+     "caption": "pass 1: puddle texture tiled — visible repeating rings. pass 2: colour divided by clipped weight — white. shipped: splatter blobs, deterministic on seed 7."
+    }
+   ]
+  },
+  {
+   "t": "11-04 11:25",
+   "phase": "Mud",
+   "title": "Props became first-class layers, under the cast",
+   "body": "A prop is not a cast member, so <code>sprite_layers_for()</code> now carries every authored <code>_sprites/</code> layer through the generator — cast and prop, in the order the page wrote them, so the puddle sits under the puppy. Prop boxes are solved from content centre and width, because a puddle lies on the ground rather than standing on feet.",
+   "evidence": [
+    {
+     "type": "img",
+     "src": "mud_pages.jpg",
+     "caption": "p4: the mud_pool layer on the chalk path — the cause. p5: biscuit/muddy, caked from the chest down — the effect."
+    }
+   ]
+  },
+  {
+   "t": "11-04 11:34",
+   "phase": "Catalogue",
+   "title": "“Create a new book, biscuit_sprites … find a reference sprite page”",
+   "body": "The story book stages one still per page, so 21 poses are invisible in the book you read. The reference was found where the user said it was: <code>Solar2D/App/biscuit_design/components/sprite/</code>, the design book's <em>sprite</em> bench — cream card, dark stage panel, title and legend, sheet in a uniform grid (<code>docs/DESIGN-BOOK-PAGES.md</code> §2.5).",
+   "evidence": [
+    {
+     "type": "blockquote",
+     "text": "ok. Let's create a new book, biscuit_sprites, and we collect all the sprites in pages, you find a reference sprite page in biscuit_design book"
+    }
+   ]
+  },
+  {
+   "t": "11-04 11:38",
+   "phase": "Catalogue",
+   "title": "One library, two books: the second book is generated, not drawn",
+   "body": "Rather than a second pipeline, <code>paths.py</code> learned one variable — <code>KWIK_BOOK</code>, defaulting to <code>biscuit</code> — so the same three transforms build either book. <code>Scripts/sprites_book.py</code> authors five pages of <code>page.layers.yaml</code> from the still library; everything after that is the code path that was already green.",
+   "evidence": [
+    {
+     "type": "img",
+     "src": "pipeline_two_books.png",
+     "caption": "Both books run through create_layered_psd.py → layers2lua.py → asset_gate.py; only the authoring step differs. Real paths and counts."
+    }
+   ]
+  },
+  {
+   "t": "11-04 11:41",
+   "phase": "Catalogue",
+   "title": "Five pages, 109 layer images, asset gate green",
+   "body": "ellie (8 stills), biscuit (7), dad (5), props (1), and a contact page with all 21 at thumbnail size. Stills are read live from <code>Photoshop/biscuit/_sprites/</code>, so the catalogue cannot drift from the art the story pages stage — add a pose, re-run, it appears on its character's page and on <code>all</code>.",
+   "evidence": [
+    {
+     "type": "term",
+     "text": "$ Scripts/build_sprites_book.sh --check\n== 3/4 YAML -> Kwik layer Lua + installed assets + index.lua\nok: 0 written, 114 unchanged\n== 4/4 asset gate (installed PNGs vs sources)\nok: 5/5 pages, 109/109 layer images match\n\nok: catalogue pages and generated files agree"
+    }
+   ]
+  },
+  {
+   "t": "11-04 16:55",
+   "phase": "Colour",
+   "title": "The colour pass: pinholes, a double key, and a near-black panel",
+   "body": "Five follow-up commits fixed what a page of stills makes obvious. The chroma key had left pinholes inside the muddy still (<code>Scripts/fix_sprite_holes.py</code>); a layer that was already a cut-out was being keyed a second time, eating its edge; and the catalogue's stage panel was a #14110D slab fighting the book's cream and earth palette. It is sage #5C6652 now — the same tone as the design book's thumbnail grid.",
+   "evidence": [
+    {
+     "type": "img",
+     "src": "pinholes.jpg",
+     "caption": "The muddy still on light paper: key pinholes on the chest and belly before ef15c24, gone after (holes filled, and the key skipped on an image that is already a cut-out)."
+    },
+    {
+     "type": "img",
+     "src": "panel_colour.jpg",
+     "caption": "The ellie page before (panel #14110D) and after (#5C6652) — measured from the installed panel.png, 1800×930, same file size."
+    }
+   ]
+  },
+  {
+   "t": "11-04 17:20",
+   "phase": "Colour",
+   "title": "The five catalogue pages as they now ship",
+   "body": "Cream card, sage stage panel, every frame labelled with its pose. The layout is the design book's sprite bench; the job is different — that bench proves one sheet through a loader, this book is the library with names on it.",
+   "evidence": [
+    {
+     "type": "img",
+     "src": "catalogue_pages.jpg",
+     "caption": "ellie, biscuit, dad, props and all — composited from the installed layer PNGs, so this is the artifact, not a mock."
+    }
+   ]
+  },
+  {
+   "t": "11-04 17:22",
+   "phase": "Gates",
+   "title": "Both books green, in one pass each",
+   "body": "The story book's nine steps and the catalogue's four both exit 0. The chart is the one measured claim worth keeping: the cast-free conversion barely moved p1–p4 — they were already layered — and dropped p5–p8 hard, because on those pages the figures left the plate. That is the change, measured, not a loss of detail.",
+   "evidence": [
+    {
+     "type": "img",
+     "src": "plate_texture.png",
+     "caption": "Laplacian std per plate, baked (215c4dd) vs cast-free (HEAD), measured from art/bg.png. p5–p8: 21.1/20.4/20.8/14.9 → 13.6/8.5/9.4/7.8 — the cast left the plate. p1–p4 are unchanged within 0.9."
+    },
+    {
+     "type": "term",
+     "text": "$ Scripts/build_book.sh --check\nok: 10/10 pages, 47/47 layer images match\nok: 10/10 page(s) — bleed is a crop, no reflection, seams interior-like\nok: 45 derived video files match the sources\nok: sources and generated files agree\n\n$ Scripts/build_sprites_book.sh --check\nok: 5/5 pages, 109/109 layer images match\nok: catalogue pages and generated files agree"
+    }
+   ]
+  }
+ ],
+ "ledger": {
+  "cols": [
+   "turn",
+   "what was asked",
+   "what landed"
+  ],
+  "rows": [
+   {
+    "id": "09:41",
+    "title": "continue the handoff",
+    "evidence": "dda1fbb · 10/10 pages, 47/47 layer images · overscan green"
+   },
+   {
+    "id": "10:11",
+    "title": "what poses exist?",
+    "evidence": "3 files / 19 references measured; library built to 21 stills"
+   },
+   {
+    "id": "10:14",
+    "title": "just pick a static png per page",
+    "evidence": "8c99db8 · placement_for carries image + flip"
+   },
+   {
+    "id": "10:28",
+    "title": "respect the description of the page",
+    "evidence": "017757c · 16 stills, one per action · 8/8 pages re-staged"
+   },
+   {
+    "id": "11:14",
+    "title": "a muddy biscuit and the pool",
+    "evidence": "c272503 · props/mud-pool + biscuit/muddy · p4, p5 carry them"
+   },
+   {
+    "id": "11:34",
+    "title": "new book biscuit_sprites",
+    "evidence": "76d20b4 · 5 pages, 109/109 layer images, index.lua"
+   },
+   {
+    "id": "16:55",
+    "title": "colour issues (user pass)",
+    "evidence": "ef15c24 f44b826 9edd2fa 55c5797 bef66d0 · panel #5C6652, pinholes closed"
+   }
+  ]
+ },
+ "panels": [
+  {
+   "title": "What landed",
+   "items": [
+    "<strong>All eight spreads are layered.</strong> Cast-free plates, one still per character, placed by <code>page.layers.yaml</code>. The duplicate children and dogs are gone because they were painted into the plate, not composited.",
+    "<strong>Each page stages its own prose.</strong> Ellie walks, runs, crouches, washes, sits and sleeps; Dad kneels and holds a towel; Biscuit bounds, jumps, sits, shakes and lies curled on the pillow. 21 stills from 3.",
+    "<strong>The mud exists.</strong> <code>props/mud-pool</code> on p4 and a composited <code>biscuit/muddy</code> on p5 — the cause and the effect the caption had been referring to for eight pages.",
+    "<strong>A second book, generated.</strong> <code>biscuit_sprites</code>: 5 pages, 109 installed layer images, built by the same transforms through one <code>KWIK_BOOK</code> switch.",
+    "<strong>Gates, not adjectives.</strong> <code>build_book.sh --check</code> and <code>build_sprites_book.sh --check</code> both exit 0: 10/10 and 5/5 pages, 47/47 and 109/109 layer images, overscan and the video track green."
+   ]
+  },
+  {
+   "title": "What did not land",
+   "items": [
+    "<span class=\"bad\">Identity drifts between poses.</span> Each still is a fresh render: the pinafore sage, fur markings and face change slightly from pose to pose. The identity-preserving route is re-posing from a reference image — the <code>qwen-image-edit</code> pack is 28.55 GB and not installed.",
+    "<span class=\"bad\">The pencil shadow pad survives the key.</span> Invisible on painted ground, it reads as a small pale pad under the seated stills on p7 and against the catalogue's sage panel.",
+    "<span class=\"bad\">Nothing checks the page → still table.</span> <code>POSES</code> in <code>render_layered.py</code>, the page table in the handoff and <code>book.fountain</code> have to agree by hand; change an action line and the still must be re-chosen manually.",
+    "<span class=\"bad\">p4's gate still renders closed</span> though the brief says open — the <code>View:</code> line names it and the model ignores it. Same class as p3's door, which needed the wording in the view, not the environment.",
+    "<span class=\"bad\">The cover is still baked</span> with the cast in the art — deliberate for now, but it is the one spread that cannot be re-staged.",
+    "<span class=\"bad\">Catalogue furniture is flat rects.</span> The reference page has a rounded card; the pipeline draws fills, so the card and panel are sharp-edged, and the props page carries a lot of empty panel."
+   ]
+  }
+ ],
+ "footer": "Sources: <code>git log</code> (12 commits, 2026-11-04) · <code>docs/HANDOFF-BG-STYLE.md</code> · <code>docs/PIPELINE.md</code> · <code>docs/evidence/final_p*.png</code> and <code>biscuit-sprites-pages.jpg</code> · <code>Scripts/render_layered.py</code> POSES · <code>Scripts/mud_overlay.py</code> · <code>Scripts/sprites_book.py</code> · batch logs in <code>~/GitHub/guaardvark/data/uploads/Images/</code> · figures regenerated by <code>docs/journey/figures/make_sprite_book_figures.py</code>"
+}

@@ -4,46 +4,49 @@
 
 ## Scene Information
 - Page: p5 · Spread: 5 · Source: book.fountain "EXT. FARMHOUSE DOORSTEP - LATE AFTERNOON"
-- Action: @dad kneels on the doorstep with the basket of wildflowers beside him, examining @biscuit's muddy paws; @biscuit sits very still and very small; @ellie crouches close, hopeful.
-- Tags: @biscuit @dad @ellie
+- Action: @dad kneels on the worn stones of @doorstep with the basket of wildflowers beside him, examining @biscuit's muddy paws; @biscuit sits very still and very small; @ellie crouches close, hopeful. Rich gouache with a full tonal range: deep warm darks in the shadows, clean bright highlights, saturated earthy colour, no haze, no washed-out grey wash, sharp painted edges.
+- Tags: @biscuit @dad @doorstep @ellie
 
 ## Backgrounds
 ### bg
-- Subject: none tagged; scenery carries the scene
+- Subject: @doorstep — a low, close view of the cottage's worn stone doorstep and flagstone apron, the base of the drystone wall, a boot scraper and a clay pot, gravel and grass tufts at the edges, the doorway itself out of frame above — a ground-level, intimate composition
 - Source: `Photoshop/biscuit/p5/art/bg.png` (rendered art zimage-turbo -> 1536x1024 -> upscale 1920x1280)
 - Size: 2776x1440 (overscan) · Safe composition: 1920x1280 · Aspect: 1.928 / 1.5
 - Plate: both sizes are centre crops of `art/bg-large.png` — the page at 1920x1280, the bleed at 2776x1440 — so the outer 428 px / 80 px are real pixels of the approved art, not a reflection. Nothing essential lives there.
 
 ## Characters
 ### biscuit
-- Cast: 16 · Trigger: biscuit_v1 · Mode: baked
+- Cast: 16 · Trigger: biscuit_v1 · Mode: layered
 - Description: a small scruffy terracotta-coloured puppy with one white ear, a knotted teal bandana, short legs and a feathery tail
 - State: as briefed in the action line
-- Placement: baked into the bg plate
+- Sprite: `Photoshop/biscuit/_sprites/biscuit/muddy.png` · Placement: centre (998, 886), 260x348 PSD px · chroma-key auto
 
 ### dad
-- Cast: 17 · Trigger: dadfarm_v1 · Mode: baked
+- Cast: 17 · Trigger: dadfarm_v1 · Mode: layered
 - Description: a tall lean farmer with a short grey beard, a soft green flat cap, a rust-coloured wool jumper with patched elbows, dark brown corduroy trousers and muddy boots
 - State: as briefed in the action line
-- Placement: baked into the bg plate
+- Sprite: `Photoshop/biscuit/_sprites/dad/kneeling.png` · Placement: centre (610, 726), 548x730 PSD px · chroma-key auto
 
 ### ellie
-- Cast: 15 · Trigger: ellie_v1 · Mode: baked
+- Cast: 15 · Trigger: ellie_v1 · Mode: layered
 - Description: a seven-year-old girl with warm brown skin and short springy dark curls held back by a mustard-yellow ribbon, round gold-rimmed glasses, a sage-green pinafore dress with a patch pocket over a cream long-sleeve shirt, cream tights and little red leather boots
 - State: as briefed in the action line
-- Placement: baked into the bg plate
+- Sprite: `Photoshop/biscuit/_sprites/ellie/crouching.png` · Placement: centre (1335, 804), 368x490 PSD px · chroma-key auto
 
 ## Assets
-- Photoshop/biscuit/p5/art/bg.png (rendered source: background plate)
+- Photoshop/biscuit/p5/art/bg.png (rendered source: background plate, characters removed)
 - bg provenance (one larger source, two concentric crops):
-  - `Photoshop/biscuit/p5/art/bg.png` — 1920x1280, 4347668 bytes, md5 e325b80a8d937d6e278fb75c9d80ed6f
-  - `Photoshop/biscuit/p5/art/bg-large.png` — 2776x1852, 7666076 bytes, md5 ae1e583edab78dc3506125512aa595d3
+  - `Photoshop/biscuit/p5/art/bg.png` — 1920x1280, 3670576 bytes, md5 c18ca2b6db0e6d590e0050bdf45c7200
+  - `Photoshop/biscuit/p5/art/bg-large.png` — 2776x1852, 6237200 bytes, md5 dc1209bdfe71ed0f22844def014afc3e
     — the approved 1920x1280 plate enlarged once (near-lossless, `Scripts/upscale_plates.py`); every pixel of the plate below is a real pixel of the approved art, nothing is repeated or reflected;
-  - `Photoshop/biscuit/p5/png/bg.png` — 2776x1440, 7171089 bytes, md5 4bdd19588c854ea6b0f057688a6e0883
+  - `Photoshop/biscuit/p5/png/bg.png` — 2776x1440, 5924556 bytes, md5 c0389b5dc91ac76f67719744bb23a096
     — the centre 2776x1440 crop of bg-large.png (crop: {'top': 206, 'bottom': 206}); its own centre 1920x1280 is the page plate, pixel-for-pixel concentric;
     overscan: crop-from-larger-source (source 2776x1852, page 1920x1280 centre, bleed 2776x1440 centre, no reflection);
     this is the plate both the PSD `bg` layer and `bg.lua` carry (the `Solar2D/App/biscuit/assets/images/p5/bg.png` the Simulator loads).
   - `Scripts/asset_gate.py` proves the chain: the PSD bg layer and the installed PNG must both hash to png/bg.png.
+- Photoshop/biscuit/_sprites/dad/kneeling.png (character sprite, flat backdrop keyed out)
+- Photoshop/biscuit/_sprites/biscuit/muddy.png (character sprite, flat backdrop keyed out)
+- Photoshop/biscuit/_sprites/ellie/crouching.png (character sprite, flat backdrop keyed out)
 - Photoshop/biscuit/p5/png/*.png (per-layer, from page.layers.yaml)
 - Photoshop/biscuit/p5/page.psd
 - Solar2D/App/biscuit/components/p5/layers/*.lua (emitted)
@@ -66,9 +69,34 @@ Characters (keep every detail identical):
 - Dad: a tall lean farmer with a short grey beard, a soft green flat cap, a rust-coloured wool jumper with patched elbows, dark brown corduroy trousers and muddy boots
 - Ellie: a seven-year-old girl with warm brown skin and short springy dark curls held back by a mustard-yellow ribbon, round gold-rimmed glasses, a sage-green pinafore dress with a patch pocket over a cream long-sleeve shirt, cream tights and little red leather boots
 
-Scene: Dad kneels on the doorstep with the basket of wildflowers beside him, examining Biscuit's muddy paws; Biscuit sits very still and very small; Ellie crouches close, hopeful.
+Setting:
+- Farmhouse Doorstep: a low, close view of the cottage's worn stone doorstep and flagstone apron, the base of the drystone wall, a boot scraper and a clay pot, gravel and grass tufts at the edges, the doorway itself out of frame above — a ground-level, intimate composition
+
+Scene: Dad kneels on the worn stones of Farmhouse Doorstep with the basket of wildflowers beside him, examining Biscuit's muddy paws; Biscuit sits very still and very small; Ellie crouches close, hopeful. Rich gouache with a full tonal range: deep warm darks in the shadows, clean bright highlights, saturated earthy colour, no haze, no washed-out grey wash, sharp painted edges.
+
+Full-bleed landscape: the scene runs to every edge of the frame — no border, no margin, no frame, no vignette, no white surround.
+
+Colour: rich, well-saturated gouache pigment — deep meadow greens, warm terracotta stone, clear blue sky. Not washed out, not pastel, not faded.
 
 Composition: the whole scene inside a 3:2 landscape frame, figures centred, nothing essential near the edges.
+```
+
+## Plate Prompt
+
+<!-- the bg plate render for this layered page: setting only, no cast, and no character LoRA ids are sent with it -->
+```text
+Hand-painted children's picture-book illustration in gouache and coloured pencil on textured paper: muted earthy palette of mustard, terracotta, sage and cream, simple flat shapes with visible brush edges, gentle paper grain, warm afternoon light. No 3D render, no photorealism, no glossy mascot look, no text, no lettering, no watermarks.
+
+Setting:
+- Farmhouse Doorstep: a low, close view of the cottage's worn stone doorstep and flagstone apron, the base of the drystone wall, a boot scraper and a clay pot, gravel and grass tufts at the edges, the doorway itself out of frame above — a ground-level, intimate composition
+
+Empty setting: no characters, no people, no animals, no figures anywhere in the frame — the scene is staged with nothing in it.
+
+Full-bleed landscape: the scene runs to every edge of the frame — no border, no margin, no frame, no vignette, no white surround.
+
+Colour: rich, well-saturated gouache pigment — deep meadow greens, warm terracotta stone, clear blue sky. Not washed out, not pastel, not faded.
+
+View: close, ground-level view of the doorstep stones, the wall base across the frame
 ```
 
 ## Generation

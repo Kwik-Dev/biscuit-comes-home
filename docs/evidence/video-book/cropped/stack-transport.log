@@ -1,0 +1,15 @@
+# page-level transport on a stacked page — 2026-11-03 15:50 JST
+# bath-time has 3 layers; the bar lives on the first one (controls = false on the rest).
+# probe taps the plate's own handler and reads every layer's texture.
+
+before-pause  bath-biscuit_video_ogv ct=1.612 playing=true | bath-dad_video_ogv ct=1.612 playing=true | bath-ellie_video_ogv ct=1.612 playing=true
+tap pause on bath-biscuit_video_ogv
+after-pause  bath-biscuit_video_ogv ct=1.612 playing=false | bath-dad_video_ogv ct=1.612 playing=false | bath-ellie_video_ogv ct=1.612 playing=false
+after-pause+1.2s  bath-biscuit_video_ogv ct=1.612 playing=false | bath-dad_video_ogv ct=1.612 playing=false | bath-ellie_video_ogv ct=1.612 playing=false
+tap play
+after-play  bath-biscuit_video_ogv ct=1.612 playing=true | bath-dad_video_ogv ct=1.612 playing=true | bath-ellie_video_ogv ct=1.612 playing=true
+tap restart
+after-restart  bath-biscuit_video_ogv ct=1.116 playing=true | bath-dad_video_ogv ct=1.116 playing=true | bath-ellie_video_ogv ct=1.116 playing=true
+tap stop
+after-stop  bath-biscuit_video_ogv ct=0.000 playing=false | bath-dad_video_ogv ct=0.000 playing=false | bath-ellie_video_ogv ct=0.000 playing=false
+PROBE DONE

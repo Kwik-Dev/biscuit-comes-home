@@ -446,3 +446,31 @@ macOS target from the plugin's sources before claiming the video path works ther
 - It does not re-render the approved art. An i2v clip starts from the plate and
   animates *it*; a re-render would change composition and invalidate every md5 in
   `page.model.md` (HANDOFF §3).
+
+
+## 8. Plugin fix: `stop()` rewinds instead of freeing the decoder
+
+The class needed two identical copies of every clip (`<slug>.ogv` and
+`<slug>_b.ogv`) because `plugin.movie` could not reopen a path and its `stop()`
+destroyed the texture. That is fixed in `~/GitHub/plugin_movie`, branch
+`feature/macos-ios`, commit *"stop() rewinds in place instead of freeing the
+decoder"*: `stop()` frees the decoded frames, stops the decode thread, reopens the
+same path and starts decoding again with `elapsed = 0`.
+
+Measured through the C API on the Simulator:
+
+```
+t=1.0s   currentTime=1.00  isPlaying=true
+stop()   currentTime=0.00  isActive=true
+play()   currentTime=0.00  isPlaying=true     (no crash)
++0.8s    currentTime=0.80  isActive=true
+```
+
+`currentTime` is media time — the running sum of the deltas passed to `update()`.
+It reads like a wall clock only when `update()` is driven from two places at once
+(`newMovieRect` installs its own updater; a client adding a second one doubles it).
+
+Consequences for this repo: the `_b` duplicates are gone from `out/` and from the
+book's assets, `ogv.lua`'s `restart()` is `stop()` + `play()`, and
+`Solar2D/build.settings` no longer declares `plugin.movie` while developing —
+declaring it downloads the marketplace build over the fixed one.

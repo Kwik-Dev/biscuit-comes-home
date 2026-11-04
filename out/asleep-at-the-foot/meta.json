@@ -1,0 +1,23 @@
+{
+  "page": "p8",
+  "name": "asleep-at-the-foot",
+  "chosen": "raw/2026-11-03_101009_chroma_asleep_foot.mp4",
+  "takes": [
+    "raw/2026-11-02_202555.mp4",
+    "raw/2026-11-03_101009_chroma_asleep_foot.mp4"
+  ],
+  "batch_id": "VideoBatch_11-02-2026_062414_015",
+  "render": {
+    "model": "wan22-14b-i2v",
+    "width": 512,
+    "height": 288,
+    "fps": 16,
+    "duration_frames": 25,
+    "num_inference_steps": 4,
+    "speed_profile": "lightx2v-4"
+  },
+  "keyed": "#00B140",
+  "rendered_at": "2026-11-02T20:25:55",
+  "seconds": 101.3,
+  "note": "keyed page: flat #00B140 take from the sprite composite (chroma_asleep_foot), key purity 1.000; the scenic plate take stays in raw/ and in out/_superseded/scenic_clips/"
+}

@@ -13,6 +13,24 @@ layers:
   crop:
     top: 206
     bottom: 206
+- name: ellie
+  image: Photoshop/biscuit/_sprites/ellie/sleeping.png
+  x: 569
+  y: 730
+  width: 508
+  height: 676
+  fit: contain
+  transparent_color: auto
+  transparent_tolerance: 40
+- name: biscuit
+  image: Photoshop/biscuit/_sprites/biscuit/sleeping.png
+  x: 1377
+  y: 591
+  width: 400
+  height: 534
+  fit: contain
+  transparent_color: auto
+  transparent_tolerance: 40
 - name: caption_scrim
   x: 960
   y: 1140

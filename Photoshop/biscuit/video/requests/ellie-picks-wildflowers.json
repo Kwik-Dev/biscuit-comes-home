@@ -1,0 +1,32 @@
+{
+  "story": "p1",
+  "endpoint": "POST /api/batch-video/generate/image",
+  "body": {
+    "image_paths": [
+      "/Users/ymmtny/workspace/kwik/biscuit-comes-home/Photoshop/biscuit/video/frames/ellie-picks-wildflowers.png"
+    ],
+    "prompt": "Hand-painted children's picture-book illustration in gouache and coloured pencil on textured paper: muted earthy palette of mustard, terracotta, sage and cream, simple flat shapes with visible brush edges, gentle paper grain, warm afternoon light. No 3D render, no photorealism, no glossy mascot look, no text, no lettering, no watermarks.\n\nAnimate the supplied illustration of this scene:\nEllie walks through the wildflower meadow below Meadow, picking flowers, a happy smile, a small bunch already in her hand. Morning light, bees, a path winding back to the gate.\n\nMotion: Ellie walks a few steps through the meadow below the farmhouse, bends to pick one flower and adds it to the small bunch already in her hand; grass parts around her boots, a bee crosses the foreground, her pinafore swings. The path and the gate stay still.\n\nCamera: gentle lateral track right, keeping Ellie centred\n\nKeep the reference frame exactly: same characters, same faces, same palette, same brushwork, same layout. Nothing enters or leaves the frame that the motion does not describe. No text, no lettering, no new objects. 5 s at 24 fps, seamless loop-safe start and end.",
+    "model": "wan22-5b",
+    "width": 1280,
+    "height": 720,
+    "fps": 24,
+    "duration_frames": 121,
+    "num_inference_steps": 30,
+    "interpolation_multiplier": 2,
+    "prompt_style": "hand_drawn",
+    "enhance_prompt": false,
+    "negative_prompt": "text, lettering, subtitles, watermark, signature, logo, frame border, blur, low resolution, jpeg artifacts, extra limbs, extra fingers, duplicate character, second puppy, style drift, photorealistic, 3D render, glossy mascot look, face morphing, melting features, flicker, camera shake, colour shift",
+    "seed": 1984254460,
+    "metadata": {
+      "upscale": false,
+      "high_consistency": true
+    }
+  },
+  "expect": {
+    "frames": 121,
+    "seconds": 5.042,
+    "assembly_start_s": 5.042,
+    "assembly_end_s": 10.084,
+    "master": "1920x1080"
+  }
+}

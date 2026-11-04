@@ -4,12 +4,12 @@
 
 ## Scene Information
 - Page: cover · Spread: cover · Source: book.fountain "EXT. FARMHOUSE MEADOW - DAY"
-- Action: @ellie kneels in the wildflower meadow with @biscuit in her arms, both laughing; @farmhouse behind them, warm afternoon light, empty sky in the upper third for the title lockup. No lettering in the art.
-- Tags: @biscuit @ellie @farmhouse
+- Action: @ellie kneels in the wildflower meadow with @biscuit in her arms, both laughing; @meadow behind them, warm afternoon light, empty sky in the upper third for the title lockup. No lettering in the art.
+- Tags: @biscuit @ellie @meadow
 
 ## Backgrounds
 ### bg
-- Subject: @farmhouse (18) — a weathered stone cottage with a slate roof, a small sage-green door under a climbing rose, a leaning wooden gate and a low stone wall, in a wildflower meadow with a winding chalk path, rolling green hills and a soft cloudy sky behind
+- Subject: @meadow — a wide wildflower meadow of tall grasses, ox-eye daisies and buttercups on a gentle slope, a narrow mown path winding away to a distant wooden gate; rolling green hills and a broad soft sky beyond, the stone cottage only a small shape on the far ridge — the meadow fills the frame and the sky owns the upper third
 - Source: `Photoshop/biscuit/cover/art/bg.png` (rendered art zimage-turbo -> 1536x1024 -> upscale 1920x1280)
 - Size: 2776x1440 (overscan) · Safe composition: 1920x1280 · Aspect: 1.928 / 1.5
 - Plate: both sizes are centre crops of `art/bg-large.png` — the page at 1920x1280, the bleed at 2776x1440 — so the outer 428 px / 80 px are real pixels of the approved art, not a reflection. Nothing essential lives there.
@@ -59,9 +59,13 @@ Characters (keep every detail identical):
 - Ellie: a seven-year-old girl with warm brown skin and short springy dark curls held back by a mustard-yellow ribbon, round gold-rimmed glasses, a sage-green pinafore dress with a patch pocket over a cream long-sleeve shirt, cream tights and little red leather boots
 
 Setting:
-- Farmhouse Meadow: a weathered stone cottage with a slate roof, a small sage-green door under a climbing rose, a leaning wooden gate and a low stone wall, in a wildflower meadow with a winding chalk path, rolling green hills and a soft cloudy sky behind
+- Meadow: a wide wildflower meadow of tall grasses, ox-eye daisies and buttercups on a gentle slope, a narrow mown path winding away to a distant wooden gate; rolling green hills and a broad soft sky beyond, the stone cottage only a small shape on the far ridge — the meadow fills the frame and the sky owns the upper third
 
-Scene: Ellie kneels in the wildflower meadow with Biscuit in her arms, both laughing; Farmhouse Meadow behind them, warm afternoon light, empty sky in the upper third for the title lockup. No lettering in the art.
+Scene: Ellie kneels in the wildflower meadow with Biscuit in her arms, both laughing; Meadow behind them, warm afternoon light, empty sky in the upper third for the title lockup. No lettering in the art.
+
+Full-bleed landscape: the scene runs to every edge of the frame — no border, no margin, no frame, no vignette, no white surround.
+
+Colour: rich, well-saturated gouache pigment — deep meadow greens, warm terracotta stone, clear blue sky. Not washed out, not pastel, not faded.
 
 Composition: the whole scene inside a 3:2 landscape frame, figures centred, nothing essential near the edges.
 ```
@@ -70,5 +74,5 @@ Composition: the whole scene inside a 3:2 landscape frame, figures centred, noth
 - Art direction: Hand-painted children's picture-book illustration in gouache and coloured pencil on textured paper: muted earthy palette of mustard, terracotta, sage and cream, simple flat shapes with visible brush edges, gentle paper grain, warm afternoon light. No 3D render, no photorealism, no glossy mascot look, no text, no lettering, no watermarks.
 - model: zimage-turbo · style: artistic · auto_enhance: false
 - negative: text, lettering, watermark, signature, logo, title, words, letters, duplicate characters, extra limbs, deformed hands
-- subject_ids: [15, 16, 18] · size: 1536x1024 → upscale 1920x1280 → bg 2776x1440 via extend
-- triggers applied by the backend, never typed by hand: biscuit_v1, ellie_v1, farmstead_v1
+- subject_ids: [15, 16] · size: 1536x1024 → upscale 1920x1280 → bg 2776x1440 via extend
+- triggers applied by the backend, never typed by hand: biscuit_v1, ellie_v1

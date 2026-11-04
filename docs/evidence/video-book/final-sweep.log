@@ -1,0 +1,108 @@
+########## biscuit-comes-home
+init
+create: name= biscuit-comes-home_video video= assets/videos/biscuit-comes-home.ogv book= biscuit-video poster= true plugin= true
+  videoPath= App/biscuit-video/assets/videos/biscuit-comes-home.ogv
+  _spawnVideo path= App/biscuit-video/assets/videos/biscuit-comes-home.ogv  plugin= true
+  _spawnVideo OK rect= table: 0x8b1015b80  texture= userdata
+didShow
+  capture  final_biscuit-comes-home.png  ok= true   nil
+  +1.5s inSceneGroup= true  controlsInSceneGroup= true
+  +1.5s visible= true  alpha= 1  w= 480  h= 270  currentTime= 1.55  effectSet= true  posterVisible= false
+########## ellie-picks-wildflowers
+init
+create: name= ellie-picks-wildflowers_video video= assets/videos/ellie-picks-wildflowers.ogv book= biscuit-video poster= true plugin= true
+  videoPath= App/biscuit-video/assets/videos/ellie-picks-wildflowers.ogv
+  _spawnVideo path= App/biscuit-video/assets/videos/ellie-picks-wildflowers.ogv  plugin= true
+  _spawnVideo OK rect= table: 0x771ea6c80  texture= userdata
+narration started
+didShow
+  capture  final_ellie-picks-wildflowers.png  ok= true   nil
+  +1.5s inSceneGroup= true  controlsInSceneGroup= true
+  +1.5s visible= true  alpha= 1  w= 480  h= 270  currentTime= 1.55  effectSet= true  posterVisible= false
+########## biscuit-bounds-out
+init
+create: name= biscuit-bounds-out_video video= assets/videos/biscuit-bounds-out.ogv book= biscuit-video poster= true plugin= true
+  videoPath= App/biscuit-video/assets/videos/biscuit-bounds-out.ogv
+  _spawnVideo path= App/biscuit-video/assets/videos/biscuit-bounds-out.ogv  plugin= true
+  _spawnVideo OK rect= table: 0x86fab6dc0  texture= userdata
+narration started
+didShow
+  capture  final_biscuit-bounds-out.png  ok= true   nil
+  +1.5s inSceneGroup= true  controlsInSceneGroup= true
+  +1.5s visible= true  alpha= 1  w= 480  h= 270  currentTime= 1.488  effectSet= true  posterVisible= false
+########## dad-in-the-doorway
+init
+create: name= dad-in-the-doorway_video video= assets/videos/dad-in-the-doorway.ogv book= biscuit-video poster= true plugin= true
+  videoPath= App/biscuit-video/assets/videos/dad-in-the-doorway.ogv
+  _spawnVideo path= App/biscuit-video/assets/videos/dad-in-the-doorway.ogv  plugin= true
+  _spawnVideo OK rect= table: 0x8f3496e40  texture= userdata
+narration started
+didShow
+  capture  final_dad-in-the-doorway.png  ok= true   nil
+  +1.5s inSceneGroup= true  controlsInSceneGroup= true
+  +1.5s visible= true  alpha= 1  w= 480  h= 270  currentTime= 1.488  effectSet= true  posterVisible= false
+########## chalk-path-chase
+init
+create: name= chalk-path-chase_video video= assets/videos/chalk-path-chase.ogv book= biscuit-video poster= true plugin= true
+  videoPath= App/biscuit-video/assets/videos/chalk-path-chase.ogv
+  _spawnVideo path= App/biscuit-video/assets/videos/chalk-path-chase.ogv  plugin= true
+  _spawnVideo OK rect= table: 0x7654ac840  texture= userdata
+narration started
+didShow
+  capture  final_chalk-path-chase.png  ok= true   nil
+  +1.5s inSceneGroup= true  controlsInSceneGroup= true
+  +1.5s visible= true  alpha= 1  w= 480  h= 270  currentTime= 1.488  effectSet= true  posterVisible= false
+########## muddy-little-stranger
+init
+create: name= muddy-little-stranger_video video= assets/videos/muddy-little-stranger.ogv book= biscuit-video poster= true plugin= true
+  videoPath= App/biscuit-video/assets/videos/muddy-little-stranger.ogv
+  _spawnVideo path= App/biscuit-video/assets/videos/muddy-little-stranger.ogv  plugin= true
+  _spawnVideo OK rect= table: 0xa7576e0c0  texture= userdata
+narration started
+didShow
+  capture  final_muddy-little-stranger.png  ok= true   nil
+  +1.5s inSceneGroup= true  controlsInSceneGroup= true
+  +1.5s visible= true  alpha= 1  w= 480  h= 270  currentTime= 1.488  effectSet= true  posterVisible= false
+########## bath-time
+init
+create: name= bath-time_video video= assets/videos/bath-time.ogv book= biscuit-video poster= true plugin= true
+  videoPath= App/biscuit-video/assets/videos/bath-time.ogv
+  _spawnVideo path= App/biscuit-video/assets/videos/bath-time.ogv  plugin= true
+  _spawnVideo OK rect= table: 0xa5705aa40  texture= userdata
+narration started
+didShow
+  capture  final_bath-time.png  ok= true   nil
+  +1.5s inSceneGroup= true  controlsInSceneGroup= true
+  +1.5s visible= true  alpha= 1  w= 480  h= 270  currentTime= 1.488  effectSet= true  posterVisible= false
+########## bread-and-honey
+init
+create: name= bread-and-honey_video video= assets/videos/bread-and-honey.ogv book= biscuit-video poster= true plugin= true
+  videoPath= App/biscuit-video/assets/videos/bread-and-honey.ogv
+  _spawnVideo path= App/biscuit-video/assets/videos/bread-and-honey.ogv  plugin= true
+  _spawnVideo OK rect= table: 0xba7bad7c0  texture= userdata
+narration started
+didShow
+  capture  final_bread-and-honey.png  ok= true   nil
+  +1.5s inSceneGroup= true  controlsInSceneGroup= true
+  +1.5s visible= true  alpha= 1  w= 480  h= 270  currentTime= 1.488  effectSet= true  posterVisible= false
+########## asleep-at-the-foot
+init
+create: name= asleep-at-the-foot_video video= assets/videos/asleep-at-the-foot.ogv book= biscuit-video poster= true plugin= true
+  videoPath= App/biscuit-video/assets/videos/asleep-at-the-foot.ogv
+  _spawnVideo path= App/biscuit-video/assets/videos/asleep-at-the-foot.ogv  plugin= true
+  _spawnVideo OK rect= table: 0x86749ed00  texture= userdata
+narration started
+didShow
+  capture  final_asleep-at-the-foot.png  ok= true   nil
+  +1.5s inSceneGroup= true  controlsInSceneGroup= true
+  +1.5s visible= true  alpha= 1  w= 480  h= 270  currentTime= 1.488  effectSet= true  posterVisible= false
+########## the-empty-path
+init
+create: name= the-empty-path_video video= assets/videos/the-empty-path.ogv book= biscuit-video poster= true plugin= true
+  videoPath= App/biscuit-video/assets/videos/the-empty-path.ogv
+  _spawnVideo path= App/biscuit-video/assets/videos/the-empty-path.ogv  plugin= true
+  _spawnVideo OK rect= table: 0x8c7fd1c40  texture= userdata
+didShow
+  capture  final_the-empty-path.png  ok= true   nil
+  +1.5s inSceneGroup= true  controlsInSceneGroup= true
+  +1.5s visible= true  alpha= 1  w= 480  h= 270  currentTime= 1.55  effectSet= ERR  posterVisible= false

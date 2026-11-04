@@ -1,0 +1,17 @@
+# four transport buttons, measured on bath-time (biscuit layer) — 2026-11-03 16:15 JST
+
+start
+   ct=1.612 playing=true visible=nil
+tap button 2
+   ct=1.612 playing=false visible=nil
+tap button 2
+   ct=1.612 playing=true visible=nil
+tap button 3
+   ct=0.000 playing=false visible=nil
+tap button 1
+   ct=0.620 playing=true visible=nil
+tap button 4
+   ct=1.612 playing=true visible=false
+tap button 4
+   ct=1.612 playing=true visible=true
+PROBE DONE

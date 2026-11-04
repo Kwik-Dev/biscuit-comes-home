@@ -28,6 +28,16 @@ settings = {
        ["plugin.tinyfiledialogs"]={
              publisherId = "com.xibalbastudios"
        },
+       -- video as a display object (Ogg Theora -> CoronaExternalTexture);
+       -- used by App/biscuit-video's "ogv" custom class.
+       --
+       -- Deliberately NOT declared while developing: declaring it makes the
+       -- Simulator install the marketplace build (2022) over the local one, and
+       -- that build still has the stop()-frees-the-decoder bug. The flat
+       -- ~/Library/Application Support/Corona/Simulator/Plugins/plugin_movie.dylib
+       -- is found without the declaration. Re-enable once the fixed plugin is
+       -- published:
+       -- ["plugin.movie"] = { publisherId = "com.ansh3ll" },
        ["plugin.nanosvg"] =
         {
             publisherId = "com.coronalabs"

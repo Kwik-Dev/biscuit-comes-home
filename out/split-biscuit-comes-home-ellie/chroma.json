@@ -1,0 +1,34 @@
+{
+  "shot": "chroma_split_biscuit-comes-home_ellie",
+  "page": "cover",
+  "name": "split-biscuit-comes-home-ellie",
+  "take": "raw/2026-11-03_170521_chroma_split_biscuit-comes-home_ellie.mp4",
+  "batch_id": "VideoBatch_11-03-2026_030321_056",
+  "reference_frame": "Photoshop/biscuit/video/frames/chroma_split_biscuit-comes-home_ellie.png",
+  "render": {
+    "model": "wan22-14b-i2v",
+    "width": 512,
+    "height": 288,
+    "fps": 16,
+    "duration_frames": 25,
+    "num_inference_steps": 4,
+    "speed_profile": "lightx2v-4"
+  },
+  "keying": {
+    "color": "#00B140",
+    "similarity": 0.14,
+    "blend": 0.06,
+    "despill": "mixed",
+    "despill_mix": 0.55,
+    "min_key_purity": 0.9,
+    "margin_px": 8
+  },
+  "rendered_at": "2026-11-03T17:05:21",
+  "seconds": 120.7,
+  "crop": {
+    "x": 240,
+    "y": 38,
+    "w": 148,
+    "h": 250
+  }
+}

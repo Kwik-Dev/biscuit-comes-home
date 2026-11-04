@@ -4,46 +4,49 @@
 
 ## Scene Information
 - Page: p7 · Spread: 7 · Source: book.fountain "INT. FARMHOUSE KITCHEN - EVENING"
-- Action: @dad and @ellie sit at the kitchen table with bread and honey, the stove glowing; @biscuit, clean and fluffy, asleep under the table on a folded blanket.
-- Tags: @biscuit @dad @ellie
+- Action: @dad and @ellie sit at the table in @kitchen_table with bread and honey, the stove glowing; @biscuit, clean and fluffy, asleep under the table on a folded blanket. Rich gouache with a full tonal range: deep warm darks in the shadows, clean bright highlights, saturated earthy colour, no haze, no washed-out grey wash, sharp painted edges.
+- Tags: @biscuit @dad @ellie @kitchen_table
 
 ## Backgrounds
 ### bg
-- Subject: none tagged; scenery carries the scene
+- Subject: @kitchen_table — an interior farmhouse kitchen in the evening: a scrubbed wooden table at the centre, a cast-iron stove glowing at the right, copper pans on hooks, shelves of cream crockery, the window dark outside, low dark ceiling beams closing the top of the frame, warm lamplight pooling across the table and the flagstone floor — the room is enclosed on every side, no sky, no daylight
 - Source: `Photoshop/biscuit/p7/art/bg.png` (rendered art zimage-turbo -> 1536x1024 -> upscale 1920x1280)
 - Size: 2776x1440 (overscan) · Safe composition: 1920x1280 · Aspect: 1.928 / 1.5
 - Plate: both sizes are centre crops of `art/bg-large.png` — the page at 1920x1280, the bleed at 2776x1440 — so the outer 428 px / 80 px are real pixels of the approved art, not a reflection. Nothing essential lives there.
 
 ## Characters
 ### biscuit
-- Cast: 16 · Trigger: biscuit_v1 · Mode: baked
+- Cast: 16 · Trigger: biscuit_v1 · Mode: layered
 - Description: a small scruffy terracotta-coloured puppy with one white ear, a knotted teal bandana, short legs and a feathery tail
 - State: as briefed in the action line
-- Placement: baked into the bg plate
+- Sprite: `Photoshop/biscuit/_sprites/biscuit/sleeping.png` · Placement: centre (757, 896), 354x472 PSD px · chroma-key auto
 
 ### dad
-- Cast: 17 · Trigger: dadfarm_v1 · Mode: baked
+- Cast: 17 · Trigger: dadfarm_v1 · Mode: layered
 - Description: a tall lean farmer with a short grey beard, a soft green flat cap, a rust-coloured wool jumper with patched elbows, dark brown corduroy trousers and muddy boots
 - State: as briefed in the action line
-- Placement: baked into the bg plate
+- Sprite: `Photoshop/biscuit/_sprites/dad/seated.png` · Placement: centre (569, 753), 492x656 PSD px · chroma-key auto
 
 ### ellie
-- Cast: 15 · Trigger: ellie_v1 · Mode: baked
+- Cast: 15 · Trigger: ellie_v1 · Mode: layered
 - Description: a seven-year-old girl with warm brown skin and short springy dark curls held back by a mustard-yellow ribbon, round gold-rimmed glasses, a sage-green pinafore dress with a patch pocket over a cream long-sleeve shirt, cream tights and little red leather boots
 - State: as briefed in the action line
-- Placement: baked into the bg plate
+- Sprite: `Photoshop/biscuit/_sprites/ellie/seated.png` · Placement: centre (1497, 785), 432x576 PSD px · chroma-key auto
 
 ## Assets
-- Photoshop/biscuit/p7/art/bg.png (rendered source: background plate)
+- Photoshop/biscuit/p7/art/bg.png (rendered source: background plate, characters removed)
 - bg provenance (one larger source, two concentric crops):
-  - `Photoshop/biscuit/p7/art/bg.png` — 1920x1280, 4367221 bytes, md5 5e7c5f939f6ae1b2475c8a7f2bca9834
-  - `Photoshop/biscuit/p7/art/bg-large.png` — 2776x1852, 7704378 bytes, md5 069ff0aa99422a8c083f85b51ec9cd86
+  - `Photoshop/biscuit/p7/art/bg.png` — 1920x1280, 3194675 bytes, md5 b0044715452beb1a33031ee3c29b6747
+  - `Photoshop/biscuit/p7/art/bg-large.png` — 2776x1852, 5377123 bytes, md5 da793d2af1f051964a4be1f742175383
     — the approved 1920x1280 plate enlarged once (near-lossless, `Scripts/upscale_plates.py`); every pixel of the plate below is a real pixel of the approved art, nothing is repeated or reflected;
-  - `Photoshop/biscuit/p7/png/bg.png` — 2776x1440, 7203328 bytes, md5 7c526d43adba34acd5970879c9909950
+  - `Photoshop/biscuit/p7/png/bg.png` — 2776x1440, 4971830 bytes, md5 05b85977abd12051f7c684d3d705d701
     — the centre 2776x1440 crop of bg-large.png (crop: {'top': 206, 'bottom': 206}); its own centre 1920x1280 is the page plate, pixel-for-pixel concentric;
     overscan: crop-from-larger-source (source 2776x1852, page 1920x1280 centre, bleed 2776x1440 centre, no reflection);
     this is the plate both the PSD `bg` layer and `bg.lua` carry (the `Solar2D/App/biscuit/assets/images/p7/bg.png` the Simulator loads).
   - `Scripts/asset_gate.py` proves the chain: the PSD bg layer and the installed PNG must both hash to png/bg.png.
+- Photoshop/biscuit/_sprites/dad/seated.png (character sprite, flat backdrop keyed out)
+- Photoshop/biscuit/_sprites/ellie/seated.png (character sprite, flat backdrop keyed out)
+- Photoshop/biscuit/_sprites/biscuit/sleeping.png (character sprite, flat backdrop keyed out)
 - Photoshop/biscuit/p7/png/*.png (per-layer, from page.layers.yaml)
 - Photoshop/biscuit/p7/page.psd
 - Solar2D/App/biscuit/components/p7/layers/*.lua (emitted)
@@ -66,9 +69,34 @@ Characters (keep every detail identical):
 - Dad: a tall lean farmer with a short grey beard, a soft green flat cap, a rust-coloured wool jumper with patched elbows, dark brown corduroy trousers and muddy boots
 - Ellie: a seven-year-old girl with warm brown skin and short springy dark curls held back by a mustard-yellow ribbon, round gold-rimmed glasses, a sage-green pinafore dress with a patch pocket over a cream long-sleeve shirt, cream tights and little red leather boots
 
-Scene: Dad and Ellie sit at the kitchen table with bread and honey, the stove glowing; Biscuit, clean and fluffy, asleep under the table on a folded blanket.
+Setting:
+- Farmhouse Kitchen: an interior farmhouse kitchen in the evening: a scrubbed wooden table at the centre, a cast-iron stove glowing at the right, copper pans on hooks, shelves of cream crockery, the window dark outside, low dark ceiling beams closing the top of the frame, warm lamplight pooling across the table and the flagstone floor — the room is enclosed on every side, no sky, no daylight
+
+Scene: Dad and Ellie sit at the table in Farmhouse Kitchen with bread and honey, the stove glowing; Biscuit, clean and fluffy, asleep under the table on a folded blanket. Rich gouache with a full tonal range: deep warm darks in the shadows, clean bright highlights, saturated earthy colour, no haze, no washed-out grey wash, sharp painted edges.
+
+Full-bleed landscape: the scene runs to every edge of the frame — no border, no margin, no frame, no vignette, no white surround.
+
+Colour: rich, well-saturated gouache pigment — deep meadow greens, warm terracotta stone, clear blue sky. Not washed out, not pastel, not faded.
 
 Composition: the whole scene inside a 3:2 landscape frame, figures centred, nothing essential near the edges.
+```
+
+## Plate Prompt
+
+<!-- the bg plate render for this layered page: setting only, no cast, and no character LoRA ids are sent with it -->
+```text
+Hand-painted children's picture-book illustration in gouache and coloured pencil on textured paper: muted earthy palette of mustard, terracotta, sage and cream, simple flat shapes with visible brush edges, gentle paper grain, warm afternoon light. No 3D render, no photorealism, no glossy mascot look, no text, no lettering, no watermarks.
+
+Setting:
+- Farmhouse Kitchen: an interior farmhouse kitchen in the evening: a scrubbed wooden table at the centre, a cast-iron stove glowing at the right, copper pans on hooks, shelves of cream crockery, the window dark outside, low dark ceiling beams closing the top of the frame, warm lamplight pooling across the table and the flagstone floor — the room is enclosed on every side, no sky, no daylight
+
+Empty setting: no characters, no people, no animals, no figures anywhere in the frame — the scene is staged with nothing in it.
+
+Full-bleed landscape: the scene runs to every edge of the frame — no border, no margin, no frame, no vignette, no white surround.
+
+Colour: rich, well-saturated gouache pigment — deep meadow greens, warm terracotta stone, clear blue sky. Not washed out, not pastel, not faded.
+
+View: the kitchen table seen from across the room at standing height, the flagstone floor filling the bottom third of the frame, low ceiling beams across the top, the glowing stove at the right, lamplit evening interior filling the frame to every edge — not a postcard, no rounded corners, no border
 ```
 
 ## Generation

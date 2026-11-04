@@ -1,0 +1,407 @@
+{
+  "lang": "en",
+  "out": "docs/journey-video-book.html",
+  "imageDir": "docs/journey/figures",
+  "kicker": "biscuit-comes-home · biscuit-video book",
+  "title": "Nine renders between a handoff and a book that plays",
+  "subtitle": "The cover page already played; nine pages had art, a scene and no clip. This run rendered them on the one profile this machine can do, then — on the user's call — re-cut the book so every page with cast is a flat-field chroma take keyed at runtime, like the cover. Facts come from out/<slug>/meta.json and chroma.json, /tmp/vidbook/render.log, /tmp/ogv.log, the transport probe log and the goal ledger.",
+  "meta": [
+    "2026-11-02 20:09 – 2026-11-03 10:10 JST",
+    "7 tasks · 5 complete, 2 in this report",
+    "968.1 s of page renders + 8 keyed takes"
+  ],
+  "kpis": [
+    [
+      "10/10",
+      "pages with a clip and an .ogv"
+    ],
+    [
+      "9/10",
+      "pages keyed on #00B140"
+    ],
+    [
+      "968 s",
+      "nine renders, measured"
+    ],
+    [
+      "1.56 s",
+      "per clip: 25 frames at 16 fps"
+    ],
+    [
+      "0",
+      "Lua errors across ten launches"
+    ],
+    [
+      "3/3",
+      "handoff gates green"
+    ],
+    [
+      "11",
+      "commits, plain git"
+    ]
+  ],
+  "pipeline": [
+    [
+      "book.fountain + book.video.yaml",
+      "story and beat, authored once"
+    ],
+    [
+      "render_local.py",
+      "14B i2v, 512×288, 25f, 4 steps"
+    ],
+    [
+      "out/&lt;slug&gt;/clip.mp4",
+      "one take per page, verbatim in raw/"
+    ],
+    [
+      "to_ogv.py",
+      "Ogg Theora, the codec the plugin decodes"
+    ],
+    [
+      "video_stories.py --app",
+      "10 scenes, layers, assets"
+    ],
+    [
+      "Corona Simulator",
+      "plays; transport bar reacts"
+    ]
+  ],
+  "phaseColours": {
+    "Setup": "#3b6ea5",
+    "Render": "#a8602a",
+    "Encode": "#1f7a5c",
+    "Verify": "#7a4fb5",
+    "Gates": "#2a6f8f",
+    "Ship": "#555555",
+    "Keying": "#a33b3b"
+  },
+  "entries": [
+    {
+      "t": "11-02 20:09",
+      "phase": "Setup",
+      "title": "The handoff said nine renders; the tree said 1/10",
+      "body": "Read <code>docs/VIDEO-HANDOFF.md</code> first, then asked the machine what it actually had. The cover was the only page with a <code>clip.ogv</code>. Two things would have stopped the documented command cold: <code>Scripts/render_local.py</code> is not executable, and the system <code>python3</code> (3.15) has no <code>yaml</code> — the repo's <code>.venv</code> does. Every command in this run uses <code>.venv/bin/python</code> for that reason.",
+      "evidence": [
+        {
+          "type": "term",
+          "text": "$ .venv/bin/python Scripts/render_local.py --list\ndone  biscuit-comes-home         id=cover\n      ellie-picks-wildflowers    id=p1\n      biscuit-bounds-out         id=p2\n      dad-in-the-doorway         id=p3\n      chalk-path-chase           id=p4\n      muddy-little-stranger      id=p5\n      bath-time                  id=p6\n      bread-and-honey            id=p7\n      asleep-at-the-foot         id=p8\n      the-empty-path             id=back",
+          "caption": "One page done, nine pending — the state the handoff described, confirmed before touching anything."
+        }
+      ]
+    },
+    {
+      "t": "11-02 20:10",
+      "phase": "Setup",
+      "title": "Three questions asked instead of assumed",
+      "body": "The render profile was the real fork: matching the cover (512×288, 25 frames, 4 steps, ~100 s a clip) versus 960×544 (about four times the sampling, and the cover would have to be re-rendered too or the book would be inconsistent). Answered: match the cover. Commits: split into logical commits as the work lands. Journey deliverables: English <em>and</em> Japanese, like <code>journey-rebuild</code>. Those three answers became a seven-task goal."
+    },
+    {
+      "t": "11-02 20:11",
+      "phase": "Render",
+      "title": "Renders launched in the background behind nohup",
+      "body": "Checked the two dependencies that fail late rather than early: Guaardvark answered <code>/api/health</code> (uptime 871,702 s), and the Theora-capable encoder exists as <code>ffmpeg-full 9.0.2</code> — stock Homebrew <code>ffmpeg</code> no longer ships libtheora, and <code>to_ogv.py</code> refuses rather than pretending. Then <code>--all-pending</code> in the background, one take per page.",
+      "evidence": [
+        {
+          "type": "term",
+          "text": "[ellie-picks-wildflowers] queued VideoBatch_11-02-2026_061134_008 (512x288, 25f, 4 steps, wan22-14b-i2v)\n    10s  running/generate  1%\n    20s  running/generate  1%",
+          "caption": "/tmp/vidbook/render.log: the first of nine queues, on the profile the doc measured, not the delivery profile video_stories.py emits."
+        }
+      ]
+    },
+    {
+      "t": "11-02 20:14",
+      "phase": "Render",
+      "title": "The first take was inspected before spending the next fifteen minutes",
+      "body": "One frame out of <code>clip.mp4</code>, read back before the remaining eight rendered. It is the page's own art, the cast is the cast, and the gouache look survived: a mid-frame with 6,767 unique colours in a 128×72 reduction, not a black frame and not the horizontal smear the 5B model produced on this box. That check is why the rest of the run could be left alone.",
+      "evidence": [
+        {
+          "type": "img",
+          "src": "p1_first_frame.png",
+          "caption": "out/ellie-picks-wildflowers/clip.mp4, frame 12 of 25 — the first take of the run, at 512×288."
+        }
+      ]
+    },
+    {
+      "t": "11-02 20:16",
+      "phase": "Render",
+      "title": "The shell tool caps a command at 30 s, so the run was polled in 27 s slices",
+      "body": "A render is ~110 s, so there is no way to wait for one inside a single tool call here. The loop was: sleep 27, count finished takes. Thirty-five of those across fifteen minutes. Nothing broke — but it is worth writing down that the honest shape of this run was a lot of 27-second waits, not a single long one."
+    },
+    {
+      "t": "11-02 20:28",
+      "phase": "Render",
+      "title": "Nine takes in 968.1 s, every one usable, no retry",
+      "body": "Wall times landed between 100.5 s and 111.3 s per clip — the model reload dominates, which is why the 25-frame clips cost what the doc predicted and not less. Every <code>meta.json</code> shows the profile that was actually used: <code>wan22-14b-i2v</code>, 512×288, 25 frames, 4 steps, <code>lightx2v-4</code>. The cover stays green on purpose — it is the chroma take that gets keyed at runtime.",
+      "evidence": [
+        {
+          "type": "img",
+          "src": "renders_contact_sheet.jpg",
+          "caption": "Frame 12 of out/_superseded/scenic_clips/<slug>.mp4 — the scenic takes these pages played before the keying pass, not the keyed clips they play now. The number under each tile is the unique RGB count of a 128×72 reduction plus the measured render time; blank and noise takes land in the low hundreds."
+        },
+        {
+          "type": "img",
+          "src": "clip_times.png",
+          "caption": "Per-clip wall time and .ogv size, from out/<slug>/meta.json and the files themselves."
+        },
+        {
+          "type": "term",
+          "text": "[the-empty-path] 111.3s -> out/the-empty-path/raw/2026-11-02_202747.mp4\n\nnext:\n  python3 Scripts/video_stories.py --app",
+          "caption": "The last line the render process wrote."
+        }
+      ]
+    },
+    {
+      "t": "11-02 20:28",
+      "phase": "Encode",
+      "title": "The order is enforced by the tool, not by discipline",
+      "body": "<code>video_stories.py --app</code> refuses to run when <code>clip.ogv</code> is older than <code>clip.mp4</code> — the failure that shipped a stale clip twice in the previous session. All ten encodes came out newer than their mp4 (+1 s to +9,738 s on the cover), so the emit ran with nothing stale in the tree.",
+      "evidence": [
+        {
+          "type": "term",
+          "text": "wrote 16 files under Photoshop/biscuit/video/\nwrote 99 files under Solar2D/App/biscuit-video/ (10/10 pages have an .ogv; the rest show their still)",
+          "caption": "video_stories.py --app — the parenthetical is the gate: ten of ten, not \"some\"."
+        }
+      ]
+    },
+    {
+      "t": "11-02 20:29",
+      "phase": "Verify",
+      "title": "The installed plugin binary was neither of the two the handoff documents",
+      "body": "The handoff gives two sizes to tell the builds apart: 822,432 bytes for the fixed local build, 901,136 for the 2022 marketplace build that crashes on rewind. What was actually in the Simulator's <code>Plugins/</code> was <strong>770,584</strong> bytes — a third build. So the freshly built fix was copied in and the size re-read before a single page was launched, rather than debugging a page against an unknown decoder.",
+      "evidence": [
+        {
+          "type": "term",
+          "text": "$ stat -f '%z bytes %Sm' \"$HOME/Library/Application Support/Corona/Simulator/Plugins/plugin_movie.dylib\"\n770584 bytes Nov  2 20:01:39 2026      # before: neither documented build\n$ cp ~/GitHub/plugin_movie/build-out/plugin_movie.dylib \"$HOME/.../Plugins/\"\n822432 bytes Nov  2 20:29:14 2026      # after: the fixed local build",
+          "caption": "The dylib the book is now decoding with."
+        }
+      ]
+    },
+    {
+      "t": "11-02 20:29",
+      "phase": "Verify",
+      "title": "First page in the Simulator: a real texture, media time advancing, poster gone",
+      "body": "One launch, one <code>display.save</code>, one log. The class found the clip through its resource-relative path, spawned a MovieTexture out of the plugin, and 1.5 s in was at media time 1.488 with the poster hidden — that is a decoder running, not a still being shown with a log line claiming otherwise.",
+      "evidence": [
+        {
+          "type": "term",
+          "text": "create: name= bath-time_video video= assets/videos/bath-time.ogv book= biscuit-video poster= true plugin= true\n  videoPath= App/biscuit-video/assets/videos/bath-time.ogv\n  _spawnVideo OK rect= table: 0x85f97eac0  texture= userdata\n  +1.5s visible= true  alpha= 1  w= 480  h= 270  currentTime= 1.488  effectSet= ERR  posterVisible= false",
+          "caption": "/tmp/ogv.log for bath-time. effectSet= ERR means no chroma filter is attached — correct for a plate take, which carries its own art."
+        }
+      ]
+    },
+    {
+      "t": "11-02 20:30",
+      "phase": "Verify",
+      "title": "Ten relaunches, ten captures, no page showing green",
+      "body": "Screen recording is blocked on this machine, so every page was launched by pointing <code>env.page</code> at its slug and letting the class capture itself at +1.5 s. Green fraction per capture: 0.008–0.010 of the frame in development mode — the editor's own guide, not the clip. That is the same number on the cover, which <em>is</em> a green take — proof the chroma key is doing its job rather than proof it is missing.",
+      "evidence": [
+        {
+          "type": "img",
+          "src": "simulator_contact_sheet.jpg",
+          "caption": "All ten pages as the Simulator drew them. The thin green rectangle is the editor's selection bounds, not a chroma leak."
+        }
+      ]
+    },
+    {
+      "t": "11-02 20:32",
+      "phase": "Verify",
+      "title": "The transport was driven through its own tap handler, not its methods",
+      "body": "A temporary probe dispatched taps into the plate's own listener — the same path a finger takes — and read media time around each one. Pause froze 1.612 s and was still 1.612 s 1.2 s later; restart dropped to 0.620; stop went to 0.000 and left the texture usable; rewind restarted at 0.868. The same sequence ran on the keyed cover. <code>/tmp/kwik_probe.log</code> stayed empty: no Lua errors on either page.",
+      "evidence": [
+        {
+          "type": "img",
+          "src": "bath_time_transport.jpg",
+          "caption": "bath-time in the Simulator, captured by the class itself: clip on screen, transport bar underneath."
+        },
+        {
+          "type": "term",
+          "text": "start  playing=true currentTime=1.612\n  tap button 2  slot.x=-24.30 -> content 455.7,457.0\npaused playing=false currentTime=1.612\nstill paused (1.2s later) playing=false currentTime=1.612\nresumed playing=true currentTime=1.612\n  tap button 1  slot.x=-72.90 -> content 407.1,457.0\nrestart playing=true currentTime=0.620\n  tap button 3  slot.x=24.30 -> content 504.3,457.0\nstop   playing=false currentTime=0.000\n  tap button 4  slot.x=72.90 -> content 552.9,457.0\nrewind playing=true currentTime=0.868",
+          "caption": "/tmp/ogv_transport.log, verbatim. /tmp/ogv.log recorded 'tap -> button N' for each, so the handler fired — not just the method."
+        }
+      ]
+    },
+    {
+      "t": "11-02 20:33",
+      "phase": "Gates",
+      "title": "Three gates, one pass, nothing patched to make them pass",
+      "body": "The probe edits were reverted and <code>--app</code> re-run first, so the gates were measured against the generated tree rather than against a hand-patched one. <code>build_book.sh --check</code> walks all nine steps: layer Lua, geometry, narration, installed PNGs against sources, overscan, and the video stories as step 9 of 9.",
+      "evidence": [
+        {
+          "type": "term",
+          "text": "$ .venv/bin/python Scripts/video_stories.py --check\nok: 16 derived video files match the sources\n\n$ Scripts/build_book.sh --check | tail -4\nok: 10/10 page(s) — bleed is a crop, no reflection, seams interior-like\nok: 16 derived video files match the sources\n\nok: sources and generated files agree\n\n$ .venv/bin/python Scripts/render_local.py --list   # → 10/10 done, exit 0",
+          "caption": "All three handoff gates, exit 0."
+        }
+      ]
+    },
+    {
+      "t": "11-02 20:33",
+      "phase": "Ship",
+      "title": "but has no project here, so the first four commits are plain git",
+      "body": "The handoff says commits go through <code>but</code>. <code>but status</code> answers <code>No GitButler project found at .</code>, and the branch is <code>feat/panel-thumbnails</code>, not <code>gitbutler/workspace</code> — the case AGENTS.md actually scopes the rule to. Running <code>but setup</code> would have created GitButler state nobody asked for, so the commits are plain git and the first message says so out loud.",
+      "evidence": [
+        {
+          "type": "term",
+          "text": "$ but status\nError: Setup required: No GitButler project found at . - run `but setup` to configure the project\n\n$ git log --oneline -4\ne05468e docs: video handoff, production notes and the README video track\n76c0f70 video: take provenance for ten pages + the keyed cover\ne500217 video book: the ogv class and the ten generated scenes\n2a2d409 video: local render pipeline + the ten beats",
+          "caption": "The deviation, and what it produced. Working tree clean after e05468e."
+        }
+      ]
+    },
+    {
+      "t": "11-02 20:35",
+      "phase": "Ship",
+      "title": "What the clips do not cover: 1.56 s of motion against a 4–6 s beat",
+      "body": "Every clip is 25 frames at 16 fps. The beats in <code>book.video.yaml</code> are 4 to 6 seconds, and the narration files that ride with them are 4.2 to 9.1 seconds. So a page plays its motion for a second and a half and then sits on the last frame while the narration finishes. That is the deliberate cheap iteration size — <code>docs/VIDEO-HANDOFF.md</code> names 81 frames at ~3.2 min a clip as the next step — but it is a gap, and a reader should hear it from the report rather than find it on the page.",
+      "evidence": [
+        {
+          "type": "term",
+          "text": "$ ffprobe -show_entries format=duration -of csv=p=0 out/*/clip.ogv\n1.562500    (×10 — every page)\nnarration_p1.wav 9.050000 · p2 5.150000 · p3 4.175000 · p4 4.900000\nnarration_p5.wav 5.750000 · p6 7.050000 · p7 5.725000 · p8 6.925000",
+          "caption": "Measured durations. The motion is an animatic, not the beat."
+        }
+      ]
+    },
+    {
+      "t": "11-03 09:29",
+      "phase": "Keying",
+      "title": "--chroma on a page take cannot produce a flat field",
+      "body": "The cheapest reading of “make the other pages like the cover” is <code>render_local.py --page bath-time --chroma</code>. It was tried first, and it does not work: the request is still image-to-video from the page frame, so the model animates the painted room it was given and ignores the chroma clause in the prompt. Measured on the take that came back: <strong>0.000</strong> clear pixels, and a keyed poster that was 100% opaque. The cover only works because its green take is not a page i2v — it is the approved sprite composited onto #00B140 first.",
+      "evidence": [
+        {
+          "type": "term",
+          "text": "$ .venv/bin/python Scripts/render_local.py --page bath-time --chroma\n[bath-time] 121.6s -> out/bath-time/raw/2026-11-03_093051_chroma.mp4\n$ python3 -c \"keyed poster: alpha>200 = 1.000, alpha<40 = 0.000\"\n# not a flat field: the take carries the room it was conditioned on\nThe take and the revert are recorded in out/bath-time/meta.json; the plate take stays chosen.",
+          "caption": "The probe that ruled out the cheap path before nine renders were spent on it."
+        }
+      ]
+    },
+    {
+      "t": "11-03 09:53",
+      "phase": "Keying",
+      "title": "Eight sprite plates, eight takes, purity 1.000 against a 0.90 gate",
+      "body": "So each page got a <code>chroma_shots</code> entry built exactly the way <code>chroma_cover_pair</code> is built: the approved sprite from <code>Photoshop/biscuit/_sprites</code> composited onto <code>#00B140</code>, with the placement fractions copied from that page's scenic frame — Ellie at 0.66 on the flower page, Dad and Ellie and Biscuit at 0.44 / 0.70 / 0.83 in the doorway, and so on. Eight plates, eight takes, 110.5–121.6 s each. <code>chroma_key.py probe</code> returned median <em>and</em> minimum purity <strong>1.000</strong> on all eight, against a 0.90 gate, so every one was promoted.",
+      "evidence": [
+        {
+          "type": "img",
+          "src": "chroma_plates.jpg",
+          "caption": "The eight reference plates the takes were conditioned on: sprites on flat #00B140, one per page, placed from the scenic frames."
+        },
+        {
+          "type": "term",
+          "text": "$ for p in <8 pages>; do chroma_key.py probe out/$p/<take> --color '#00B140'; done\nellie-picks-wildflowers    purity_median=1.000 purity_min=1.000 verdict=ok\nbiscuit-bounds-out         purity_median=1.000 purity_min=1.000 verdict=ok\ndad-in-the-doorway         purity_median=1.000 purity_min=1.000 verdict=ok\nchalk-path-chase           purity_median=1.000 purity_min=1.000 verdict=ok\nmuddy-little-stranger      purity_median=1.000 purity_min=1.000 verdict=ok\nbath-time                  purity_median=1.000 purity_min=1.000 verdict=ok\nbread-and-honey            purity_median=1.000 purity_min=1.000 verdict=ok\nasleep-at-the-foot         purity_median=1.000 purity_min=1.000 verdict=ok",
+          "caption": "Probe output per page, verbatim. threshold=0.9 in every row."
+        }
+      ]
+    },
+    {
+      "t": "11-03 10:10",
+      "phase": "Keying",
+      "title": "Ten pages re-checked in the Simulator: keyed, playing, and the crosshair explained",
+      "body": "All ten pages were relaunched with the class capturing itself. Nine show <code>effectSet= true</code> and paper where the backdrop used to be; <code>the-empty-path</code> stays unkeyed because it has no cast — a keyed take there would be an empty green rectangle. In development mode the frame still measures 0.008–0.010 green, all of it the editor guide; the production sweep at this tree measures 0.0000 green on all ten pages. One scare: a bright green crosshair appeared dead centre on the keyed pages. It is the Kwik editor's centre guide showing through the now-transparent video layer — in <code>env.mode = \"production\"</code> the capture has <strong>0</strong> centre-green pixels.",
+      "evidence": [
+        {
+          "type": "img",
+          "src": "simulator_keyed_sheet.jpg",
+          "caption": "The ten pages after keying, captured in production mode at +1.5 s. No green in any of them: frame-green 0.0000, and no editor guide in the way."
+        },
+        {
+          "type": "term",
+          "text": "create: name= ellie-picks-wildflowers_video video= assets/videos/ellie-picks-wildflowers.ogv ... plugin= true\n  +1.5s visible= true  alpha= 1  w= 480  h= 270  currentTime= 1.55  effectSet= true  posterVisible= false\n...\ncreate: name= the-empty-path_video video= assets/videos/the-empty-path.ogv ... plugin= true\n  +1.5s visible= true  alpha= 1  w= 480  h= 270  currentTime= 1.488  effectSet= ERR  posterVisible= false\n\ndev mode, bath-time, centre 160x80 px:  156 green px   (the editor guide)\nproduction sweep, all ten pages:  frame-green 0.0000, centre-green 0",
+          "caption": "/tmp/ogv.log for the sweep, then the dev-vs-production centre check that identified the crosshair."
+        }
+      ]
+    },
+    {
+      "t": "11-03 11:20",
+      "phase": "Keying",
+      "title": "A page turn now takes its objects with it, and stops talking",
+      "body": "Two defects the keyed book made visible. First, the movie rectangle and the transport bar were created without a parent, which puts them on the stage — outside the page — so a page turn could leave them behind. Both now go into <code>UI.sceneGroup</code> (<code>3840e25</code>), and the movie object is renamed <code>&lt;layer&gt;_movie</code> so it never shadows the poster. Second, <code>didHide</code> only paused the clip: narration was stopped in <code>destroy</code>, which does not run on a page turn, so a 4–9 s track kept playing over the next page. <code>didHide</code> now stops the track (<code>4fbb719</code>) and <code>didShow</code> restarts it. Tearing the texture down in <code>didHide</code> instead was tried first and segfaulted the Simulator — that measurement is now a comment in the file so nobody re-derives it.",
+      "evidence": [
+        {
+          "type": "img",
+          "src": "page_turn_sheet.jpg",
+          "caption": "The final ten-page sweep at this tree: every page reports inSceneGroup=true and controlsInSceneGroup=true, poster hidden, media time running, and no Lua error."
+        },
+        {
+          "type": "term",
+          "text": "create: name= bath-time_video ... plugin= true\nnarration started\ndidShow\ndidHide\nnarration stopped\ndidShow\nnarration started\ndidHide\nnarration stopped\ncreate: name= bread-and-honey_video ... plugin= true\nnarration started",
+          "caption": "docs/evidence/video-book/page-turn-probe.log: a page turn stops the track, the way back starts it again."
+        }
+      ]
+    }
+  ],
+  "ledger": {
+    "cols": [
+      "",
+      "task",
+      "title",
+      "recorded evidence"
+    ],
+    "rows": [
+      {
+        "mark": "✓",
+        "id": "task-1",
+        "title": "Render the nine remaining pages with the measured-good MPS profile",
+        "evidence": "--list 10/10; 9 pages have raw/clip.mp4/clip.ogv/meta.json at 512x288, 25f, wan22-14b-i2v, 4 steps, lightx2v-4; contact sheet 6.3k–7.4k colours; 100.5–111.3 s each"
+      },
+      {
+        "mark": "✓",
+        "id": "task-2",
+        "title": "Encode every clip.ogv and regenerate the biscuit-video book",
+        "evidence": "--app exit 0, \"10/10 pages have an .ogv\"; every ogv newer than its mp4 (+1 s … +9738 s); 10 .ogv installed; all 10 scenes + 3 layer files per page"
+      },
+      {
+        "mark": "✓",
+        "id": "task-3",
+        "title": "Verify in the Simulator that all ten pages play and the transport reacts",
+        "evidence": "10 captures: inSceneGroup=true, controlsInSceneGroup=true, posterVisible=false, currentTime 1.488-1.55; pause 1.612->1.612, restart->0.620, stop->0.000, rewind->0.868; no Lua errors. Keyed pass, production mode: green 0.0000 on all ten (dev mode 0.008-0.010 is the editor guide)"
+      },
+      {
+        "mark": "✓",
+        "id": "task-4",
+        "title": "Run the three handoff gates green",
+        "evidence": "video_stories --check exit 0; build_book.sh --check 9/9 ok exit 0; render_local --list 10/10 exit 0"
+      },
+      {
+        "mark": "✓",
+        "id": "task-5",
+        "title": "Commit the work through but, split into logical commits",
+        "evidence": "commits as the work landed: the four that closed task-5 (2a2d409 … e05468e), then the keying pass, the slug-lookup fix, the sceneGroup parenting and the narration fix — HEAD 4fbb719 (11 commits since 4dd7f2e at the time of writing). `but` unusable (no GitButler project; branch is feat/panel-thumbnails, not gitbutler/workspace)"
+      },
+      {
+        "mark": "→",
+        "id": "task-6",
+        "title": "Build the English journey report HTML and MP4",
+        "evidence": "this page (docs/journey-video-book.html) and docs/journey-video-book.mp4"
+      },
+      {
+        "mark": "→",
+        "id": "task-7",
+        "title": "Build the Japanese journey report HTML and MP4",
+        "evidence": "docs/journey-video-book_jp.html and _jp.mp4, same beat spine"
+      }
+    ]
+  },
+  "panels": [
+    {
+      "title": "What landed",
+      "items": [
+        "<strong>Every page with cast is keyed.</strong> Eight new flat-field takes, probe purity 1.000 (gate 0.90), composited from the approved sprites onto #00B140.",
+        "<strong>Nine clips, one take each, no retry.</strong> 512×288, <code>wan22-14b-i2v</code> + Lightning, 4 steps, 100.5–111.3 s per page, 968.1 s total.",
+        "<strong>Ten of ten pages play.</strong> Every page spawns a MovieTexture, hides its poster, and advances media time in the Simulator.",
+        "<strong>Gates and provenance.</strong> Three gates green; <code>meta.json</code> and <code>chroma.json</code> in every page folder; commits split by concern, HEAD 4fbb719.",
+        "The chroma path survived. The green cover take keys clean, and the eight page takes measure 0.0000 green in production — the same result the cover pages show.",
+        "<strong>A clean page turn.</strong> Every object the class builds is a sceneGroup child; narration stops on hide and restarts on show (probe log in docs/evidence/video-book/)."
+      ]
+    },
+    {
+      "title": "What did not land",
+      "items": [
+        "<span class=\"bad\">The backdrops are gone by design.</span> The room and landscape art is no longer in the clips; pages are characters on paper. The scenic takes stay in out/_superseded/scenic_clips/ and every raw/ take, so the change backs out.",
+        "<span class=\"bad\">1.56 s of motion against 4–6 s beats</span>, with narration running 4.2–9.1 s — unchanged by the keying pass. 81 frames (~3.2 min a clip) is still the next step.",
+        "<span class=\"bad\"><code>but</code> was not used.</span> No GitButler project in this repo; the commits are plain git and the deviation is in the message.",
+        "<span class=\"bad\">The cover is still soft.</span> It is 512×288 shown at 480×270; the fix is a 960×544 render of all ten, about an hour.",
+        "<span class=\"bad\">plugin.movie is still undeclared</span> in <code>build.settings</code> on purpose — declaring it makes the Simulator install the 2022 build over the fixed one. It has to be re-enabled before shipping.",
+        "<span class=\"bad\">Two loose ends in the tooling:</span> <code>to_ogv.py all</code> still reads flat <code>out/*.mp4</code>, and the plugin still has no <code>seek()</code> — only a full rewind."
+      ]
+    }
+  ],
+  "footer": "Sources: <code>.pi/goals/active_goal_2026110220111938_mvz5rx3p-wrgmv4.md</code> · <code>/tmp/vidbook/render.log</code> · <code>/tmp/ogv.log</code> · <code>/tmp/ogv_transport.log</code> · <code>out/&lt;slug&gt;/meta.json</code> · <code>docs/VIDEO-HANDOFF.md</code> · chroma.json + probe output + docs/evidence/video-book/ · figures regenerated by <code>docs/journey/figures/make_figures.py</code>"
+}

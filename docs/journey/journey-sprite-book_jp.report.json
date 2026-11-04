@@ -1,0 +1,462 @@
+{
+ "lang": "ja",
+ "out": "docs/journey-sprite-book_jp.html",
+ "imageDir": "docs/journey/figures",
+ "kicker": "biscuit-comes-home · スチル素材ライブラリと、それを索引する本",
+ "title": "八つの見開きは立ち尽くし、それを証明する二冊目の本が生まれた",
+ "subtitle": "引き継ぎ書は四つの見開きを「焼き込み済み」のまま残していた — キャストがプレートに描かれ、1ページに仔犬が三匹。このランで全ページをレイヤー化し、各ページにその本文が求めるスチルを割り当て、物語がずっと前提にしていた泥を作り、スチル素材ライブラリ全体を二冊目の Kwik ブックにした。事実は git 履歴、レンダーバッチのログ、ゲート出力、<code>docs/evidence/</code> から取得している。",
+ "meta": [
+  "2026-11-04 09:41 – 17:25 JST",
+  "ユーザーターン7 · コミット12",
+  "バックエンドレンダー32 · 本2冊とも緑"
+ ],
+ "kpis": [
+  [
+   "21",
+   "スチル素材（以前は3）"
+  ],
+  [
+   "10/10",
+   "見開きがレイヤー化、ゲート緑"
+  ],
+  [
+   "8",
+   "キャスト抜きで再レンダーしたプレート"
+  ],
+  [
+   "5",
+   "biscuit_sprites のページ"
+  ],
+  [
+   "109",
+   "カタログのレイヤー画像"
+  ],
+  [
+   "12",
+   "コミット：ここで7、配色修正5"
+  ],
+  [
+   "7時間44分",
+   "開始から最後のコミットまで"
+  ]
+ ],
+ "pipeline": [
+  [
+   "book.fountain",
+   "場面・キャプション・プレートの視点"
+  ],
+  [
+   "render_pages.py",
+   "キャスト抜きプレート、subject_ids []"
+  ],
+  [
+   "_sprites/&lt;char&gt;/&lt;pose&gt;",
+   "記述された動作ごとに1スチル"
+  ],
+  [
+   "create_layered_psd.py",
+   "PSD とキー済み png/&lt;layer&gt;.png"
+  ],
+  [
+   "layers2lua.py",
+   "components、assets、index.lua"
+  ],
+  [
+   "asset_gate.py",
+   "インストール済み == ソース、全レイヤー"
+  ]
+ ],
+ "phaseColours": {
+  "準備": "#3b6ea5",
+  "プレート": "#a8602a",
+  "キャスト": "#7a4fb5",
+  "ポーズ": "#1f7a5c",
+  "泥": "#7a6a25",
+  "カタログ": "#2a6f8f",
+  "配色": "#a33b3b",
+  "ゲート": "#555555"
+ },
+ "entries": [
+  {
+   "t": "11-04 09:41",
+   "phase": "準備",
+   "title": "引き継ぎ書は「緑」と言い、四つの見開きはキャストがプレートに焼き込まれたままだった",
+   "body": "<code>docs/HANDOFF-BG-STYLE.md</code> を読み、まず三つのゲートを走らせた。ノートを信じずに。<code>fountain2pages.py --check</code> と <code>layers2lua.py --check</code> は緑、<code>overscan_check.py</code> は <strong>p5〜p8</strong> で失敗。§5 にはその四ページがまだベイクだと書いてあった。失敗の原因はベイク時代の古い <code>bg-large.png</code> であって反射ではない。だが本当の問題はベイクされたプレート自体で、p8 にはエリーが二人、犬が二匹描かれていた。",
+   "evidence": [
+    {
+     "type": "term",
+     "text": "$ .venv/bin/python Scripts/overscan_check.py p1 p2 p3 p4 p5 p6 p7 p8\np5      2776x1440  crop-from-larger-source\n       bleed cols 856: 0 = source column at x (crop), 0 = seam reflection (must be low)\n       seam L/R 8.25/5.6 (interior 6.39)\n       FAIL plate is not the declared centre crop of the large source\n       FAIL 856 bleed column(s) are not the source column at the same coordinate — the band is not a plain crop\n...\n4/8 page(s) failed: p5, p6, p7, p8\n\n$ .venv/bin/python -c \"... render_pages.parse_model('p8') ...\"\nsubject_ids []        # p8 already sent a cast-free plate prompt; the cast came from the plate"
+    }
+   ]
+  },
+  {
+   "t": "11-04 09:47",
+   "phase": "プレート",
+   "title": "スチルを動かす前に、全プレートの接地線を測った",
+   "body": "各プレートに 80 px のグリッドを重ねて読み取った。キャプションのスクリムがページ下端を占める。y=1000 で透明、y≈1078 で完全不透明。この一つの数字が本全体の配置を決める。足元は y ≤ 約1030 に置かないとキャプションの下に消える。この測定より前の配置はすべて推測で、高く見積もったものは宙に浮く。",
+   "evidence": [
+    {
+     "type": "img",
+     "src": "grid_p8.jpg",
+     "caption": "80 px グリッドを重ねた p8。床は y≈1000 から始まり、ベッドの妻板は 1080 で終わり、スクリムは 1000 以下を覆う。赤線が 80 px、青線が 160 px。"
+    }
+   ]
+  },
+  {
+   "t": "11-04 09:52",
+   "phase": "プレート",
+   "title": "p5〜p8 をキャスト抜きで再レンダー。重複したキャストは人物と一緒に消えた",
+   "body": "焼き込まれていた四枚を <code>## Plate Prompt</code>（<code>subject_ids: []</code>、人物のネガティブ）で再レンダーした。重複した子どもや犬は消えた。彼らはスプライトではなく、絵に描かれていたからだ。p2 と p3 も再レンダーした。同じ絵柄で、どちらもポーチだったため。",
+   "evidence": [
+    {
+     "type": "img",
+     "src": "baked_vs_layered.jpg",
+     "caption": "上：215c4dd 時点のベイク済みプレート（p5 には四人目の小さな人物、p6/p7 には余分な犬、p8 にはエリー二人とビスケット二匹）。下：同じ見開きのレイヤー版 — キャラクターごとに一つのスチルを、ページが配置する。"
+    }
+   ]
+  },
+  {
+   "t": "11-04 09:55",
+   "phase": "プレート",
+   "title": "p8 の空の設定に少女が描かれた——場所が彼女の名前だったから",
+   "body": "キャスト抜きのプロンプトでも寝室に少女が描かれた。原因は節ではなく、環境の名前が <em>Ellie's Bedroom</em> だったこと。名前を <em>Farmhouse Bedroom at Night</em> に変えたら一度で消えた。同じ種類の漏れが室内でも起きた。天井の記述が無いと、p6 と p7 は壁の上に空を描いた。",
+   "evidence": [
+    {
+     "type": "term",
+     "text": "$ git show dda1fbb -- Scripts/fountain2pages.py | grep -E '^[+-].*(Bedroom|ceiling)'\n-        \"name\": \"Ellie's Bedroom\",\n+        \"name\": \"Farmhouse Bedroom at Night\",\n+            \"...whitewashed stone walls, a low beamed ceiling closing the top of the frame\"\n+            \"...the room is enclosed on every side, no sky\""
+    }
+   ]
+  },
+  {
+   "t": "11-04 09:58",
+   "phase": "プレート",
+   "title": "…二度目の室内パスは部屋ではなくポストカードを描いた",
+   "body": "p7 の最初の再レンダーは角丸の枠とベージュの余白付きで返ってきた。モデルがページではなくカードを描いたのだ。p6 はシンクが左端に寄り、壁が 60% 空白だった。どちらもページの <code>View:</code> 行にフレーミングを明記して再レンダーした。床は下三分の一、シンクは中央。最初から書くべき言葉に二回分のレンダーを使った。",
+   "evidence": [
+    {
+     "type": "img",
+     "src": "plates_first_pass.jpg",
+     "caption": "六枚の再レンダーの最初のパス。p7 にはまだ角丸とベージュの余白があり、p6 はシンクが左端でカウンターが画面外へ流れている。"
+    }
+   ]
+  },
+  {
+   "t": "11-04 10:04",
+   "phase": "ゲート",
+   "title": "十ページ、アート・ツール・引き継ぎ書でそれぞれコミット",
+   "body": "ベイク→レイヤーの移行は三つのコミットに分けた。bisect でアートとツールを区別できるように。その一つがゲートの見つけた実際のクラッシュを直した。<code>video_stories.py</code> は全タグについて <code>CAST[tag][\"subject_id\"]</code> を読んでいたが、設定の分割で環境が LoRA id を失ったため、フォンテーヌを再び source にした瞬間に <code>KeyError: 'subject_id'</code> でビデオトラックが落ちた。",
+   "evidence": [
+    {
+     "type": "term",
+     "text": "$ Scripts/build_book.sh --check      # step 9 hits the video track\n  File \"Scripts/video_stories.py\", line 288, in build\n    \"subject_ids\": [CAST[t_][\"subject_id\"] for t_ in scene[\"tags\"] if t_ in CAST],\n                    ~~~~~~~~^^^^^^^^^^^^^^\nKeyError: 'subject_id'\n\n$ git log --oneline -3\ndda1fbb art: all eight spreads become layered — cast-free plates, per-page staging\nea4d9cc video: environments carry no LoRA id — stop reading subject_id off them\nfe2d2e0 docs: handoff for the layered pass"
+    }
+   ]
+  },
+  {
+   "t": "11-04 10:11",
+   "phase": "キャスト",
+   "title": "「キャラクターのスプライトはページごとに違うのか」——いいえ。3ファイル、1ポーズ。",
+   "body": "ユーザーがポーズを尋ねた。正直な答えは、キャラクターごとに立ちポーズ一つを八つの見開きすべてで使い回していた、だった。レイヤー参照19、ファイル3、md5 3。どのページも同じ三人がカメラに向かって並ぶだけで、本文が何を言っていても同じだった。",
+   "evidence": [
+    {
+     "type": "term",
+     "text": "$ md5 Photoshop/biscuit/_sprites/*.png\nMD5 (Photoshop/biscuit/_sprites/biscuit.png) = a69c436b921681f148fc6c7bd3783710\nMD5 (Photoshop/biscuit/_sprites/dad.png) = 72abed8f32716c7d3342540dc41c9f64\nMD5 (Photoshop/biscuit/_sprites/ellie.png) = 85b5d240a0b00699506fb757a4b5da5c\n\n$ grep -c \"_sprites/\" Photoshop/biscuit/p*/page.layers.yaml | awk -F: '{s+=$2} END {print s\" layer references, 3 distinct files\"}'\n19 layer references, 3 distinct files"
+    },
+    {
+     "type": "blockquote",
+     "text": "Are sprite set for for chareacters different in each page? what pose in it? Spritesheet is fine but I just need characters pose in every page"
+    }
+   ]
+  },
+  {
+   "t": "11-04 10:14",
+   "phase": "キャスト",
+   "title": "ページごとにスチルを選ぶことは不可能だった——ジェネレータがパスを書き戻していた",
+   "body": "ユーザーの答えは「ページごとに静的な png を選ぶだけでいい」。それはすでに設計だった。ただし <code>build_layers()</code> が <code>_sprites/&lt;name&gt;.png</code> を直書きしていたため、別のスチルを指定したページの選択は次回の再生成で黙って上書きされた。<code>placement_for()</code> が画像パス（後に <code>flip</code> も）を通すようにした。以降のランはすべてこの継ぎ目に乗っている。",
+   "evidence": [
+    {
+     "type": "term",
+     "text": "# before — every sprite path rewritten on each regeneration\nfor character, x, y, w, h in placement_for(page):\n    layers.append({... \"image\": f\"{SPRITE_DIR}/{character}.png\" ...})\n\n# after — the page's own choice survives\nfor placed in sprite_layers_for(page):\n    layer = {\"name\": placed[\"name\"], \"image\": placed[\"image\"], ...}\n    if placed.get(\"flip\"):\n        layer[\"flip\"] = placed[\"flip\"]\n\n$ git log --oneline -1\n8c99db8 book: keep the per-page static PNG that the page names"
+    }
+   ]
+  },
+  {
+   "t": "11-04 10:28",
+   "phase": "ポーズ",
+   "title": "「p8 のビスケットはベッドに寝ていたのに、今は立っている。ページの記述に従ってほしい」",
+   "body": "このランの転換点。どのページも、ひざまずけ・眠れ・走れ・しゃがめという本文に対して立ち姿を配置していた。ユーザーはページごとにそれを却下した。十八個の新しいスチルをレンダーした——記述された動作ごとに一つ、同一性のテキストを共有し、ポーズ節だけを変えて。ライブラリは3から21になった。",
+   "evidence": [
+    {
+     "type": "blockquote",
+     "text": "for instance, p8 biscuit was lying in the bed but now it is standing, respect the description of the page and if video image is not suitable, generate a static image, review all the pages"
+    },
+    {
+     "type": "img",
+     "src": "pages_standing.jpg",
+     "caption": "ユーザーが見ていたもの。p5〜p8 の全員が立ち姿——眠っているベッドの上で仔犬が立ち、ひざまずくべきダッドが立っている。"
+    }
+   ]
+  },
+  {
+   "t": "11-04 10:33",
+   "phase": "ポーズ",
+   "title": "「sleeping」は座り姿で返り、「play-bow」は後ろ姿で返った",
+   "body": "二つのポーズ節が同じように失敗した。モデルは最も得意な姿勢に戻る。<em>lying curled up asleep in a tight ball</em> は目を閉じた座り姿になり、お辞儀は後ろ姿になった。どちらも体の記述で書き直した——「伏せて、四肢を畳み、立位を一切取らない」——そしてお辞儀はモデルが描ける跳躍に置き換えた。",
+   "evidence": [
+    {
+     "type": "img",
+     "src": "biscuit_first_batch.jpg",
+     "caption": "最初のビスケットのバッチ。「sleeping」（4枚目）は座っている。「play-bow」（3枚目）は立ち姿。どちらも再レンダーし、お辞儀は jumping-up になった。"
+    }
+   ]
+  },
+  {
+   "t": "11-04 10:41",
+   "phase": "ポーズ",
+   "title": "ポーズ節が名指した小道具が、そのままスチルに描かれた",
+   "body": "最初の四つのスチルは体ではなく場面を持ち帰った。<em>playing with a small puppy</em> は二匹目の仔犬を、<em>over a stone sink</em> は自分の流しを、<em>sitting on a chair</em> はいすを、<em>hand on a door frame</em> は扉を描いた。どれもプレートがすでに持っているものと重複するので、四つとも体だけの記述で再レンダーした。この規則は引き継ぎ書に書いた。場面ではなく体を名指すこと。",
+   "evidence": [
+    {
+     "type": "img",
+     "src": "prop_leaks.jpg",
+     "caption": "却下された四枚。漏れ込んだ小道具をラベルにした。どれも出荷していない。"
+    }
+   ]
+  },
+  {
+   "t": "11-04 10:52",
+   "phase": "ポーズ",
+   "title": "彼女が走る方向に追いかける仔犬には、二度目のレンダーではなく鏡像が要った",
+   "body": "走りのスチルは左向き。p4 はエリーが右へ走り、仔犬がその後ろにいる。再レンダーすれば同一性がまた揺らぐので、<code>create_layered_psd.py</code> に <code>flip: horizontal|vertical</code> を足した。検証され、クロマキーの後に適用され、レイヤー PNG に書き出されるので、Lua も PSD も同じ画素を見る。",
+   "evidence": [
+    {
+     "type": "term",
+     "text": "# Photoshop/biscuit/p4/page.layers.yaml\n- name: biscuit\n  image: Photoshop/biscuit/_sprites/biscuit/running.png\n  flip: horizontal\n  x: 875\n  y: 896\n  width: 288\n  height: 384\n\n$ git log --oneline -1\n017757c art: stage each page with the still its prose asks for"
+    }
+   ]
+  },
+  {
+   "t": "11-04 10:56",
+   "phase": "ポーズ",
+   "title": "21個のスチル。各ページは名前で選ぶ",
+   "body": "ライブラリはエリー8、ビスケット7、ダッド5、小道具1。ボックスはもう手で打たない。合成時と同じ条件でクロマキーし、内容の bbox を測り、<em>(内容の中心X, 足元Y, 内容の高さ)</em> からレイヤーのボックスを解く。丸まるポーズや座るポーズは高さも接地も違うので、立ち姿用の比率では宙に浮く。",
+   "evidence": [
+    {
+     "type": "img",
+     "src": "pose_library.jpg",
+     "caption": "ライブラリ全体。カタログと同じセージでキーした。ランの開始時は3個、今は21個。"
+    }
+   ]
+  },
+  {
+   "t": "11-04 11:14",
+   "phase": "泥",
+   "title": "「泥だらけのビスケットと、泥の水たまりが要る」",
+   "body": "本文はずっと泥を引きずっていた——「泥だらけの小さなよそ者」、そして風呂。しかしどのページにも汚れも、その原因も描かれていなかった。欠けていた素材は二つ。p4 の白墨の小道の水たまりと、p5 の汚れた仔犬。",
+   "evidence": [
+    {
+     "type": "blockquote",
+     "text": "One caveat I notice is a biscuit seems running into mud pool, and washed in the stroy, I need a muddy biscuit, and the muddy pool or anthing where biscuit get dirty, create those missing crops"
+    }
+   ]
+  },
+  {
+   "t": "11-04 11:18",
+   "phase": "泥",
+   "title": "水たまりは描けた。飛沫は「水たまりに立つ子ども」になった",
+   "body": "小道具はキャストと同じ平坦な背景でレンダーし、同じようにキーする。水たまりには効く。「飛沫」には効かない。人物なしの泥はねを頼んだら、その中に立つ男の子が描かれた。その素材は出荷せず捨てた。水たまりと泥の足で物語は成立する。",
+   "evidence": [
+    {
+     "type": "img",
+     "src": "mud_props.jpg",
+     "caption": "左：泥のスチル。右：出荷した props/mud-pool。下：子どもとして返ってきた props/mud-splash（削除）。"
+    }
+   ]
+  },
+  {
+   "t": "11-04 11:21",
+   "phase": "泥",
+   "title": "三つのプロンプトでは仔犬は汚れず、合成が汚した",
+   "body": "「肩まで泥まみれ」「下半分を茶色に」「毛から泥が滴る」——三つとも、脇腹に小さな染みが二つと、きれいな足で返ってきた。そこで <code>Scripts/mud_overlay.py</code> がスチルを組み立てる。座りのポーズに、そのページ自身の水たまりの茶色を採取し、下半身に飛沫として散らす。顔は読めるように残す。最初の二回の試みは図のとおり。水たまりの内部をタイル状に敷くと渦が繰り返され、すでに薄めた重みで色を割ると白くなった。",
+   "evidence": [
+    {
+     "type": "img",
+     "src": "mud_attempts.jpg",
+     "caption": "1回目：水たまりのテクスチャを敷き詰め、渦が繰り返された。2回目：色をクリップ済みの重みで割り、白になった。出荷版：飛沫ブロブ、seed 7 で決定的。"
+    }
+   ]
+  },
+  {
+   "t": "11-04 11:25",
+   "phase": "泥",
+   "title": "小道具はキャストの下に敷く、第一級のレイヤーになった",
+   "body": "小道具はキャストではない。そこで <code>sprite_layers_for()</code> が、ページが書いたすべての <code>_sprites/</code> レイヤーを——キャストも小道具も——書かれた順にジェネレータへ通す。水たまりは仔犬の下に来る。小道具のボックスは内容の中心と幅から解く。水たまりは地面に寝るのであって、足で立たない。",
+   "evidence": [
+    {
+     "type": "img",
+     "src": "mud_pages.jpg",
+     "caption": "p4：白墨の小道の mud_pool レイヤー——原因。p5：胸から下が泥の biscuit/muddy——結果。"
+    }
+   ]
+  },
+  {
+   "t": "11-04 11:34",
+   "phase": "カタログ",
+   "title": "「新しい本 biscuit_sprites を作り、スプライトをページに集める。参考のスプライトページは biscuit_design にある」",
+   "body": "ストーリー本は1ページに1スチルしか出さないので、21のポーズは読む本からは見えない。参考はユーザーの言うとおりの場所にあった。<code>Solar2D/App/biscuit_design/components/sprite/</code>、デザイン本の <em>sprite</em> ベンチ。クリームのカード、暗いステージパネル、タイトルと凡例、均等グリッドのシート（<code>docs/DESIGN-BOOK-PAGES.md</code> §2.5）。",
+   "evidence": [
+    {
+     "type": "blockquote",
+     "text": "ok. Let's create a new book, biscuit_sprites, and we collect all the sprites in pages, you find a reference sprite page in biscuit_design book"
+    }
+   ]
+  },
+  {
+   "t": "11-04 11:38",
+   "phase": "カタログ",
+   "title": "一つのライブラリ、二冊の本。二冊目も描かずに生成する",
+   "body": "二本目のパイプラインではなく、<code>paths.py</code> に変数を一つ教えた。<code>KWIK_BOOK</code>（既定値 <code>biscuit</code>）。同じ三つの変換でどちらの本も作れる。<code>Scripts/sprites_book.py</code> がスチル素材ライブラリから5ページ分の <code>page.layers.yaml</code> を書き、その後はすでに緑だったコードパスがすべてを行う。",
+   "evidence": [
+    {
+     "type": "img",
+     "src": "pipeline_two_books.png",
+     "caption": "どちらの本も create_layered_psd.py → layers2lua.py → asset_gate.py を通る。違うのはオーサリングの段だけ。実在のパスと件数。"
+    }
+   ]
+  },
+  {
+   "t": "11-04 11:41",
+   "phase": "カタログ",
+   "title": "5ページ、109個のレイヤー画像、アセットゲート緑",
+   "body": "エリー（8スチル）、ビスケット（7）、ダッド（5）、小道具（1）、そして21個すべてをサムネイルで並べるコンタクトページ。スチルは <code>Photoshop/biscuit/_sprites/</code> から直接読むので、ストーリーページが配置するアートからカタログがずれることはない。ポーズを足して再実行すれば、そのキャラクターのページと <code>all</code> に現れる。",
+   "evidence": [
+    {
+     "type": "term",
+     "text": "$ Scripts/build_sprites_book.sh --check\n== 3/4 YAML -> Kwik layer Lua + installed assets + index.lua\nok: 0 written, 114 unchanged\n== 4/4 asset gate (installed PNGs vs sources)\nok: 5/5 pages, 109/109 layer images match\n\nok: catalogue pages and generated files agree"
+    }
+   ]
+  },
+  {
+   "t": "11-04 16:55",
+   "phase": "配色",
+   "title": "配色のパス：ピンホール、二重キー、そしてほぼ黒のパネル",
+   "body": "5つの追いコミットが、スチルのページで初めて見えるものを直した。クロマキーが泥のスチル内部にピンホールを残していた（<code>Scripts/fix_sprite_holes.py</code>）。すでに切り抜き済みのレイヤーをもう一度キーしていたため縁が削れていた。カタログのステージパネルは #14110D の板で、本のクリームと土のパレットと戦っていた。今はセージ #5C6652。デザイン本のサムネイルグリッドと同じ色。",
+   "evidence": [
+    {
+     "type": "img",
+     "src": "pinholes.jpg",
+     "caption": "明るい紙の上に置いた泥のスチル。ef15c24 以前は胸と腹にキーのピンホールがあり、以降は無い（穴を埋め、すでに切り抜き済みの画像はキーしない）。"
+    },
+    {
+     "type": "img",
+     "src": "panel_colour.jpg",
+     "caption": "エリーのページの前後（パネル #14110D → #5C6652）。インストール済みの panel.png（1800×930、ファイルサイズは同じ）から測定。"
+    }
+   ]
+  },
+  {
+   "t": "11-04 17:20",
+   "phase": "配色",
+   "title": "いま出荷されている5ページ",
+   "body": "クリームのカード、セージのステージパネル、すべてのコマにポーズ名。レイアウトはデザイン本のスプライトベンチ。仕事は違う。あのベンチは一枚のシートをローダで証明するが、この本は名前を付けたライブラリそのもの。",
+   "evidence": [
+    {
+     "type": "img",
+     "src": "catalogue_pages.jpg",
+     "caption": "ellie、biscuit、dad、props、all。インストール済みのレイヤー PNG から合成したので、これはモックではなく成果物。"
+    }
+   ]
+  },
+  {
+   "t": "11-04 17:22",
+   "phase": "ゲート",
+   "title": "二冊とも、それぞれ一度で緑",
+   "body": "ストーリー本の9ステップとカタログの4ステップがどちらも exit 0。残す価値のある測定は一つ。キャスト抜きへの移行は p1〜p4 をほとんど動かさなかった（すでにレイヤー化済み）。p5〜p8 は大きく下がった。その4ページでは人物がプレートから出たからだ。それは変更の実測であって、細部の損失ではない。",
+   "evidence": [
+    {
+     "type": "img",
+     "src": "plate_texture.png",
+     "caption": "プレートごとのラプラシアン標準偏差。ベイク（215c4dd）とキャスト抜き（HEAD）。p5〜p8：21.1/20.4/20.8/14.9 → 13.6/8.5/9.4/7.8 —— キャストがプレートから出た。p1〜p4 は 0.9 以内で変わらない。"
+    },
+    {
+     "type": "term",
+     "text": "$ Scripts/build_book.sh --check\nok: 10/10 pages, 47/47 layer images match\nok: 10/10 page(s) — bleed is a crop, no reflection, seams interior-like\nok: 45 derived video files match the sources\nok: sources and generated files agree\n\n$ Scripts/build_sprites_book.sh --check\nok: 5/5 pages, 109/109 layer images match\nok: catalogue pages and generated files agree"
+    }
+   ]
+  }
+ ],
+ "ledger": {
+  "cols": [
+   "時点",
+   "求められたこと",
+   "到達したもの"
+  ],
+  "rows": [
+   {
+    "id": "09:41",
+    "title": "引き継ぎ書を続ける",
+    "evidence": "dda1fbb · 10/10ページ、47/47レイヤー画像 · overscan 緑"
+   },
+   {
+    "id": "10:11",
+    "title": "どんなポーズがある?",
+    "evidence": "3ファイル / 19参照を実測。ライブラリを21スチルに"
+   },
+   {
+    "id": "10:14",
+    "title": "ページごとに静的な png を選ぶだけ",
+    "evidence": "8c99db8 · placement_for が画像と flip を運ぶ"
+   },
+   {
+    "id": "10:28",
+    "title": "ページの記述に従う",
+    "evidence": "017757c · 18スチル、動作ごとに1枚 · 8/8ページを再配置"
+   },
+   {
+    "id": "11:14",
+    "title": "泥だらけのビスケットと水たまり",
+    "evidence": "c272503 · props/mud-pool + biscuit/muddy · p4、p5 が持つ"
+   },
+   {
+    "id": "11:34",
+    "title": "新しい本 biscuit_sprites",
+    "evidence": "76d20b4 · 5ページ、109/109レイヤー画像、index.lua"
+   },
+   {
+    "id": "16:55",
+    "title": "配色の問題（ユーザーのパス）",
+    "evidence": "ef15c24 f44b826 9edd2fa 55c5797 bef66d0 · パネル #5C6652、ピンホール閉鎖"
+   }
+  ]
+ },
+ "panels": [
+  {
+   "title": "到達したこと",
+   "items": [
+    "<strong>八つの見開きすべてがレイヤー化された。</strong> キャスト抜きのプレート、キャラクターごとに一つのスチル、配置は <code>page.layers.yaml</code> が持つ。重複した子どもや犬は消えた。スプライトではなく絵に描かれていたからだ。",
+    "<strong>各ページが自分の本文を舞台化する。</strong> エリーは歩き、走り、しゃがみ、洗い、座り、眠る。ダッドはひざまずき、タオルを持つ。ビスケットは跳ね、跳び上がり、座り、身震いし、枕の上で丸まって眠る。3個から21個へ。",
+    "<strong>泥が存在するようになった。</strong> p4 の <code>props/mud-pool</code> と、p5 の合成された <code>biscuit/muddy</code>。八ページ分のキャプションが前提にしていた原因と結果。",
+    "<strong>二冊目も生成物。</strong> <code>biscuit_sprites</code>：5ページ、109個のレイヤー画像。<code>KWIK_BOOK</code> の切り替え一つで同じ変換が作る。",
+    "<strong>形容詞ではなくゲート。</strong> <code>build_book.sh --check</code> と <code>build_sprites_book.sh --check</code> がどちらも exit 0。10/10 と 5/5 ページ、47/47 と 109/109 レイヤー画像、overscan とビデオトラックも緑。"
+   ]
+  },
+  {
+   "title": "到達していないこと",
+   "items": [
+    "<span class=\"bad\">ポーズ間で同一性が揺らぐ。</span> 各スチルは個別のレンダーで、ピナフォアのセージ、毛の模様、顔がわずかに変わる。同一性を保つ道は参照画像からの再ポーズで、<code>qwen-image-edit</code> は 28.55 GB、未インストール。",
+    "<span class=\"bad\">鉛筆の影の台がキーを生き残る。</span> 描かれた地面の上では見えないが、p7 の座り姿の下や、カタログのセージのパネルの上では淡い台として見える。",
+    "<span class=\"bad\">ページ → スチルの対応表を検証する仕組みが無い。</span> <code>render_layered.py</code> の <code>POSES</code>、引き継ぎ書の対応表、<code>book.fountain</code> は手で一致させる必要がある。本文を変えたらスチルも手で選び直すことになる。",
+    "<span class=\"bad\">p4 の門は今も閉じて描かれる。</span> 本文は開いていると言い、<code>View:</code> 行も名指ししているがモデルは無視する。p3 の扉と同じ種類の問題で、そちらは環境ではなく view の記述で解決した。",
+    "<span class=\"bad\">表紙はまだベイク。</span> キャストが絵に描かれたまま。今は意図的だが、再配置できない唯一の見開き。",
+    "<span class=\"bad\">カタログの家具は矩形のみ。</span> 参考ページは角丸のカードだが、パイプラインは塗りしか描かないので、カードもパネルも角が立つ。小道具のページはパネルの空白が多い。"
+   ]
+  }
+ ],
+ "footer": "出典: <code>git log</code>（コミット12、2026-11-04） · <code>docs/HANDOFF-BG-STYLE.md</code> · <code>docs/PIPELINE.md</code> · <code>docs/evidence/final_p*.png</code> と <code>biscuit-sprites-pages.jpg</code> · <code>Scripts/render_layered.py</code> の POSES · <code>Scripts/mud_overlay.py</code> · <code>Scripts/sprites_book.py</code> · <code>~/GitHub/guaardvark/data/uploads/Images/</code> のバッチログ · 図は <code>docs/journey/figures/make_sprite_book_figures.py</code> で再生成",
+ "headings": {
+  "pipeline": "このランが証明したパイプライン",
+  "timeline": "タイムライン",
+  "ledger": "タスク台帳",
+  "landed": "到達したこと / 到達していないこと"
+ }
+}
