@@ -400,16 +400,16 @@ function M.set(target)
         self._videoPath = videoPath
         if not okMovie or not videoPath then
             -- Two different failures, both of which used to look like "this book has
-            -- no video": the still shows and NO TRANSPORT BAR is built (the bar is
-            -- built below, after a texture opens). Say so at error level, once per
-            -- class, with the remedy — this cost a day on 2026-11-30: the Simulator
-            -- stopped honouring a flat dylib, require() failed, and every page of the
-            -- video book silently lost its video *and* its controls.
+            -- no video": the still shows and NO TRANSPORT BAR is built (the bar is built
+            -- below, after a texture opens). Say so at error level, once per class, with
+            -- the remedy — this cost a day on 2026-12-01, chasing the *declaration* when
+            -- the real cause was which dylib was installed (see the size table in
+            -- docs/VIDEO-HANDOFF.md §6).
             if not okMovie then
                 announce("plugin", "plugin.movie is NOT loaded (require() failed) — every video " ..
-                    "layer shows its poster with NO transport bar. Declare [\"plugin.movie\"] in " ..
-                    "Solar2D/build.settings and copy the fixed build over the marketplace one; " ..
-                    "docs/VIDEO-HANDOFF.md §6.")
+                    "layer shows its poster with NO transport bar. Install the fixed binary in the " ..
+                    "Simulator's Plugins/ directory (822432 B; 901136 B is the 2022 marketplace " ..
+                    "build, 770584 B does not load); docs/VIDEO-HANDOFF.md §6.")
             elseif p.video then
                 announce("missing", "'" .. tostring(p.video) .. "' not found (book=" ..
                     tostring(p.book) .. ") — keeping the still, and no transport bar")

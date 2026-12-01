@@ -31,24 +31,27 @@ settings = {
        -- video as a display object (Ogg Theora -> CoronaExternalTexture);
        -- used by App/biscuit-video's "ogv" custom class.
        --
-       -- It MUST be declared (2026-12-01, Simulator 3.0.0 / build 2026.3736): without
-       -- this line require("plugin.movie") fails with "plugin.movie is not configured in
-       -- build.settings", ogv.lua returns before it opens the clip, and EVERY page of the
-       -- video book falls back to its poster with no transport bar. The flat dylib in the
-       -- Simulator's Plugins/ directory is no longer found on its own.
+       -- NOT declared, and it should stay that way. What the plugin needs is its binary in the
+       -- Simulator's Plugins directory, not a build.settings line — and declaring it is actively
+       -- harmful: the Simulator then installs the marketplace build over it (901,136 B, 2022-05-08,
+       -- i.e. the build WITHOUT 1b506d1 "stop() rewinds in place instead of freeing the decoder").
        --
-       -- The cost, measured the same day: the declaration makes the Simulator install the
-       -- marketplace build over the local one once — 901,136 B, dated 2022-05-08, i.e. the
-       -- build WITHOUT 1b506d1 "stop() rewinds in place instead of freeing the decoder".
-       -- After the first launch, copy the fixed build back over it; the Simulator does not
-       -- re-download once its catalog entry is current:
+       -- Install the plugin by hand instead:
        --
-       --   cd ~/GitHub/plugin_movie && git switch feature/macos-ios && ./mac/build.sh "$PWD/build-out"
-       --   cp build-out/plugin_movie.dylib "$HOME/Library/Application Support/Corona/Simulator/Plugins/"
+       --   cp ~/GitHub/plugin_movie/dist/mac/plugin_movie.dylib \
+       --      "$HOME/Library/Application Support/Corona/Simulator/Plugins/"
        --
-       -- Verify with `stat -f '%z %Sm' …/plugin_movie.dylib`: the fixed build is ~822 KB
-       -- (2026-11-25); 901136 B and a 2022 date is the marketplace one. docs/VIDEO-HANDOFF.md §6.
-       ["plugin.movie"] = { publisherId = "com.ansh3ll" },
+       -- Measured 2026-12-01 on Simulator 3.0.0 / build 2026.3736, four states, same book:
+       --   no dylib                                      → require fails, no video, no bar
+       --   770,584 B dylib                               → require fails, no video, no bar
+       --   822,432 B dylib                               → works, with or without the declaration
+       --   declared (installs 901,136 B, 2022-05-08)     → works, and stop() frees the decoder
+       -- The size is the whole test: `stat -f '%z %Sm' …/plugin_movie.dylib`. The 770 KB copy that
+       -- was here until today is the one that does not load; 822 KB is the fixed build.
+       --
+       -- The "plugin.movie is not configured in build.settings" warning is emitted in every one of
+       -- those states — including the working ones — so it is not a diagnosis. docs/VIDEO-HANDOFF.md §6.
+       --["plugin.movie"] = { publisherId = "com.ansh3ll" },
        ["plugin.nanosvg"] =
         {
             publisherId = "com.coronalabs"
