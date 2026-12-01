@@ -177,26 +177,32 @@ you want to look at); `"production"` is page-only. `env.book = "biscuit-video"`,
 | `currentTime` **is** media time (sum of the `update()` deltas) | it only looks like a wall clock if `update()` is driven from two places at once — watch for that when using `newMovieRect`, which installs its own updater |
 | `update()` decodes **one frame per call** | pace it to `1000/fps` or the clip runs ~4× fast |
 | `newMovieRect()` returned an inert object (nil `.texture`, no parent) inside a Kwik layer | observed while the plugin wasn't actually loaded; the class still uses the DIY path (`newMovieTexture()` + its own `display.newImageRect`) because that is what is proven to work |
-| a flat dylib in the Simulator's `Plugins/` is enough | `require("plugin.movie")` works without declaring it. Declaring it makes the Simulator install the marketplace build *over* your local one |
+| the Simulator needs the `build.settings` declaration | **false** (Simulator 3.0.0 / build 2026.3736, measured 2026-12-01). Four states, same book: no dylib → `require` fails; a **770,584 B** dylib → `require` fails too; a **822,432 B** dylib → works, **declaration or not**; declared → the Simulator installs `901,136 B`/2022-05-08 and `require` works. The declaration is a way to get a binary installed, not the thing that makes it load — and the binary it installs is the broken one. The *"plugin.movie is not configured in build.settings"* warning appears in every one of those states, including the working ones, so it diagnoses nothing |
 
 The class also keeps `trace()` **above** `buildControls()` — it was a nil global
 inside the tap listener, which silently broke every button.
 
-**Which plugin binary the book uses.** `Solar2D/build.settings` intentionally
-does *not* declare `plugin.movie` right now. Declaring it makes the Simulator
-install the marketplace build (2022) over the local one, and that build still has
-the old `stop()`-frees-the-decoder bug — the rewind buttons would crash again. A
-flat `~/Library/Application Support/Corona/Simulator/Plugins/plugin_movie.dylib`
-is found without the declaration.
-
-Install the fixed build with:
+**Which plugin binary the book uses.** `Solar2D/build.settings` **does not** declare
+`plugin.movie`, deliberately: declaring it makes the Simulator install the
+marketplace build over whatever is there (`901136 B`, dated `2022-05-08`) — the one
+without `1b506d1 stop() rewinds in place`, so the rewind buttons crash. Install the
+fixed binary by hand instead:
 
 ```bash
-cd ~/GitHub/plugin_movie && git switch feature/macos-ios && ./mac/build.sh "$PWD/build-out"
-cp build-out/plugin_movie.dylib "$HOME/Library/Application Support/Corona/Simulator/Plugins/"
+cp ~/GitHub/plugin_movie/dist/mac/plugin_movie.dylib \
+   "$HOME/Library/Application Support/Corona/Simulator/Plugins/"
+stat -f '%z %Sm' "$HOME/Library/Application Support/Corona/Simulator/Plugins/plugin_movie.dylib"
+# want: 822432 … 2026-11-25     broken: 901136 … 2022-05-08     does not load: 770584
 ```
 
-Re-enable the declaration (and publish the fixed plugin) before shipping.
+That dylib alone is enough — the `plugin.movie/` directory beside it (the plugin's
+`data.tgz`) is optional, also measured. A machine that has never had the binary gets
+`[ogv] ERROR: plugin.movie is NOT loaded … no transport bar` once per run instead of
+a silent poster.
+
+Publishing the fixed plugin is still the real close: until then every machine that
+clones the book needs the `cp` above.
+
 
 ---
 

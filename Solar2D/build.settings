@@ -31,13 +31,27 @@ settings = {
        -- video as a display object (Ogg Theora -> CoronaExternalTexture);
        -- used by App/biscuit-video's "ogv" custom class.
        --
-       -- Deliberately NOT declared while developing: declaring it makes the
-       -- Simulator install the marketplace build (2022) over the local one, and
-       -- that build still has the stop()-frees-the-decoder bug. The flat
-       -- ~/Library/Application Support/Corona/Simulator/Plugins/plugin_movie.dylib
-       -- is found without the declaration. Re-enable once the fixed plugin is
-       -- published:
-       -- ["plugin.movie"] = { publisherId = "com.ansh3ll" },
+       -- NOT declared, and it should stay that way. What the plugin needs is its binary in the
+       -- Simulator's Plugins directory, not a build.settings line — and declaring it is actively
+       -- harmful: the Simulator then installs the marketplace build over it (901,136 B, 2022-05-08,
+       -- i.e. the build WITHOUT 1b506d1 "stop() rewinds in place instead of freeing the decoder").
+       --
+       -- Install the plugin by hand instead:
+       --
+       --   cp ~/GitHub/plugin_movie/dist/mac/plugin_movie.dylib \
+       --      "$HOME/Library/Application Support/Corona/Simulator/Plugins/"
+       --
+       -- Measured 2026-12-01 on Simulator 3.0.0 / build 2026.3736, four states, same book:
+       --   no dylib                                      → require fails, no video, no bar
+       --   770,584 B dylib                               → require fails, no video, no bar
+       --   822,432 B dylib                               → works, with or without the declaration
+       --   declared (installs 901,136 B, 2022-05-08)     → works, and stop() frees the decoder
+       -- The size is the whole test: `stat -f '%z %Sm' …/plugin_movie.dylib`. The 770 KB copy that
+       -- was here until today is the one that does not load; 822 KB is the fixed build.
+       --
+       -- The "plugin.movie is not configured in build.settings" warning is emitted in every one of
+       -- those states — including the working ones — so it is not a diagnosis. docs/VIDEO-HANDOFF.md §6.
+       --["plugin.movie"] = { publisherId = "com.ansh3ll" },
        ["plugin.nanosvg"] =
         {
             publisherId = "com.coronalabs"
