@@ -1,7 +1,12 @@
-rm -r icon.iconset
+#!/bin/sh
+# Regenerate Icon-osx.icns from desktop_icon-assets (kwik icon does this
+# directly on macOS; this script stays for parity with the template).
+set -e
+cd "$(dirname "$0")"
+rm -r icon.iconset 2>/dev/null || true
 cp -r desktop_icon-assets icon.iconset
 cd icon.iconset
-rm icon_48x48.png
+rm -f icon_48x48.png
 cp icon_32x32.png icon_16x16@2x.png
 mv icon_64x64.png icon_32x32@2x.png
 cp icon_256x256.png icon_128x128@2x.png
