@@ -31,13 +31,24 @@ settings = {
        -- video as a display object (Ogg Theora -> CoronaExternalTexture);
        -- used by App/biscuit-video's "ogv" custom class.
        --
-       -- Deliberately NOT declared while developing: declaring it makes the
-       -- Simulator install the marketplace build (2022) over the local one, and
-       -- that build still has the stop()-frees-the-decoder bug. The flat
-       -- ~/Library/Application Support/Corona/Simulator/Plugins/plugin_movie.dylib
-       -- is found without the declaration. Re-enable once the fixed plugin is
-       -- published:
-       -- ["plugin.movie"] = { publisherId = "com.ansh3ll" },
+       -- It MUST be declared (2026-12-01, Simulator 3.0.0 / build 2026.3736): without
+       -- this line require("plugin.movie") fails with "plugin.movie is not configured in
+       -- build.settings", ogv.lua returns before it opens the clip, and EVERY page of the
+       -- video book falls back to its poster with no transport bar. The flat dylib in the
+       -- Simulator's Plugins/ directory is no longer found on its own.
+       --
+       -- The cost, measured the same day: the declaration makes the Simulator install the
+       -- marketplace build over the local one once — 901,136 B, dated 2022-05-08, i.e. the
+       -- build WITHOUT 1b506d1 "stop() rewinds in place instead of freeing the decoder".
+       -- After the first launch, copy the fixed build back over it; the Simulator does not
+       -- re-download once its catalog entry is current:
+       --
+       --   cd ~/GitHub/plugin_movie && git switch feature/macos-ios && ./mac/build.sh "$PWD/build-out"
+       --   cp build-out/plugin_movie.dylib "$HOME/Library/Application Support/Corona/Simulator/Plugins/"
+       --
+       -- Verify with `stat -f '%z %Sm' …/plugin_movie.dylib`: the fixed build is ~822 KB
+       -- (2026-11-25); 901136 B and a 2022 date is the marketplace one. docs/VIDEO-HANDOFF.md §6.
+       ["plugin.movie"] = { publisherId = "com.ansh3ll" },
        ["plugin.nanosvg"] =
         {
             publisherId = "com.coronalabs"

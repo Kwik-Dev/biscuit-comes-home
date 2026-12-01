@@ -160,6 +160,16 @@ local function trace(self, ...)
     if f then f:write(table.concat(t, " ") .. "\n") f:close() end
 end
 
+-- One loud line per failure kind per run: the class is instantiated once per layer,
+-- so a nine-page book with twenty-one layers would otherwise repeat the same remedy
+-- twenty-one times and bury itself.
+local announced = {}
+local function announce(kind, message)
+    if announced[kind] then return end
+    announced[kind] = true
+    print("[ogv] ERROR: " .. message)
+end
+
 --- The transport bar: restart (|◀), play/pause (▶/❚❚), stop (■), rewind (◀◀).
 --
 -- No playhead: the plugin's currentTime is wall-clock since playback started, not
@@ -194,6 +204,10 @@ local function buildControls(self, ref, w, h, group)
     bar.x, bar.y = ref.x, ref.y + h * 0.5 + barH * 0.75
     local off = tonumber(props(self).controlsOffset) or 0
     if off ~= 0 then bar.y = bar.y + off end
+    -- Geometry is the one thing a "the bar is missing" report cannot show you: a bar
+    -- that lands outside the page looks exactly like a bar that was never built.
+    trace(self, "bar at ", bar.x, bar.y, " ref ", ref.x, ref.y, " box ", w, h,
+          " barH ", barH, " content ", display.contentWidth, display.contentHeight)
 
     -- A per-character bar must not span its whole layer: two full-width plates on
     -- one page sit on top of each other. `compactControls` hugs the buttons so
@@ -385,11 +399,20 @@ function M.set(target)
         local videoPath = resolveAsset(p.video, p.book)
         self._videoPath = videoPath
         if not okMovie or not videoPath then
+            -- Two different failures, both of which used to look like "this book has
+            -- no video": the still shows and NO TRANSPORT BAR is built (the bar is
+            -- built below, after a texture opens). Say so at error level, once per
+            -- class, with the remedy — this cost a day on 2026-11-30: the Simulator
+            -- stopped honouring a flat dylib, require() failed, and every page of the
+            -- video book silently lost its video *and* its controls.
             if not okMovie then
-                print("[ogv] plugin.movie is not installed — '" .. tostring(name) ..
-                      "' stays a still image")
+                announce("plugin", "plugin.movie is NOT loaded (require() failed) — every video " ..
+                    "layer shows its poster with NO transport bar. Declare [\"plugin.movie\"] in " ..
+                    "Solar2D/build.settings and copy the fixed build over the marketplace one; " ..
+                    "docs/VIDEO-HANDOFF.md §6.")
             elseif p.video then
-                print("[ogv] '" .. tostring(p.video) .. "' not found — keeping the still")
+                announce("missing", "'" .. tostring(p.video) .. "' not found (book=" ..
+                    tostring(p.book) .. ") — keeping the still, and no transport bar")
             end
             return
         end

@@ -177,26 +177,32 @@ you want to look at); `"production"` is page-only. `env.book = "biscuit-video"`,
 | `currentTime` **is** media time (sum of the `update()` deltas) | it only looks like a wall clock if `update()` is driven from two places at once — watch for that when using `newMovieRect`, which installs its own updater |
 | `update()` decodes **one frame per call** | pace it to `1000/fps` or the clip runs ~4× fast |
 | `newMovieRect()` returned an inert object (nil `.texture`, no parent) inside a Kwik layer | observed while the plugin wasn't actually loaded; the class still uses the DIY path (`newMovieTexture()` + its own `display.newImageRect`) because that is what is proven to work |
-| a flat dylib in the Simulator's `Plugins/` is enough | `require("plugin.movie")` works without declaring it. Declaring it makes the Simulator install the marketplace build *over* your local one |
+| a flat dylib in the Simulator's `Plugins/` is enough | **no longer true** (Simulator 3.0.0 / build 2026.3736, measured 2026-12-01): without the `build.settings` declaration `require("plugin.movie")` fails with *"plugin.movie is not configured in build.settings"*, `ogv.lua` returns before opening the clip, and every page of the video book shows its poster with **no transport bar**. Declare it, then put the fixed dylib back (below) |
 
 The class also keeps `trace()` **above** `buildControls()` — it was a nil global
 inside the tap listener, which silently broke every button.
 
-**Which plugin binary the book uses.** `Solar2D/build.settings` intentionally
-does *not* declare `plugin.movie` right now. Declaring it makes the Simulator
-install the marketplace build (2022) over the local one, and that build still has
-the old `stop()`-frees-the-decoder bug — the rewind buttons would crash again. A
-flat `~/Library/Application Support/Corona/Simulator/Plugins/plugin_movie.dylib`
-is found without the declaration.
+**Which plugin binary the book uses.** `Solar2D/build.settings` **declares**
+`plugin.movie` since 2026-12-01, because the flat dylib is not found without it on
+this Simulator build. The declaration has a cost, measured the same day: the first
+launch after declaring makes the Simulator install the marketplace build *over*
+your local one — `901136 B`, dated `2022-05-08` — which still has the old
+`stop()`-frees-the-decoder bug, so the rewind buttons would crash again. Copy the
+fixed build back over it; once the Simulator's catalog entry is current it does not
+re-download (verified across three launches).
 
-Install the fixed build with:
+Install the fixed build:
 
 ```bash
 cd ~/GitHub/plugin_movie && git switch feature/macos-ios && ./mac/build.sh "$PWD/build-out"
 cp build-out/plugin_movie.dylib "$HOME/Library/Application Support/Corona/Simulator/Plugins/"
+stat -f '%z %Sm' "$HOME/Library/Application Support/Corona/Simulator/Plugins/plugin_movie.dylib"
+# the fixed build is ~822 KB, 2026-11-25; 901136 B and a 2022 date is the marketplace one
 ```
 
-Re-enable the declaration (and publish the fixed plugin) before shipping.
+Publishing the fixed plugin is still the real close: until then every machine that
+clones the book has to run the two lines above.
+
 
 ---
 
