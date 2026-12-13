@@ -37,6 +37,10 @@ for pg in "${SELECTED[@]}"; do
 import re, sys
 p = "Solar2D/main.lua"
 s = open(p).read()
+# The sweep photographs biscuit_design; main.lua may still point at another book (biscuit-video is
+# the default, and a capture run leaves it there). Without this the page was a miss and the crop
+# fell back to a stale app_<page>.png from the previous sweep.
+s = re.sub(r'^env\.book\s*=\s*"[^"]*"', 'env.book   = "biscuit_design"', s, count=1, flags=re.M)
 s = re.sub(r'^env\.page\s*=\s*"[^"]*"', 'env.page = "%s"' % sys.argv[1], s, count=1, flags=re.M)
 open(p, "w").write(s)
 PY

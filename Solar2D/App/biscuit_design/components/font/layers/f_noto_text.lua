@@ -4,7 +4,7 @@ local M = {
   name = "f_noto",
   properties = {
     
-    contents =  "ビスケットが いえに かえる",
+    contents =  "ビスケットがいえにきた",
     font =  "fonts/NotoSansJP-Regular", -- "HiraMaruProN-W4",
     fontSize =  30,
     alignment =  "center",

@@ -371,7 +371,7 @@ build_font_page() {
     "Biscuit comes home"
     "Biscuit comes home"
     "Biscuit comes home"
-    "ビスケットが いえに かえる"
+    "ビスケットがいえにきた"
   )
   # The Japanese line is 14 glyphs at the latin size; at 40 it overran its 245-px box and lost
   # the last two characters (measured), so it is set one step down.
