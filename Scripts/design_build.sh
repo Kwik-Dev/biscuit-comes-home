@@ -35,7 +35,7 @@ TEXT_TEMPLATES="${TEXT_TEMPLATES:-off}"
 PAGES=(
   thumbnailNavigation thumbnailNavigation_grid
   group group_annotated
-  text text_themed
+  text text_themed font
   image sprite sprite_texturepacker sprite_animate
   audio sync
   video video_png
@@ -129,6 +129,18 @@ SELECTED=("$@")
 [ ${#SELECTED[@]} -eq 0 ] && SELECTED=("${PAGES[@]}")
 
 # ---------------------------------------------------------------------------
+# 0. fonts — the `font` page draws device and bundled fonts side by side.
+#
+# Solar2D resolves a custom font path relative to the project root (`Solar2D/`), so the files
+# fetched here land in Solar2D/fonts and a layer references "fonts/Roboto-Regular". The CLI
+# pins the URLs and verifies each sha256; the files are gitignored, so the step is idempotent.
+FONT_DIR="Solar2D/fonts"
+if want font; then
+  say "fonts (kwik font fetch)"
+  run "$K" font fetch --target "$FONT_DIR" \
+    --font Roboto-Regular --font Roboto-Bold --font NotoSansJP-Regular
+fi
+
 # 1. book + pages
 # ---------------------------------------------------------------------------
 
@@ -148,6 +160,21 @@ else
     kw page add "${missing[@]}" --no-layer >/dev/null
   fi
 fi
+
+# `kwik page add` appends a new page, so one added to PAGES later would land at the end of the
+# book while its thumbnail sits in the middle of the grid. Keep index.lua in PAGES order.
+python3 - "$APP/index.lua" "${PAGES[@]}" <<'PY_ORDER'
+import re, sys
+path, order = sys.argv[1], sys.argv[2:]
+s = open(path, encoding="utf-8").read()
+names = re.findall(r'"([^"]+)"', s)
+ordered = [p for p in order if p in names] + [p for p in names if p not in order]
+head = s[:s.index("local scenes")] if "local scenes" in s else ""
+body = "local scenes = {\n" + "".join('  "%s",\n' % p for p in ordered) + "}\nreturn scenes\n"
+if s != head + body:
+    open(path, "w", encoding="utf-8").write(head + body)
+    print("   index.lua reordered: %s" % ", ".join(ordered))
+PY_ORDER
 
 # Only the pages being rebuilt: this loop used to walk every page, so a partial build (e.g.
 # `design_build.sh interaction`) deleted the background layer from all 17 pages and only the rebuilt
@@ -316,6 +343,51 @@ PY_PAL
 
 if want text;        then say "text (O3-A, plugin defaults)"; build_text_page text no; fi
 if want text_themed; then say "text_themed (O3-B, palette)";  build_text_page text_themed yes; fi
+
+# 4a. font — the device font beside the bundled Google fonts
+#
+# Four rows: the font name on the left, the same sentence set in that font on the right. The
+# three files below are what `kwik font fetch` installs; Noto Sans JP is here because the book
+# ships Japanese pages (env.lang = "ja" in the video book), and the sample line is Japanese so a
+# missing glyph is visible as a box, not as a silent fallback.
+build_font_page() {
+  local page="$1"
+  furniture "$page"
+  page_title "$page" "font"
+  page_body  "$page" "native.systemFont · Roboto · Noto Sans JP — installed by kwik font fetch"
+
+  setp kicker "$page" --class text "contents=FONTS"
+
+  local rows=(330 480 630 780)
+  local names=(f_system f_roboto f_roboto_bold f_noto)
+  local fonts=(native.systemFont fonts/Roboto-Regular fonts/Roboto-Bold fonts/NotoSansJP-Regular)
+  local labels=(
+    "native.systemFont"
+    "Roboto Regular · Apache-2.0"
+    "Roboto Bold · Apache-2.0"
+    "Noto Sans JP · SIL OFL"
+  )
+  local samples=(
+    "Biscuit comes home"
+    "Biscuit comes home"
+    "Biscuit comes home"
+    "ビスケットが いえに かえる"
+  )
+  # The Japanese line is 14 glyphs at the latin size; at 40 it overran its 245-px box and lost
+  # the last two characters (measured), so it is set one step down.
+  local sizes=(40 40 40 30)
+  local i
+  for i in 0 1 2 3; do
+    # left column: the font name, in the device font so the label itself does not change
+    text "${names[$i]}_lbl" "$page" 420 "${rows[$i]}" "480x70" 16 "${labels[$i]}"
+    setp "${names[$i]}_lbl" "$page" --class text font=native.systemFont
+    # right column: the specimen
+    text "${names[$i]}" "$page" 1180 "${rows[$i]}" "980x110" "${sizes[$i]}" "${samples[$i]}"
+    setp "${names[$i]}" "$page" --class text "font=${fonts[$i]}"
+  done
+}
+
+if want font; then say "font (device vs bundled)"; build_font_page font; fi
 
 # ---------------------------------------------------------------------------
 # 5. image — cast art
@@ -798,6 +870,9 @@ for p in "${PAGES[@]}"; do
   else
     sed -i '' 's|onInit = function(scene) print("onInit") end|onInit = function(UI) require("App.biscuit_design.components.shared.framing").apply(UI) end|' "$APP/$p.lua"
   fi
+  # A page built after the sweep's capture hook was introduced needs it too. Pages that already call
+  # capture.apply(UI) do not match this pattern, so only the new ones are touched.
+  sed -i '' 's|onInit = function(UI) require("App.biscuit_design.components.shared.framing").apply(UI) end|onInit = function(UI) require("App.biscuit_design.components.shared.framing").apply(UI); require("App.biscuit_design.components.shared.capture").apply(UI) end|' "$APP/$p.lua"
   # drop the retired reel-era hook if a previous build left it in the scene
   sed -i "" 's|; require("App.biscuit_design.components.shared.sheet_player").attach(UI, { interval = 1200 })||' "$APP/$p.lua"
   grep -q "shared.sheet_player" "$APP/$p.lua" && echo "   WARN sheet_player hook still in $p"

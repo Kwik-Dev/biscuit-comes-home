@@ -13,7 +13,7 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 
 K="${KWIK:-$HOME/workspace/kwik/kwik-visual-code-CLI/kwik5-CLI/kwik}"
-PAGES=(thumbnailNavigation thumbnailNavigation_grid group group_annotated text text_themed image
+PAGES=(thumbnailNavigation thumbnailNavigation_grid group group_annotated text text_themed font image
        sprite sprite_texturepacker sprite_animate audio sync video video_png animation interaction record)
 SELECTED=("$@")
 [ ${#SELECTED[@]} -eq 0 ] && SELECTED=("${PAGES[@]}")

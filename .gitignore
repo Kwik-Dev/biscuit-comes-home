@@ -9,6 +9,7 @@ kwik-history.json
 tmp.log
 KEY_EVENT_REFACTORING.md
 /Solar2D/lua_modules
+Solar2D/fonts/
 .kwik/logs/
 UXP/*.ccx
 .kwik/exporter/
