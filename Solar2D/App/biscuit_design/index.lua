@@ -5,6 +5,7 @@ local scenes = {
   "group_annotated",
   "text",
   "text_themed",
+  "font",
   "image",
   "sprite",
   "sprite_texturepacker",

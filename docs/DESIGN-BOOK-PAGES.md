@@ -110,6 +110,7 @@ same numbers — it is the executable truth.
 | `group_annotated` | as `group`, plus `p_r1` 400,520 / `p_r2` 960,520 / `p_r3` 1520,520, each 560×520, and `r1..r3_txt` 520×480 fs18 |
 | `text` | `swatch` 960,520 1400×420 · `swatch_txt` 960,520 1340×380 fs30 |
 | `text_themed` | as `text`, class files from `layers/text/` |
+| `font` | labels `f_*_lbl` 480×70 fs16 at x=420, y=330/480/630/780 · specimens `f_system`/`f_roboto`/`f_roboto_bold`/`f_noto` 980×110 at x=1180, same rows, fs 40/40/40/30 · `fonts/` fetched by `kwik font fetch` |
 | `image` | `ellie`/`biscuit`/`dad` 300×450 at x=480/960/1440, y=560 · labels 300×80 at y=880 fs20 |
 | `sprite`, `sprite_texturepacker`, `sprite_animate` | `stage` 620,560 360×540 (target) · `legend` 1450,560 900×600 fs16 · controls 0–3 |
 | `audio` | `meter` 960,470 700×200 · `info` 960,720 1400×220 fs18 · controls 0–3 |

@@ -4,7 +4,12 @@ A second Kwik book, `biscuit_design`, living in `Solar2D/App/biscuit_design`, bu
 pages are *specimens*: each one exercises exactly one Kwik capability against real Biscuit assets so
 the capability is proven by eye and by `kwik asset check` before it is used in a production book.
 
-Status: **built and reviewed — 17 pages, all rendering; the two layout defects of §8b.20–21 are fixed (§9 rows 20–21).**
+Status: **built and reviewed — 18 pages, all rendering; the two layout defects of §8b.20–21 are fixed (§9 rows 20–21).**
+
+The `font` page (§1.1c in `DESIGN-BOOK-PAGES.md`) was added on 2026-12-13: it draws
+`native.systemFont`, Roboto Regular/Bold and Noto Sans JP on one page, with the files fetched
+into `Solar2D/fonts` by `kwik font fetch`. The measurement tables below record the 17-page
+build of 2026-11-04; the font page passes the same checks (framing PASS, 0 errors, sweep log).
 Companion documents: `docs/DESIGN-BOOK-PAGES.md` (per-page layer specs) and
 **`docs/DESIGN-BOOK-PROCESS.md` (the reusable procedure — read this first when starting a design
 book for another project; this plan is the design record for `biscuit_design` only).**
@@ -241,7 +246,7 @@ cd /Users/ymmtny/workspace/kwik/biscuit-comes-home
 K=/Users/ymmtny/workspace/kwik/kwik-visual-code-CLI/kwik5-CLI/kwik
 $K book new biscuit_design --no-layer
 $K page add biscuit_design thumbnailNavigation thumbnailNavigation_grid group group_annotated text text_themed image sprite sprite_texturepacker sprite_animate audio sync
-$K book            # expect: biscuit + biscuit_design, 17 pages in index order
+$K book            # expect: biscuit + biscuit_design, 18 pages in index order
 ```
 
 Then one throwaway probe layer (a 1920×1280 rectangle with a 1 px border and a 128×192 stripe at
